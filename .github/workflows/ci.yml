@@ -21,8 +21,9 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      # playmode entra quando existir teste de play mode: hoje só há EditMode
       matrix:
-        testMode: [editmode, playmode]
+        testMode: [editmode]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -46,6 +47,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.77
           testMode: ${{ matrix.testMode }}
           artifactsPath: test-results-${{ matrix.testMode }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
@@ -89,6 +91,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.77
           targetPlatform: ${{ matrix.targetPlatform }}
           versioning: None
           allowDirtyBuild: true
