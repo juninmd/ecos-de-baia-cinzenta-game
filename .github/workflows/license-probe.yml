@@ -2,6 +2,9 @@ name: License probe
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - probe/license
   pull_request:
     paths:
       - '.github/workflows/license-probe.yml'
