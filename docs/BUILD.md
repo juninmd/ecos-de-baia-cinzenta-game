@@ -26,6 +26,28 @@ Sem os segredos, o workflow só mostra um aviso e não compila (não quebra nada
 
 Fonte: [documentação de ativação do GameCI](https://github.com/game-ci/documentation/blob/main/docs/03-github/02-activation.mdx).
 
+## Por que o `.ulf` sozinho não basta
+
+O `.ulf` é vinculado à máquina que o gerou (`MachineBindings`). No CI ele falha com
+`Machine bindings don't match`, então o GameCI também precisa de `UNITY_EMAIL` + `UNITY_PASSWORD`
+para ativar a licença online no runner.
+
+Testado em runner limpo (29/11/2026), sem sessão:
+
+| Tentativa | Resultado |
+|---|---|
+| `unity license activate --serial …` | `NOT_SIGNED_IN` |
+| `unity license activate --personal --accept-eula` | `NOT_SIGNED_IN` |
+| `unity license activate --file UnityEntitlementLicense.xml` | `LICENSE_ACTIVATION_FAILED` — 400 "not valid in the current context" |
+| GameCI com `UNITY_LICENSE` (`.ulf`) | `Machine bindings don't match` |
+
+Consequência: conta criada com **login Google/SSO não tem senha** e não consegue ativar no CI.
+Use uma conta dedicada:
+
+1. Crie uma conta em <https://id.unity.com> com e-mail + senha (não use "entrar com Google").
+2. Ative a licença Personal nela e exporte o `.ulf` (passos acima).
+3. Atualize `UNITY_EMAIL`, `UNITY_PASSWORD` e `UNITY_LICENSE` com essa conta.
+
 ## Limites do plano gratuito
 
 - Repositório público: minutos de Actions gratuitos.
