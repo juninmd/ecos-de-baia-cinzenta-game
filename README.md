@@ -7,7 +7,7 @@ Gênero: aventura de investigação em terceira pessoa. Primeiro alvo jogável: 
 ## Requisitos
 
 - Unity **6000.0 LTS** (projeto criado para `6000.0.30f1`; qualquer 6000.0.x serve)
-- Git LFS (`git lfs install`) — binários (texturas, modelos, áudio) vão pelo LFS
+- Binários (texturas, modelos, áudio) vão direto no Git, sem LFS — ver `docs/ASSETS.md`
 
 ## Primeiros passos
 
