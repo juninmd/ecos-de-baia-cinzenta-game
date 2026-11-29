@@ -8,7 +8,11 @@ Licenças e autores: [CREDITS.md](../CREDITS.md). Tudo CC0.
    As regras de importação estão em `Scripts/Editor/AssetImportRules.cs` (Humanoid, normal maps, HDRI, áudio).
 2. Menu **Ecos ▸ Assets ▸ Gerar materiais (ambientCG)** cria os materiais URP em `Materials/ambientCG/`.
 3. Props: arrastar o `.gltf` de `Art/Models/PolyHaven/<nome>/` para a cena (vira prefab).
-4. Céu: criar um material *Skybox/Cubemap* com um HDRI de `Art/HDRI/` e usá-lo em Lighting ▸ Environment.
+4. Personagens: `Scripts/Editor/CharacterPrefabBuilder.cs` gera sozinho (ou pelo menu **Ecos ▸ Assets ▸ Gerar personagens**)
+   `Prefabs/Gabo_Visual.prefab`, `Prefabs/Capanga_Visual.prefab` e `Art/Characters/Humanoid_Base.controller`.
+   Parâmetros do Animator: `Speed` (float, m/s), `Block` (bool) e os triggers `Attack`, `Heavy`, `Counter`,
+   `Dodge`, `Hit`, `Telegraph`, `Die`. Root motion desligado; pivô nos pés.
+5. Céu: criar um material *Skybox/Cubemap* com um HDRI de `Art/HDRI/` e usá-lo em Lighting ▸ Environment.
 
 ## Personagem genérico (troca de skin depois)
 `Art/Characters/Quaternius_UAL/UAL1_Standard.fbx` traz o manequim e importa como **Humanoid**.
