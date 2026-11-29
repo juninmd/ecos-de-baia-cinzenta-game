@@ -1,0 +1,7 @@
+# Validação padrão dos repositórios juninmd (segredos, build/lint/test quando houver Node/Python).
+name: Validate
+on: [pull_request]
+
+jobs:
+  check:
+    uses: juninmd/base-actions/.github/workflows/reusable-validate.yml@main
