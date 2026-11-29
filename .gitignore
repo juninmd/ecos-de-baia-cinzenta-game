@@ -32,3 +32,6 @@ crashlytics-buildid.txt
 # OS
 .DS_Store
 Thumbs.db
+
+# Prints do tour automático (copie os bons para docs/prints)
+/[Pp]rints/

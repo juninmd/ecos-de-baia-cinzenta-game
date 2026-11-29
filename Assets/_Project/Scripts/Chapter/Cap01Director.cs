@@ -1,0 +1,163 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Ecos.Cinematics;
+using Ecos.Combat;
+using Ecos.Core;
+using Ecos.Investigation;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Ecos.Chapter
+{
+    /// <summary>
+    /// Roteiro do Capítulo 1 · Olhos de Vidro (POC):
+    /// cutscene de chegada → investigar a cena (3 pistas) → emboscada (cutscene) → luta com capangas
+    /// → seguir o sinal até o galpão → cutscene do chefe → luta → pendrive na cabine → cutscene final.
+    /// </summary>
+    public class Cap01Director : MonoBehaviour
+    {
+        public enum Stage { Intro, Investigate, Ambush, Fight, ToArena, Boss, FinalClue, Ending, Done }
+
+        public static Cap01Director Instance { get; private set; }
+
+        [Header("Cutscenes")]
+        [SerializeField] private Cutscene intro;
+        [SerializeField] private Cutscene ambush;
+        [SerializeField] private Cutscene bossIntro;
+        [SerializeField] private Cutscene ending;
+
+        [Header("Investigação")]
+        [SerializeField] private string[] requiredClueIds = { "corpo_lentes", "transmissor_nuca", "foto_parque" };
+        [SerializeField] private GameObject finalClue;
+        [SerializeField] private string finalClueId = "pendrive_cabine";
+
+        [Header("Ação")]
+        [SerializeField] private GameObject[] gang = new GameObject[0];
+        [SerializeField] private GameObject boss;
+        [SerializeField] private GameObject barrier;
+        [SerializeField] private TriggerZone arenaTrigger;
+
+        public Stage Current { get; private set; } = Stage.Intro;
+        public IReadOnlyList<string> RequiredClueIds => requiredClueIds;
+
+        public void Configure(Cutscene introCut, Cutscene ambushCut, Cutscene bossCut, Cutscene endingCut,
+            GameObject finalClueObject, GameObject[] gangMembers, GameObject bossObject, GameObject barrierObject, TriggerZone arena)
+        {
+            intro = introCut; ambush = ambushCut; bossIntro = bossCut; ending = endingCut;
+            finalClue = finalClueObject; gang = gangMembers; boss = bossObject; barrier = barrierObject; arenaTrigger = arena;
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+            foreach (var g in gang) if (g != null) g.SetActive(false);
+            if (boss != null) boss.SetActive(false);
+            if (finalClue != null) finalClue.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        private void Start()
+        {
+            if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded += OnClueAdded;
+            if (arenaTrigger != null) arenaTrigger.Entered += OnArenaEntered;
+            Play(intro, () => Current = Stage.Investigate);
+        }
+
+        public int CluesFound => CaseFile.Instance == null ? 0 : requiredClueIds.Count(CaseFile.Instance.HasId);
+        public int GangAlive => gang.Count(g => g != null && g.activeInHierarchy && g.TryGetComponent(out Health h) && !h.IsDead);
+
+        /// <summary>Texto do objetivo atual, mostrado no HUD.</summary>
+        public string Objective => Current switch
+        {
+            Stage.Intro => "",
+            Stage.Investigate => $"Examine a cena do crime  ({CluesFound}/{requiredClueIds.Length} pistas)",
+            Stage.Ambush => "",
+            Stage.Fight => $"Sobreviva aos capangas  ({GangAlive} de pé)",
+            Stage.ToArena => "Siga o sinal do transmissor até o galpão",
+            Stage.Boss => "Derrube o Vigia  (golpe forte e contra-ataque o fazem cambalear)",
+            Stage.FinalClue => "Examine a cabine telefônica",
+            _ => ""
+        };
+
+        private void Update()
+        {
+            if (Current == Stage.Fight && GangAlive == 0) Current = Stage.ToArena;
+
+            var gm = GameManager.Instance;
+            if (Current == Stage.Done && gm != null && gm.State == GameState.ChapterEnd)
+            {
+                if (GameInput.RetryPressed()) Restart();
+                else if (GameInput.QuitPressed()) Application.Quit();
+            }
+        }
+
+        private void OnClueAdded(ClueData clue)
+        {
+            if (Current == Stage.Investigate && CluesFound >= requiredClueIds.Length)
+            {
+                Current = Stage.Ambush;
+                foreach (var g in gang) if (g != null) g.SetActive(true);
+                StartCoroutine(AfterDelay(1.2f, () => Play(ambush, () =>
+                {
+                    if (barrier != null) barrier.SetActive(false);
+                    Current = Stage.Fight;
+                })));
+            }
+            else if (Current == Stage.FinalClue && clue != null && clue.id == finalClueId)
+            {
+                Current = Stage.Ending;
+                StartCoroutine(AfterDelay(0.8f, () => Play(ending, () =>
+                {
+                    Current = Stage.Done;
+                    GameManager.Instance?.SetState(GameState.ChapterEnd);
+                    CutscenePlayer.Instance?.ClearFade(); // a tela final do HUD já é preta
+                })));
+            }
+        }
+
+        private void OnArenaEntered()
+        {
+            if (Current != Stage.ToArena && Current != Stage.Fight) return;
+            Current = Stage.Boss;
+            if (boss != null)
+            {
+                boss.SetActive(true);
+                if (boss.TryGetComponent(out Health h)) h.Died += OnBossDied;
+            }
+            Play(bossIntro, null);
+        }
+
+        private void OnBossDied()
+        {
+            Current = Stage.FinalClue;
+            StartCoroutine(AfterDelay(1.5f, () => { if (finalClue != null) finalClue.SetActive(true); }));
+        }
+
+        private void Play(Cutscene c, System.Action done)
+        {
+            if (CutscenePlayer.Instance != null && c != null) CutscenePlayer.Instance.Play(c, done);
+            else done?.Invoke();
+        }
+
+        private static IEnumerator AfterDelay(float seconds, System.Action action)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+            action();
+        }
+
+        /// <summary>Recomeça o capítulo do zero (o GameManager persiste entre cenas, então sai junto).</summary>
+        public void Restart()
+        {
+            Ecos.Save.SaveSystem.Delete();
+            AttackCoordinator.Clear();
+            Time.timeScale = 1f;
+            if (GameManager.Instance != null) Destroy(GameManager.Instance.gameObject);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+    }
+}

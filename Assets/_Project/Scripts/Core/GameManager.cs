@@ -32,11 +32,20 @@ namespace Ecos.Core
             DontDestroyOnLoad(gameObject);
         }
 
-        private void Start() => SetState(GameState.Exploring);
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
+        // Só sai do Boot: se uma cutscene já começou no primeiro quadro, não a atropela.
+        private void Start()
+        {
+            if (State == GameState.Boot) SetState(GameState.Exploring);
+        }
 
         private void Update()
         {
-            if (GameInput.PausePressed() && State != GameState.Dead)
+            if (GameInput.PausePressed() && State is not (GameState.Dead or GameState.Cutscene or GameState.ChapterEnd))
                 TogglePause();
         }
 
@@ -48,7 +57,7 @@ namespace Ecos.Core
 
             if (TimeController.Instance != null) TimeController.Instance.SetPaused(next == GameState.Paused);
             else Time.timeScale = next == GameState.Paused ? 0f : 1f;
-            bool freeCursor = next is GameState.Paused or GameState.Dialogue or GameState.Investigating or GameState.Dead;
+            bool freeCursor = next is GameState.Paused or GameState.Dialogue or GameState.Investigating or GameState.Dead or GameState.ChapterEnd;
             Cursor.lockState = freeCursor ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = freeCursor;
 
@@ -67,5 +76,8 @@ namespace Ecos.Core
         }
 
         public bool CanPlayerMove => State == GameState.Exploring;
+
+        /// <summary>Mundo congelado para a IA (pausa, cutscene, fim de capítulo).</summary>
+        public bool WorldFrozen => State is GameState.Paused or GameState.Cutscene or GameState.ChapterEnd;
     }
 }

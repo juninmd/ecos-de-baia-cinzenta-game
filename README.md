@@ -38,8 +38,19 @@ Controles (teclado / controle):
 | Foco — câmera lenta (segurar) | V | LT |
 | Pausa | Esc | Start |
 | Voltar ao checkpoint (após cair) | R | A |
+| Pular cutscene | Enter | Start |
 
-> A cena `Cap01_AChuva.unity` versionada pode estar desatualizada: rode o menu **Ecos ▸ Criar cena protótipo** de novo após atualizar o código (o build automático já faz isso sozinho).
+> A cena `Cap01_AChuva.unity` é gerada pelo código. Ao abrir o projeto, se ela estiver desatualizada, o editor gera de novo sozinho; o menu **Ecos ▸ Criar cena protótipo** faz o mesmo na mão.
+
+### POC do Capítulo 1 · Olhos de Vidro
+
+Chegada na Vila da Ferrugem (cutscene) → examine o corpo, o transmissor e fale com o Silva →
+emboscada (cutscene) → derrube os capangas → siga o sinal até o galpão → o Vigia das Lentes (cutscene + chefe;
+a pista das lentes revela a fraqueza dele) → pendrive na cabine telefônica → cutscene final.
+
+**Prints automáticos:** menu **Ecos ▸ Build ▸ Windows + prints automáticos** compila e roda um tour que joga o
+capítulo sozinho e salva os prints em `Prints/`. No jogo já compilado: `EcosDeBaiaCinzenta.exe -ecosTour Prints`.
+No CI, o job *Prints automáticos* publica os prints como artefato `prints-cap01`.
 
 ## Estrutura
 

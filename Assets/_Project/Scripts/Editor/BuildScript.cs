@@ -23,6 +23,35 @@ namespace Ecos.Editor
         [MenuItem("Ecos/Build/WebGL")]
         public static void BuildWebGL() => Build(BuildTarget.WebGL, "Builds/WebGL");
 
+        /// <summary>
+        /// Compila para Windows e roda o tour automático, salvando prints em Prints/ na raiz do projeto.
+        /// Linha de comando: Unity.exe -batchmode -projectPath . -executeMethod Ecos.Editor.BuildScript.BuildWindowsAndTour -logFile build.log
+        /// </summary>
+        [MenuItem("Ecos/Build/Windows + prints automáticos")]
+        public static void BuildWindowsAndTour()
+        {
+            const string exe = "Builds/Windows/EcosDeBaiaCinzenta.exe";
+            bool ok = Build(BuildTarget.StandaloneWindows64, exe);
+            int code = ok ? RunTour(exe, "Prints") : 1;
+            if (Application.isBatchMode) EditorApplication.Exit(code);
+        }
+
+        /// <summary>Abre o jogo compilado com -ecosTour e espera ele fechar sozinho.</summary>
+        public static int RunTour(string exePath, string outDir)
+        {
+            string full = Path.GetFullPath(outDir);
+            Directory.CreateDirectory(full);
+            var psi = new System.Diagnostics.ProcessStartInfo(Path.GetFullPath(exePath),
+                $"-ecosTour \"{full}\" -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -logFile \"{Path.Combine(full, "player.log")}\"")
+            { UseShellExecute = false };
+            using var p = System.Diagnostics.Process.Start(psi);
+            if (p == null) return 1;
+            if (!p.WaitForExit(6 * 60 * 1000)) { p.Kill(); Debug.LogError("[Ecos] Tour passou do tempo."); return 1; }
+            int shots = Directory.GetFiles(full, "*.png").Length;
+            Debug.Log($"[Ecos] Tour terminou (código {p.ExitCode}) com {shots} prints em {full}");
+            return shots > 0 ? 0 : 1;
+        }
+
         public static void BuildFromCommandLine()
         {
             string[] args = Environment.GetCommandLineArgs();

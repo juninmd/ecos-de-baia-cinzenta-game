@@ -94,6 +94,14 @@ namespace Ecos.Core
         public static bool CaseFilePressed() =>
             Key(k => k.tabKey, false) || Pad(g => g.selectButton, false);
 
+        /// <summary>Pular cutscene: Enter / Espaço / Start.</summary>
+        public static bool SkipPressed() =>
+            Key(k => k.enterKey, false) || Key(k => k.spaceKey, false) || Pad(g => g.startButton, false);
+
+        /// <summary>Sair (tela final): Esc / Select.</summary>
+        public static bool QuitPressed() =>
+            Key(k => k.escapeKey, false) || Pad(g => g.selectButton, false);
+
         /// <summary>Voltar ao checkpoint após morrer: R / A (Sul).</summary>
         public static bool RetryPressed() =>
             Key(k => k.rKey, false) || Pad(g => g.buttonSouth, false);

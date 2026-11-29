@@ -44,6 +44,7 @@ namespace Ecos.Investigation
         {
             // HUD provisório até a UI definitiva.
             if (Current == null) return;
+            if (GameManager.Instance != null && !GameManager.Instance.CanPlayerMove) return;
             var style = new GUIStyle(GUI.skin.box) { fontSize = 18 };
             GUI.Box(new Rect(Screen.width / 2f - 200, Screen.height - 90, 400, 40), $"[E] {Current.Prompt}", style);
         }
