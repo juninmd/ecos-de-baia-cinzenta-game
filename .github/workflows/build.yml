@@ -33,12 +33,17 @@ jobs:
       - id: check
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -n "$UNITY_LICENSE" ]; then
+          # O .ulf sozinho não ativa: é vinculado à máquina que o gerou. O GameCI
+          # precisa de e-mail + senha (+ serial ou licença) para ativar online.
+          if [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ] && { [ -n "$UNITY_SERIAL" ] || [ -n "$UNITY_LICENSE" ]; }; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
           else
             echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Segredo UNITY_LICENSE não configurado: build pulado. Veja docs/BUILD.md."
+            echo "::warning::Faltam UNITY_EMAIL e UNITY_PASSWORD (o .ulf sozinho não ativa no CI): build pulado. Veja docs/BUILD.md."
           fi
 
   testes:
