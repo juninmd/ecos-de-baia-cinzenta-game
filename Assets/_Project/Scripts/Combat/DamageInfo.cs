@@ -1,0 +1,24 @@
+using UnityEngine;
+
+namespace Ecos.Combat
+{
+    public enum Team { Player, Enemy }
+
+    public enum AttackKind { Light, Heavy, Counter, Unblockable }
+
+    public struct DamageInfo
+    {
+        public float Amount;
+        public AttackKind Kind;
+        public GameObject Source;
+        public Vector3 Direction;
+
+        public DamageInfo(float amount, AttackKind kind, GameObject source, Vector3 direction)
+        {
+            Amount = amount;
+            Kind = kind;
+            Source = source;
+            Direction = direction;
+        }
+    }
+}
