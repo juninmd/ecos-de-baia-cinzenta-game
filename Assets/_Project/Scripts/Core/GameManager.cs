@@ -36,7 +36,7 @@ namespace Ecos.Core
 
         private void Update()
         {
-            if (GameInput.PausePressed())
+            if (GameInput.PausePressed() && State != GameState.Dead)
                 TogglePause();
         }
 
@@ -46,8 +46,9 @@ namespace Ecos.Core
             var previous = State;
             State = next;
 
-            Time.timeScale = next == GameState.Paused ? 0f : 1f;
-            bool freeCursor = next is GameState.Paused or GameState.Dialogue or GameState.Investigating;
+            if (TimeController.Instance != null) TimeController.Instance.SetPaused(next == GameState.Paused);
+            else Time.timeScale = next == GameState.Paused ? 0f : 1f;
+            bool freeCursor = next is GameState.Paused or GameState.Dialogue or GameState.Investigating or GameState.Dead;
             Cursor.lockState = freeCursor ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = freeCursor;
 

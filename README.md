@@ -2,7 +2,11 @@
 
 Adaptação jogável de [*Ecos de Baía Cinzenta*](https://github.com/juninmd/ecos-de-baia-cinzenta), thriller noir cyberpunk. Você é **Gabriel "Gabo" Moretti**, detetive da Divisão de Casos Esquecidos, investigando sob chuva perpétua numa cidade dominada pela **Aeterna Corp**.
 
-Gênero: aventura de investigação em terceira pessoa. Primeiro alvo jogável: **Parte I · A Chuva (caps. 1–4)** — o corpo com lentes no lugar dos olhos e o pendrive com a Aria.
+Gênero: **investigação noir em terceira pessoa, com ação** — cenas do crime, dossiê e dedução, intercaladas com lutas corpo a corpo, tiroteios raros e boss fights. Max Payne 1 inspira o clima e o *Foco* (câmera lenta), não o loop principal. Primeiro alvo jogável: **Parte I · A Chuva (caps. 1–4)** — o corpo com lentes no lugar dos olhos e o pendrive com a Aria.
+
+**Jogar:** baixe a última versão em [Releases](../../releases) (Windows) ou jogue no navegador pelo GitHub Pages do repositório. Os builds são gerados automaticamente pelo GitHub Actions — ver [docs/BUILD.md](docs/BUILD.md).
+
+Regras do projeto: repositório público, só recursos gratuitos com licença que permita redistribuir (CC0), todo o código feito por IA.
 
 ## Requisitos
 
@@ -17,23 +21,47 @@ Gênero: aventura de investigação em terceira pessoa. Primeiro alvo jogável: 
 4. Aperte **Play**.
 5. Faça commit dos `.meta` e `ProjectSettings/` que o Unity gerou na primeira abertura.
 
-Controles: **WASD/analógico** anda · **Shift** corre · **mouse/analógico direito** câmera · **E/A** examina · **Esc/Start** pausa.
+Controles (teclado / controle):
+
+| Ação | Teclado e mouse | Controle |
+| --- | --- | --- |
+| Andar / correr | WASD / Shift | Analógico esq. / L3 |
+| Câmera | Mouse | Analógico dir. |
+| Examinar | E | A |
+| Dossiê | Tab | Select |
+| Golpe leve (combo de 3) | Clique esquerdo | X |
+| Golpe forte | F | RB |
+| Contra-ataque (inimigo com aviso amarelo) | Clique direito | Y |
+| Defender (segurar) | Q | LB |
+| Esquivar (obrigatório no aviso vermelho) | Espaço | B |
+| Travar alvo | Botão do meio | R3 |
+| Foco — câmera lenta (segurar) | V | LT |
+| Pausa | Esc | Start |
+| Voltar ao checkpoint (após cair) | R | A |
+
+> A cena `Cap01_AChuva.unity` versionada pode estar desatualizada: rode o menu **Ecos ▸ Criar cena protótipo** de novo após atualizar o código (o build automático já faz isso sozinho).
 
 ## Estrutura
 
 ```
 Assets/_Project/
   Scripts/
-    Core/           GameManager (estado, pausa), GameInput (teclado + gamepad)
-    Player/         PlayerController (CharacterController, relativo à câmera)
-    Camera/         ThirdPersonCamera (órbita com colisão)
+    Core/           GameManager (estado), TimeController (pausa + Foco), GameInput (teclado + gamepad)
+    Player/         PlayerController (CharacterController, relativo à câmera, lock-on)
+    Camera/         CameraTargetRig (Cinemachine 3: câmera de exploração e de combate)
+    Combat/         Health, MeleeCombat, LockOnTargeting, FocusAbility, EnemyBrain, BossBrain
     Investigation/  ClueData (ScriptableObject), ClueObject, CaseFile (dossiê), Interactor
-    Editor/         PrototypeSceneBuilder (menu Ecos)
+    Save/           SaveData (JSON), SaveSystem, CheckpointManager, Checkpoint
+    UI/             PrototypeHud (HUD provisório)
+    Editor/         PrototypeSceneBuilder (menu Ecos), BuildScript (build automático)
+    Tests/EditMode/ testes das regras (vida, Foco, save, tempo)
   Scenes/  Prefabs/  Materials/  Art/  Audio/  Data/Clues/  Settings/
 Packages/manifest.json   URP, Input System, Cinemachine, Timeline, uGUI
 ```
 
-Código no namespace `Ecos.*`, em dois assemblies (`EcosDeBaiaCinzenta` e `.Editor`).
+Código no namespace `Ecos.*`, em três assemblies (`EcosDeBaiaCinzenta`, `.Editor` e `.Tests.EditMode`).
+
+**Modelos animados:** se existirem `Assets/_Project/Prefabs/Gabo_Visual.prefab` e `Capanga_Visual.prefab`, a cena usa esses modelos no lugar das cápsulas. O Animator recebe, se existirem no controller: `Speed`, `Block`, `Attack`, `Heavy`, `Counter`, `Dodge`, `Hit`, `Telegraph`, `Die`.
 
 ## Próximos passos
 

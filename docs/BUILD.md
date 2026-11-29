@@ -1,0 +1,36 @@
+# Build automático e releases
+
+Cada push na `main` compila o jogo na nuvem (GitHub Actions + [GameCI](https://game.ci/)), roda os testes e publica:
+
+- uma **release** (pré-lançamento) `v0.1.N` com o `.zip` do Windows e do WebGL;
+- a versão **web** no GitHub Pages (`https://juninmd.github.io/ecos-de-baia-cinzenta-game/`).
+
+Pull requests também compilam e rodam os testes, mas não publicam nada.
+
+## Configuração única (feita pelo dono do repositório, sem código)
+
+1. Crie uma conta Unity e instale o [Unity Hub](https://unity.com/download).
+2. No Hub: **Preferences → Licenses → Add → Get a free personal license**.
+   Isso cria o arquivo de licença:
+   - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
+   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+   (a pasta pode estar oculta).
+3. No GitHub, abra o repositório → **Settings → Secrets and variables → Actions → New repository secret** e crie:
+   - `UNITY_LICENSE` — o conteúdo inteiro do arquivo `.ulf` (abra no Bloco de Notas e copie tudo);
+   - `UNITY_EMAIL` — o e-mail da conta Unity;
+   - `UNITY_PASSWORD` — a senha da conta Unity.
+4. Para a versão web: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Sem os segredos, o workflow só mostra um aviso e não compila (não quebra nada).
+
+Fonte: [documentação de ativação do GameCI](https://github.com/game-ci/documentation/blob/main/docs/03-github/02-activation.mdx).
+
+## Limites do plano gratuito
+
+- Repositório público: minutos de Actions gratuitos.
+- Git LFS: 1 GB de armazenamento e 1 GB/mês de banda. O workflow guarda os arquivos LFS em cache para não baixar tudo a cada build.
+
+## Build local (opcional)
+
+Menu **Ecos ▸ Build ▸ Windows** ou **WebGL** no editor. A saída vai para `Builds/` (ignorada pelo Git).

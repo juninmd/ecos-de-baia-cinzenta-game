@@ -1,21 +1,34 @@
 # Roadmap
 
-## Fase 0 — Base (este PR)
+Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes do Capítulo 1" no projeto.
+
+## Fase 0 — Base
 - [x] Estrutura Unity 6 + URP + Input System
-- [x] Movimento, câmera, interação e dossiê de pistas
+- [x] Movimento, interação e dossiê de pistas
 - [x] Cena protótipo gerada por menu
+- [x] Câmera Cinemachine 3 (exploração + combate) com lock-on
+- [x] Luta corpo a corpo: combo, golpe forte, defesa, esquiva, contra-ataque
+- [x] Foco (câmera lenta) com medidor, sem brigar com a pausa
+- [x] Capangas com fila de ataque (máx. 2) e chefe de teste com 2 fases e fraqueza ligada a uma pista
+- [x] Save por checkpoint (JSON) e retorno após cair
+- [x] HUD provisório (vida, Foco, alvo, chefe, dossiê, pausa)
+- [x] Testes automáticos (EditMode) e workflow de build + release (GameCI)
+- [ ] Segredos da licença Unity no GitHub (Antonio) → primeira release
+- [ ] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` / `Capanga_Visual`
 
 ## Fase 1 — Vertical slice: Parte I · A Chuva
-- [ ] Chuva (partículas + poças/reflexo no asfalto), pós-processamento noir
-- [ ] Modelo e animações do Gabo (Animator + blend tree de locomoção)
-- [ ] Câmera com Cinemachine
-- [ ] UI do dossiê (UI Toolkit) e HUD de interação definitivo
+- [ ] Investigação: visão forense, quadro de dedução no dossiê, interrogatório simples
+- [ ] Reconstrução pelas lentes do cadáver (gravação dos últimos segundos)
+- [ ] Greybox da Vila da Ferrugem (cap. 1) jogável do início ao fim
+- [ ] Chuva, asfalto molhado, neons e pós-processamento noir
+- [ ] Ambiente sonoro e mixer (música, SFX, voz, ambiente)
 - [ ] Sistema de diálogo (Gabo × Aria) com dados em ScriptableObject
-- [ ] Cena da cabine telefônica e encontro com a Aria
-- [ ] Save/load do progresso do caso
+- [ ] UI definitiva (UI Toolkit): menu, opções, dossiê
+- [ ] Pistola rara (hitscan) para momentos pontuais
+- [ ] IA com NavMesh
 
 ## Fase 2 — Partes II–IV
-- [ ] Ruído Branco (Miranda), A Rede, O Jogo (Gamemaster)
+- [ ] Ruído Branco (Miranda), A Rede, O Jogo (Gamemaster) — chefes definidos pela lore
 - [ ] Localização pt-BR / en
 
 Fonte da lore: `docs/arcos.md` e `docs/cronologia.md` no repositório do livro.

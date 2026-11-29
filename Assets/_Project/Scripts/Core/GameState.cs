@@ -6,6 +6,7 @@ namespace Ecos.Core
         Exploring,
         Investigating,
         Dialogue,
-        Paused
+        Paused,
+        Dead
     }
 }
