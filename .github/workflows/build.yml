@@ -1,0 +1,170 @@
+# Build e release automáticos do jogo (GameCI).
+# Precisa de 3 segredos no repositório: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD.
+# Sem eles, o workflow avisa e pula o build (não falha). Passo a passo: docs/BUILD.md
+name: Build e Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GAME_VERSION: 0.1.${{ github.run_number }}
+
+jobs:
+  licenca:
+    name: Verificar licença Unity
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Segredo UNITY_LICENSE não configurado: build pulado. Veja docs/BUILD.md."
+          fi
+
+  testes:
+    name: Testes (EditMode)
+    needs: licenca
+    if: needs.licenca.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lista de arquivos LFS
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+      - run: git lfs pull
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-test-${{ hashFiles('Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-test-
+      - uses: game-ci/unity-test-runner@v4
+        id: tests
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Resultado dos testes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultado-testes
+          path: ${{ steps.tests.outputs.artifactsPath }}
+
+  build:
+    name: Build ${{ matrix.targetPlatform }}
+    needs: [licenca, testes]
+    if: needs.licenca.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        targetPlatform: [StandaloneWindows64, WebGL]
+    steps:
+      - name: Liberar espaço em disco
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+      - uses: actions/checkout@v4
+      - name: Lista de arquivos LFS
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-assets-id
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-assets-id') }}
+      - run: git lfs pull
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-${{ matrix.targetPlatform }}-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: EcosDeBaiaCinzenta
+          buildMethod: Ecos.Editor.BuildScript.BuildFromCommandLine
+          versioning: Custom
+          version: ${{ env.GAME_VERSION }}
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.targetPlatform }}
+          path: build/${{ matrix.targetPlatform }}
+          retention-days: 14
+
+  release:
+    name: Publicar release
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Empacotar
+        run: |
+          cd artifacts/build-StandaloneWindows64 && zip -qr "../../EcosDeBaiaCinzenta-Windows-v${GAME_VERSION}.zip" . && cd -
+          cd artifacts/build-WebGL && zip -qr "../../EcosDeBaiaCinzenta-WebGL-v${GAME_VERSION}.zip" . && cd -
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.GAME_VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Ecos de Baía Cinzenta v${{ env.GAME_VERSION }} (protótipo)
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            **Como jogar no Windows:** baixe o `.zip` do Windows, extraia e abra `EcosDeBaiaCinzenta.exe`.
+            **No navegador:** https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          files: |
+            EcosDeBaiaCinzenta-Windows-v${{ env.GAME_VERSION }}.zip
+            EcosDeBaiaCinzenta-WebGL-v${{ env.GAME_VERSION }}.zip
+
+  pages:
+    name: Publicar versão web (GitHub Pages)
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true # precisa do Pages ativado com origem "GitHub Actions"
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: build-WebGL
+          path: webgl
+      - name: Encontrar a pasta com index.html
+        id: dir
+        run: echo "path=$(dirname "$(find webgl -name index.html | head -1)")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.dir.outputs.path }}
+      - id: deploy
+        uses: actions/deploy-pages@v4

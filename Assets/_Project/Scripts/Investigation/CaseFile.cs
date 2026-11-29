@@ -22,12 +22,24 @@ namespace Ecos.Investigation
             Instance = this;
         }
 
-        public bool Has(ClueData clue) => _clues.Contains(clue);
+        // Ids restaurados do save (as pistas voltam como ids até a cena carregar os assets).
+        private readonly HashSet<string> _ids = new();
+        public IReadOnlyCollection<string> ClueIds => _ids;
+
+        public bool Has(ClueData clue) => clue != null && (_clues.Contains(clue) || _ids.Contains(clue.id));
+
+        public bool HasId(string id) => !string.IsNullOrEmpty(id) && _ids.Contains(id);
+
+        public void RestoreIds(IEnumerable<string> ids)
+        {
+            foreach (var id in ids) if (!string.IsNullOrEmpty(id)) _ids.Add(id);
+        }
 
         public void Add(ClueData clue)
         {
             if (clue == null || Has(clue)) return;
             _clues.Add(clue);
+            if (!string.IsNullOrEmpty(clue.id)) _ids.Add(clue.id);
             ClueAdded?.Invoke(clue);
         }
     }
