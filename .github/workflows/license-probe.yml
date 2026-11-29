@@ -28,5 +28,12 @@ jobs:
       - name: Activate personal without login
         run: ~/.local/bin/unity license activate --personal --accept-eula --non-interactive --format json || true
 
+      - name: Activate from entitlement file
+        env:
+          UNITY_ENTITLEMENT: ${{ secrets.UNITY_ENTITLEMENT }}
+        run: |
+          printf '%s' "$UNITY_ENTITLEMENT" > "$RUNNER_TEMP/ent.xml"
+          ~/.local/bin/unity license activate --file "$RUNNER_TEMP/ent.xml" --non-interactive --format json || true
+
       - name: Status after
         run: ~/.local/bin/unity license status --format json || true
