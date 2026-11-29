@@ -59,6 +59,7 @@ namespace Ecos.Editor
         public static void Build()
         {
             SetupUrp();
+            EnsureCharacterPrefabs();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             BuildAtmosphere();
@@ -98,6 +99,20 @@ namespace Ecos.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log($"[Ecos] Cena criada em {ScenePath}. Aperte Play.");
+        }
+
+        /// <summary>
+        /// Gera os prefabs dos personagens (tarefa de assets, CharacterPrefabBuilder) se esse
+        /// gerador existir no projeto. Chamado por reflexão para não depender da ordem dos PRs.
+        /// </summary>
+        private static void EnsureCharacterPrefabs()
+        {
+            var type = System.Type.GetType("Ecos.Editor.CharacterPrefabBuilder, EcosDeBaiaCinzenta.Editor");
+            var method = type?.GetMethod("EnsureCharacterPrefabs",
+                System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (method == null) return;
+            method.Invoke(null, null);
+            AssetDatabase.Refresh();
         }
 
         private static void BuildAtmosphere()
