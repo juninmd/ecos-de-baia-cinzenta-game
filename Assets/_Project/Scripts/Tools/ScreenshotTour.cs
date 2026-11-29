@@ -1,0 +1,215 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using Ecos.Chapter;
+using Ecos.Cinematics;
+using Ecos.Combat;
+using Ecos.Core;
+using Ecos.Investigation;
+using Ecos.Player;
+using Ecos.UI;
+using UnityEngine;
+
+namespace Ecos.Tools
+{
+    /// <summary>
+    /// Tour automático para tirar prints do capítulo inteiro sem ninguém jogar.
+    /// Só liga quando o jogo abre com <c>-ecosTour &lt;pasta&gt;</c>, ex.:
+    /// <c>EcosDeBaiaCinzenta.exe -ecosTour prints -screen-width 1600 -screen-height 900 -screen-fullscreen 0</c>.
+    /// Ele passa pelas cutscenes, examina as pistas, luta, usa o Foco, vence o chefe e fecha o jogo.
+    /// </summary>
+    public class ScreenshotTour : MonoBehaviour
+    {
+        private string _dir;
+        private int _count;
+        private PlayerController _player;
+        private Health _playerHealth;
+
+        private void Start()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-ecosTour");
+            if (i < 0) { enabled = false; return; }
+            _dir = i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1] : "prints";
+            _dir = Path.GetFullPath(_dir);
+            Directory.CreateDirectory(_dir);
+            Ecos.Save.SaveSystem.Delete();
+            StartCoroutine(Tour());
+            StartCoroutine(Failsafe());
+        }
+
+        private IEnumerator Failsafe()
+        {
+            yield return new WaitForSecondsRealtime(240f);
+            Debug.LogError("[Tour] Tempo esgotado, saindo.");
+            Quit(2);
+        }
+
+        private IEnumerator Tour()
+        {
+            var go = GameObject.FindWithTag("Player");
+            _player = go != null ? go.GetComponentInParent<PlayerController>() : null;
+            _playerHealth = _player != null ? _player.GetComponent<Health>() : null;
+            if (_playerHealth != null) _playerHealth.Modifier = _ => 0f; // o tour não morre
+            var hud = FindAnyObjectByType<PrototypeHud>();
+            var cp = CutscenePlayer.Instance;
+            var director = Cap01Director.Instance;
+
+            // 1. Cutscene de abertura
+            yield return Until(() => cp != null && cp.Playing && cp.ShotIndex == 0, 10f);
+            yield return Wait(2.6f);
+            yield return Shot("cutscene_chegada");
+            yield return Until(() => cp.ShotIndex >= 2, 15f);
+            yield return Wait(1.2f);
+            yield return Shot("cutscene_silva");
+            yield return Until(() => cp.ShotIndex >= 4, 20f);
+            yield return Wait(1.2f);
+            yield return Shot("cutscene_dantas");
+            cp.Skip();
+            yield return Until(() => !cp.Playing, 10f);
+            yield return Wait(1.5f);
+            yield return Shot("exploracao");
+
+            // 2. Investigação
+            var clues = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            ClueObject Find(string id) => clues.FirstOrDefault(c => c.Clue != null && c.Clue.id == id);
+            var body = Find("corpo_lentes");
+            if (body != null)
+            {
+                Face(body.transform.position, 2.2f);
+                yield return Wait(0.8f);
+                yield return Shot("pista_prompt");
+                body.Interact(_player.gameObject);
+                yield return Wait(0.6f);
+                yield return Shot("pista_nova");
+            }
+            foreach (var id in director != null ? director.RequiredClueIds.Skip(1).Take(1) : Enumerable.Empty<string>())
+                Find(id)?.Interact(_player.gameObject);
+            if (hud != null)
+            {
+                hud.ShowCaseFile = true;
+                yield return Wait(0.4f);
+                yield return Shot("dossie");
+                hud.ShowCaseFile = false;
+            }
+            foreach (var id in director != null ? director.RequiredClueIds : Array.Empty<string>())
+            {
+                var c = Find(id);
+                if (c == null || !c.CanInteract) continue;
+                Face(c.transform.position, 2f);
+                yield return Wait(0.3f);
+                c.Interact(_player.gameObject);
+            }
+
+            // 3. Emboscada (cutscene) e luta
+            yield return Until(() => cp.Playing, 6f);
+            yield return Wait(2.2f);
+            yield return Shot("cutscene_emboscada");
+            yield return Until(() => cp.ShotIndex >= 1, 10f);
+            yield return Wait(1.2f);
+            yield return Shot("cutscene_capangas");
+            cp.Skip();
+            yield return Until(() => !cp.Playing, 10f);
+            _player.Teleport(new Vector3(0f, 1f, 14f), Quaternion.identity);
+            yield return Until(() => Combatant.All.Count(c => c.Alive && !c.IsBoss && Vector3.Distance(c.transform.position, _player.transform.position) < 3.5f) >= 2, 8f);
+            yield return Wait(0.6f);
+            yield return Shot("luta");
+            var focus = _player.GetComponent<FocusAbility>();
+            if (focus != null)
+            {
+                focus.Meter.Add(10f);
+                focus.ForceHeld = true;
+                yield return Wait(0.5f);
+                yield return Shot("foco");
+                focus.ForceHeld = false;
+            }
+            foreach (var c in Combatant.All.ToArray())
+                if (c.Alive && !c.IsBoss) c.Health.TakeDamage(new DamageInfo(999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+            yield return Wait(1.5f);
+
+            // 4. Chefe
+            _player.Teleport(new Vector3(0f, 1f, 30.5f), Quaternion.identity);
+            yield return Until(() => cp.Playing, 6f);
+            yield return Wait(2.4f);
+            yield return Shot("cutscene_chefe");
+            yield return Until(() => cp.ShotIndex >= 2, 12f);
+            yield return Wait(1f);
+            yield return Shot("cutscene_chefe_fala");
+            cp.Skip();
+            yield return Until(() => !cp.Playing, 10f);
+            var boss = Combatant.All.FirstOrDefault(c => c.IsBoss);
+            yield return Until(() => boss == null || Vector3.Distance(boss.transform.position, _player.transform.position) < 3f, 8f);
+            yield return Wait(0.5f);
+            yield return Shot("chefe_luta");
+            if (boss != null) boss.Health.TakeDamage(new DamageInfo(9999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+            yield return Wait(2.5f);
+
+            // 5. Cabine telefônica e final
+            var pendrive = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .FirstOrDefault(c => c.Clue != null && c.Clue.id == "pendrive_cabine");
+            if (pendrive != null)
+            {
+                Face(pendrive.transform.position, 2f);
+                yield return Wait(0.8f);
+                yield return Shot("cabine");
+                pendrive.Interact(_player.gameObject);
+            }
+            yield return Until(() => cp.Playing, 6f);
+            yield return Wait(2.5f);
+            yield return Shot("cutscene_final");
+            yield return Until(() => cp.ShotIndex >= 2, 15f);
+            yield return Wait(1.5f);
+            yield return Shot("cutscene_final_aria");
+            cp.Skip();
+            yield return Until(() => GameManager.Instance != null && GameManager.Instance.State == GameState.ChapterEnd, 12f);
+            yield return Wait(1f);
+            yield return Shot("fim");
+
+            Debug.Log($"[Tour] {_count} prints em {_dir}");
+            Quit(0);
+        }
+
+        /// <summary>Põe o Gabo a uma distância do ponto, olhando para ele.</summary>
+        private void Face(Vector3 point, float distance)
+        {
+            Vector3 flat = Vector3.ProjectOnPlane(point - _player.transform.position, Vector3.up);
+            if (flat.sqrMagnitude < 0.01f) flat = Vector3.forward;
+            Vector3 pos = point - flat.normalized * distance;
+            pos.y = 1f;
+            _player.Teleport(pos, Quaternion.LookRotation(flat));
+        }
+
+        private IEnumerator Shot(string name)
+        {
+            _count++;
+            string path = Path.Combine(_dir, $"{_count:00}_{name}.png");
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(path);
+            yield return null;
+            yield return null;
+            Debug.Log($"[Tour] Print: {path}");
+        }
+
+        private static IEnumerator Wait(float seconds)
+        {
+            yield return new WaitForSecondsRealtime(seconds);
+        }
+
+        private static IEnumerator Until(Func<bool> condition, float timeout)
+        {
+            float end = Time.realtimeSinceStartup + timeout;
+            while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+            if (!condition()) Debug.LogWarning("[Tour] Condição não atingida a tempo; seguindo.");
+        }
+
+        private static void Quit(int code)
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit(code);
+#endif
+        }
+    }
+}

@@ -16,6 +16,14 @@ Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes
 - [ ] Segredos da licença Unity no GitHub (Antonio) → primeira release
 - [ ] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` / `Capanga_Visual`
 
+## POC jogável — Cap. 1 · Olhos de Vidro
+- [x] Roteiro do capítulo (`Cap01Director`): chegada → investigar 3 pistas → emboscada → capangas → chefe → pendrive
+- [x] Cutscenes com câmera Cinemachine, faixas de cinema, legendas e fade (Enter pula)
+- [x] Vila da Ferrugem com props Poly Haven, materiais ambientCG, chuva, neons, som ambiente
+- [x] Pós-processamento noir (URP) e efeito visual do Foco
+- [x] Objetivo na tela, aviso de pista nova, tela de fim de capítulo
+- [x] Tour automático de prints (`-ecosTour`, menu Ecos ▸ Build ▸ Windows + prints automáticos, job `prints` no CI)
+
 ## Fase 1 — Vertical slice: Parte I · A Chuva
 - [ ] Investigação: visão forense, quadro de dedução no dossiê, interrogatório simples
 - [ ] Reconstrução pelas lentes do cadáver (gravação dos últimos segundos)

@@ -17,13 +17,16 @@ namespace Ecos.Combat
         public FocusMeter Meter => _meter ??= new FocusMeter(capacitySeconds, 1f, capacitySeconds * 0.5f);
         public bool Active => Meter.Active;
 
+        /// <summary>Simula o botão segurado (usado pelo tour de prints).</summary>
+        public bool ForceHeld { get; set; }
+
         public void OnHitLanded() => Meter.Add(refillPerHit);
 
         private void Update()
         {
             var gm = GameManager.Instance;
             bool canUse = gm == null || gm.CanPlayerMove;
-            bool active = Meter.Tick(canUse && GameInput.FocusHeld(), Time.unscaledDeltaTime);
+            bool active = Meter.Tick(canUse && (ForceHeld || GameInput.FocusHeld()), Time.unscaledDeltaTime);
             var tc = TimeController.Instance;
             if (tc != null && !tc.Paused) tc.SetFocus(active ? slowScale : 1f);
         }

@@ -11,6 +11,14 @@ namespace Ecos.Investigation
         [SerializeField] private string prompt = "Examinar";
         [SerializeField] private bool disableAfterUse = true;
 
+        public void Configure(ClueData data, string verb)
+        {
+            clue = data;
+            prompt = verb;
+        }
+
+        public ClueData Clue => clue;
+
         public string Prompt => clue != null ? $"{prompt}: {clue.title}" : prompt;
         public bool CanInteract => clue != null && (CaseFile.Instance == null || !CaseFile.Instance.Has(clue));
 

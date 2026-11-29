@@ -69,7 +69,7 @@ namespace Ecos.Combat
             if (Current == State.Dead) return;
             ApplyGravity();
             if (Player == null || (PlayerHealth != null && PlayerHealth.IsDead)) { Current = State.Idle; ReleaseToken(); return; }
-            if (GameManager.Instance != null && GameManager.Instance.State == GameState.Paused) return;
+            if (GameManager.Instance != null && GameManager.Instance.WorldFrozen) return;
             if (Current is State.Telegraph or State.Attack or State.Stagger) return;
 
             float dist = FlatDistance();
