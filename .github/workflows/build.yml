@@ -19,6 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  # Versão do Unity fixada (6000.0.85f2: correção dos CVEs Brotli/eMudhra). Igual a ProjectSettings/ProjectVersion.txt.
+  UNITY_VERSION: 6000.0.85f2
   GAME_VERSION: 0.1.${{ github.run_number }}
 
 jobs:
@@ -65,6 +67,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          unityVersion: ${{ env.UNITY_VERSION }}
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Resultado dos testes
@@ -107,6 +110,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: ${{ matrix.targetPlatform }}
           buildName: EcosDeBaiaCinzenta
           buildMethod: Ecos.Editor.BuildScript.BuildFromCommandLine
@@ -142,6 +146,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: StandaloneLinux64
           buildName: EcosDeBaiaCinzenta
           buildMethod: Ecos.Editor.BuildScript.BuildFromCommandLine

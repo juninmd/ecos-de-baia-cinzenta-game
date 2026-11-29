@@ -10,7 +10,7 @@ Regras do projeto: repositório público, só recursos gratuitos com licença qu
 
 ## Requisitos
 
-- Unity **6000.0 LTS** (projeto criado para `6000.0.30f1`; qualquer 6000.0.x serve)
+- Unity **6000.0.85f2** (6.0 LTS) — versão fixada: corrige as falhas de segurança do Brotli e da eMudhra ([aviso da Unity](https://discussions.unity.com/t/unity-protection-addressing-the-emudra-and-brotli-security-vulnerabilities/1740774)). Instale exatamente essa versão pelo Unity Hub.
 - Binários (texturas, modelos, áudio) vão direto no Git, sem LFS — ver `docs/ASSETS.md`
 
 ## Primeiros passos
