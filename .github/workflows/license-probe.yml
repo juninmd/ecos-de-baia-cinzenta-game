@@ -1,0 +1,29 @@
+name: License probe
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/license-probe.yml'
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install Unity CLI
+        run: curl -fsSL https://unity.com/install.sh | bash
+
+      - name: Status before
+        run: ~/.local/bin/unity license status --format json || true
+
+      - name: Activate with serial only (no credentials)
+        env:
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        run: ~/.local/bin/unity license activate --serial "$UNITY_SERIAL" --non-interactive --format json || true
+
+      - name: Activate personal without login
+        run: ~/.local/bin/unity license activate --personal --accept-eula --non-interactive --format json || true
+
+      - name: Status after
+        run: ~/.local/bin/unity license status --format json || true
