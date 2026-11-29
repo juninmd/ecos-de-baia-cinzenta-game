@@ -91,11 +91,9 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          cliVersion: v0.1.77
           targetPlatform: ${{ matrix.targetPlatform }}
           versioning: None
           allowDirtyBuild: true
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload build
         uses: actions/upload-artifact@v4
