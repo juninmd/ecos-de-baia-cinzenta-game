@@ -9,7 +9,7 @@ Pull requests também compilam e rodam os testes, mas não publicam nada.
 
 ## Configuração única (feita pelo dono do repositório, sem código)
 
-1. Crie uma conta Unity e instale o [Unity Hub](https://unity.com/download).
+1. Crie uma conta Unity e instale o [Unity Hub](https://unity.com/download) com o editor **6000.0.85f2** (versão fixada no projeto e nos workflows por causa dos CVEs do Brotli e da eMudhra; ao trocar, atualize `ProjectSettings/ProjectVersion.txt` e `UNITY_VERSION` nos workflows juntos).
 2. No Hub: **Preferences → Licenses → Add → Get a free personal license**.
    Isso cria o arquivo de licença:
    - Windows: `C:\ProgramData\Unity\Unity_lic.ulf`
