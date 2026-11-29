@@ -1,0 +1,7 @@
+{
+  "name": "EcosDeBaiaCinzenta.Editor",
+  "rootNamespace": "Ecos.Editor",
+  "references": ["EcosDeBaiaCinzenta", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": false
+}

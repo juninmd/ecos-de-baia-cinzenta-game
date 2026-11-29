@@ -1,0 +1,6 @@
+{
+  "name": "EcosDeBaiaCinzenta",
+  "rootNamespace": "Ecos",
+  "references": ["Unity.InputSystem"],
+  "autoReferenced": true
+}
