@@ -57,7 +57,7 @@ namespace Ecos.Core
 
             if (TimeController.Instance != null) TimeController.Instance.SetPaused(next == GameState.Paused);
             else Time.timeScale = next == GameState.Paused ? 0f : 1f;
-            bool freeCursor = next is GameState.Paused or GameState.Dialogue or GameState.Investigating or GameState.Dead or GameState.ChapterEnd;
+            bool freeCursor = next is GameState.Paused or GameState.Investigating or GameState.Dead or GameState.ChapterEnd;
             Cursor.lockState = freeCursor ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = freeCursor;
 
@@ -77,7 +77,7 @@ namespace Ecos.Core
 
         public bool CanPlayerMove => State == GameState.Exploring;
 
-        /// <summary>Mundo congelado para a IA (pausa, cutscene, fim de capítulo).</summary>
-        public bool WorldFrozen => State is GameState.Paused or GameState.Cutscene or GameState.ChapterEnd;
+        /// <summary>Mundo congelado para a IA (pausa, cutscene, conversa, fim de capítulo).</summary>
+        public bool WorldFrozen => State is GameState.Paused or GameState.Cutscene or GameState.Dialogue or GameState.ChapterEnd;
     }
 }

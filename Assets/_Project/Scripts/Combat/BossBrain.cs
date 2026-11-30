@@ -68,6 +68,7 @@ namespace Ecos.Combat
         private IEnumerator ChargeAttack()
         {
             Current = State.Telegraph;
+            Combatant.IsDangerous = true;
             SetTint(dangerColor); // vermelho = não dá para defender nem contra-atacar
             Anim.Trigger("Telegraph");
             yield return new WaitForSeconds(telegraphTime * 1.4f);
@@ -85,6 +86,7 @@ namespace Ecos.Combat
                 }
                 yield return null;
             }
+            Combatant.IsDangerous = false;
             ClearTint();
         }
     }

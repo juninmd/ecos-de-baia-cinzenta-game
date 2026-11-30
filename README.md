@@ -46,7 +46,8 @@ Controles (teclado / controle):
 
 ### POC do Capítulo 1 · Olhos de Vidro
 
-Chegada na Vila da Ferrugem (cutscene) → examine o corpo, o transmissor e fale com o Silva →
+Chegada na Vila da Ferrugem (cutscene) → examine o corpo, o transmissor e fale com o Silva (cada exame é uma
+conversa; **E** avança) →
 emboscada (cutscene) → derrube os capangas → siga o sinal até o galpão → o Vigia das Lentes (cutscene + chefe;
 a pista das lentes revela a fraqueza dele) → pendrive na cabine telefônica → cutscene final.
 
@@ -65,6 +66,7 @@ Assets/_Project/
     Combat/         Health, MeleeCombat, LockOnTargeting, FocusAbility, EnemyBrain, BossBrain
     Investigation/  ClueData (ScriptableObject), ClueObject, CaseFile (dossiê), Interactor
     Items/          FirstAid (regras de cura e sangramento), FirstAidKit, Pickup
+    Dialogue/       DialogueRunner (conversa e exame de pista), DialogueCursor (regras)
     Save/           SaveData (JSON), SaveSystem, CheckpointManager, Checkpoint
     UI/             PrototypeHud (HUD provisório)
     Editor/         PrototypeSceneBuilder (menu Ecos), BuildScript (build automático)

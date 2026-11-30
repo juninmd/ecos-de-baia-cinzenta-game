@@ -7,6 +7,7 @@ using Ecos.Chapter;
 using Ecos.Cinematics;
 using Ecos.Combat;
 using Ecos.Core;
+using Ecos.Dialogue;
 using Ecos.Fx;
 using Ecos.Investigation;
 using Ecos.Items;
@@ -34,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v3";
+        private const string SceneMarker = "_Capitulo01_v4";
 
         static PrototypeSceneBuilder()
         {
@@ -115,6 +116,7 @@ namespace Ecos.Editor
             systems.AddComponent<TimeController>();
             systems.AddComponent<GameManager>();
             systems.AddComponent<CaseFile>();
+            systems.AddComponent<DialogueRunner>();
             var checkpoints = systems.AddComponent<CheckpointManager>();
             SetBool(checkpoints, "loadOnStart", false); // POC: o capítulo sempre começa do início
             var hud = systems.AddComponent<PrototypeHud>();
@@ -143,13 +145,13 @@ namespace Ecos.Editor
             // Investigação: pistas do Capítulo 1 (Olhos de Vidro)
             CreateClue("corpo_lentes", "Corpo com lentes",
                 "No lugar dos olhos, duas lentes de câmera analógicas. Elas ainda focam. Cortes curtos de lâmina e selante biológico na pele.",
-                "Examinar", BodyPos + new Vector3(0f, 0.6f, 0f), null, true);
+                "Examinar", BodyPos + new Vector3(0f, 0.6f, 0f), null, true, BodyLines);
             CreateClue("transmissor_nuca", "Transmissor na nuca",
                 "Um fio fino sai da nuca até um módulo sob a gola. A luz pisca quando a lente foca. Alguém pode estar assistindo.",
-                "Examinar", BodyPos + new Vector3(0.3f, 0.5f, 1.1f), null, true);
+                "Examinar", BodyPos + new Vector3(0.3f, 0.5f, 1.1f), null, true, TransmitterLines);
             CreateClue("foto_parque", "Fotografia no bolso",
                 "Papel fotográfico de verdade. Um parque ensolarado, um menino de cinco anos com sorvete. O menino é o Gabo. Atrás dele, desfocado: o pai.",
-                "Falar com Silva", SilvaPos + new Vector3(0f, 1f, 0f), silva, false);
+                "Falar com Silva", SilvaPos + new Vector3(0f, 1f, 0f), silva, false, PhotoLines);
             var pendrive = CreateClue("pendrive_cabine", "Pendrive na cabine",
                 "Esquecido na cabine telefônica. Algo dentro dele está... acordado.",
                 "Examinar", PayphonePos + new Vector3(0.6f, 1.1f, 0f), null, true);
@@ -433,7 +435,7 @@ namespace Ecos.Editor
         /// (ex.: falar com o Silva); senão, num gatilho invisível com um brilho fraco para guiar o olhar.
         /// </summary>
         private static GameObject CreateClue(string id, string title, string description, string verb,
-            Vector3 pos, GameObject host, bool glow)
+            Vector3 pos, GameObject host, bool glow, DialogueLine[] lines = null)
         {
             string path = $"{Root}/Data/Clues/Pista_{id}.asset";
             var data = AssetDatabase.LoadAssetAtPath<ClueData>(path);
@@ -459,7 +461,7 @@ namespace Ecos.Editor
             box.isTrigger = true;
             box.center = host != null ? new Vector3(0f, 1f, 0f) : Vector3.zero;
             box.size = new Vector3(1.2f, 1.6f, 1.2f);
-            go.AddComponent<ClueObject>().Configure(data, verb);
+            go.AddComponent<ClueObject>().Configure(data, verb, lines);
 
             if (glow)
             {

@@ -38,6 +38,8 @@ namespace Ecos.Chapter
         [SerializeField] private GameObject barrier;
         [SerializeField] private TriggerZone arenaTrigger;
 
+        private readonly Dictionary<string, ClueObject> _clueObjects = new();
+
         public Stage Current { get; private set; } = Stage.Intro;
         public IReadOnlyList<string> RequiredClueIds => requiredClueIds;
 
@@ -65,7 +67,60 @@ namespace Ecos.Chapter
         {
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded += OnClueAdded;
             if (arenaTrigger != null) arenaTrigger.Entered += OnArenaEntered;
+            foreach (var c in FindObjectsByType<ClueObject>(FindObjectsInactive.Include))
+                if (c.Clue != null && !string.IsNullOrEmpty(c.Clue.id)) _clueObjects[c.Clue.id] = c;
             Play(intro, () => Current = Stage.Investigate);
+        }
+
+        /// <summary>Pistas essenciais da cena, na ordem do roteiro, e se já estão no dossiê.</summary>
+        public IEnumerable<(string title, bool found)> Checklist => requiredClueIds.Select(id => (
+            _clueObjects.TryGetValue(id, out var c) && c != null ? c.Clue.title : id,
+            CaseFile.Instance != null && CaseFile.Instance.HasId(id)));
+
+        /// <summary>
+        /// Para onde o objetivo atual aponta, visto de <paramref name="from"/> (o HUD desenha o marcador).
+        /// Falso quando não há destino: cutscene, luta com o chefe, fim.
+        /// </summary>
+        public bool TryGetWaypoint(Vector3 from, out Vector3 point)
+        {
+            point = default;
+            switch (Current)
+            {
+                case Stage.Investigate:
+                    return Nearest(from, requiredClueIds
+                        .Where(id => CaseFile.Instance == null || !CaseFile.Instance.HasId(id))
+                        .Select(id => _clueObjects.TryGetValue(id, out var c) && c != null ? c.transform : null),
+                        0.6f, out point);
+                case Stage.Fight:
+                    return Nearest(from, gang
+                        .Where(g => g != null && g.activeInHierarchy && g.TryGetComponent(out Health h) && !h.IsDead)
+                        .Select(g => g.transform), 1f, out point);
+                case Stage.ToArena:
+                    if (arenaTrigger == null) return false;
+                    point = arenaTrigger.transform.position;
+                    return true;
+                case Stage.FinalClue:
+                    if (finalClue == null || !finalClue.activeInHierarchy) return false;
+                    point = finalClue.transform.position;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private static bool Nearest(Vector3 from, IEnumerable<Transform> targets, float lift, out Vector3 point)
+        {
+            point = default;
+            float best = float.MaxValue;
+            foreach (var t in targets)
+            {
+                if (t == null) continue;
+                float d = (t.position - from).sqrMagnitude;
+                if (d >= best) continue;
+                best = d;
+                point = t.position + Vector3.up * lift;
+            }
+            return best < float.MaxValue;
         }
 
         public int CluesFound => CaseFile.Instance == null ? 0 : requiredClueIds.Count(CaseFile.Instance.HasId);

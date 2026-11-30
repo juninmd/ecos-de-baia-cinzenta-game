@@ -151,6 +151,7 @@ namespace Ecos.Combat
             if (Current == State.Dead) return;
             if (_routine != null) StopCoroutine(_routine);
             Combatant.IsTelegraphing = false;
+            Combatant.IsDangerous = false;
             ClearTint();
             _routine = StartCoroutine(StaggerRoutine(time));
         }
@@ -169,6 +170,7 @@ namespace Ecos.Combat
             if (_routine != null) StopCoroutine(_routine);
             Current = State.Dead;
             Combatant.IsTelegraphing = false;
+            Combatant.IsDangerous = false;
             ReleaseToken();
             Anim.Trigger("Die");
             SetTint(new Color(0.3f, 0.3f, 0.3f));

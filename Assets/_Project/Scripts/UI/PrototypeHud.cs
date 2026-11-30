@@ -4,6 +4,7 @@ using Ecos.Combat;
 using Ecos.Core;
 using Ecos.Fx;
 using Ecos.Investigation;
+using Ecos.Save;
 using UnityEngine;
 
 namespace Ecos.UI
@@ -53,6 +54,7 @@ namespace Ecos.UI
             if (playerHealth != null) playerHealth.Damaged += OnPlayerDamaged;
             if (pistol != null) pistol.Shot += OnShot;
             if (firstAid != null) firstAid.Changed += OnFirstAid;
+            if (CheckpointManager.Instance != null) CheckpointManager.Instance.Recorded += OnCheckpoint;
         }
 
         private void OnDestroy()
@@ -61,6 +63,7 @@ namespace Ecos.UI
             if (playerHealth != null) playerHealth.Damaged -= OnPlayerDamaged;
             if (pistol != null) pistol.Shot -= OnShot;
             if (firstAid != null) firstAid.Changed -= OnFirstAid;
+            if (CheckpointManager.Instance != null) CheckpointManager.Instance.Recorded -= OnCheckpoint;
         }
 
         private void OnClue(ClueData clue)
@@ -118,7 +121,11 @@ namespace Ecos.UI
             DrawDamageAndGrain();
             DrawStatus();
             DrawObjective();
+            if (state == GameState.Dialogue) { DrawDialogue(); return; } // conversa: o resto sai da frente
             DrawDossierHint();
+            DrawChecklist();
+            DrawSaveNotice();
+            DrawWaypoint();
             DrawInteraction();
             DrawLockOn();
             DrawBoss();
@@ -126,6 +133,7 @@ namespace Ecos.UI
             DrawCrosshair();
             DrawAmmo();
             DrawFirstAid();
+            DrawCombatPrompt();
             if (focus != null && focus.Active) DrawFocusBadge();
             if (_showCaseFile) DrawCaseFile();
             if (_showHelp) DrawHelp();
@@ -215,65 +223,6 @@ namespace Ecos.UI
             HudTheme.Fill(key, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.9f));
             GUI.Label(key, "E", HudTheme.Style(13, HudTheme.Ink, FontStyle.Bold, TextAnchor.MiddleCenter));
             GUI.Label(new Rect(panel.x + 44f, panel.y + 8f, textWidth, 26f), prompt, style);
-        }
-
-        private void DrawLockOn()
-        {
-            var target = lockOn != null ? lockOn.Current : null;
-            if (target == null || Camera.main == null) return;
-
-            Vector3 sp = Camera.main.WorldToScreenPoint(target.AimPoint);
-            if (sp.z <= 0f) return;
-            float sx = sp.x;
-            float sy = Screen.height - sp.y;
-            var color = target.IsTelegraphing ? HudTheme.Accent : new Color(1f, 1f, 1f, 0.85f);
-            var r = new Rect(sx - 26f, sy - 26f, 52f, 52f);
-            Corner(r, color);
-            HudTheme.Fill(new Rect(sx - 2f, sy - 2f, 4f, 4f), color);
-
-            GUI.Label(new Rect(sx - 100f, sy - 52f, 200f, 18f), target.DisplayName,
-                HudTheme.Style(12, color, FontStyle.Bold, TextAnchor.MiddleCenter));
-            var bar = new Rect(sx - 44f, sy + 30f, 88f, 5f);
-            HudTheme.Bar(bar, target.Health.Pool.Normalized, target.IsTelegraphing ? HudTheme.Accent : HudTheme.Danger, 0);
-        }
-
-        private static void Corner(Rect r, Color c)
-        {
-            const float len = 12f;
-            HudTheme.Fill(new Rect(r.x, r.y, len, 2f), c);
-            HudTheme.Fill(new Rect(r.x, r.y, 2f, len), c);
-            HudTheme.Fill(new Rect(r.xMax - len, r.y, len, 2f), c);
-            HudTheme.Fill(new Rect(r.xMax - 2f, r.y, 2f, len), c);
-            HudTheme.Fill(new Rect(r.x, r.yMax - 2f, len, 2f), c);
-            HudTheme.Fill(new Rect(r.x, r.yMax - len, 2f, len), c);
-            HudTheme.Fill(new Rect(r.xMax - len, r.yMax - 2f, len, 2f), c);
-            HudTheme.Fill(new Rect(r.xMax - 2f, r.yMax - len, 2f, len), c);
-        }
-
-        private void DrawBoss()
-        {
-            foreach (var c in Combatant.All)
-            {
-                if (!c.IsBoss || !c.Alive) continue;
-                if (playerHealth != null && Vector3.Distance(c.transform.position, playerHealth.transform.position) > 26f) continue;
-
-                float w = Mathf.Min(640f, Screen.width - 120f);
-                float x = (Screen.width - w) * 0.5f;
-                var panel = new Rect(x, Screen.height - 86f, w, 50f);
-                HudTheme.Panel(panel, 0.72f);
-                HudTheme.AccentTick(panel, HudTheme.Boss);
-
-                string tag = c.TryGetComponent(out BossBrain b) && b.WeaknessKnown ? "FRAQUEZA CONHECIDA" : "OLHOS DE VIDRO";
-                GUI.Label(new Rect(panel.x + 14f, panel.y + 7f, w - 28f, 18f), c.DisplayName,
-                    HudTheme.Style(13, HudTheme.Paper, FontStyle.Bold));
-                GUI.Label(new Rect(panel.x + 14f, panel.y + 7f, w - 28f, 18f), tag, _right);
-
-                var bar = new Rect(panel.x + 14f, panel.y + 28f, w - 28f, 12f);
-                HudTheme.Bar(bar, c.Health.Pool.Normalized, HudTheme.Boss, 4);
-                if (c.TryGetComponent(out BossBrain brain) && brain.Phase == 2)
-                    GUI.Label(new Rect(bar.xMax - 60f, bar.y - 17f, 60f, 14f), "FASE II", _numeric);
-                break;
-            }
         }
 
         private void DrawToast()

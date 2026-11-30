@@ -116,6 +116,11 @@ namespace Ecos.Core
         public static bool InteractPressed() =>
             Key(k => k.eKey, false) || (Gamepad.current?.dpad.up.wasPressedThisFrame ?? false);
 
+        /// <summary>Avançar a conversa: E, Enter, Espaço ou clique / A.</summary>
+        public static bool DialogueAdvancePressed() =>
+            Key(k => k.eKey, false) || Key(k => k.enterKey, false) || Key(k => k.spaceKey, false)
+            || MouseBtn(m => m.leftButton, false) || Pad(g => g.buttonSouth, false);
+
         /// <summary>Abrir o dossiê: I / Select.</summary>
         public static bool CaseFilePressed() =>
             Key(k => k.iKey, false) || Pad(g => g.selectButton, false);

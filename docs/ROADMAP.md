@@ -14,6 +14,9 @@ Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes
 - [x] HUD provisório (vida, Foco, alvo, chefe, dossiê, pausa)
 - [x] Testes automáticos (EditMode) e workflow de build + release (GameCI)
 - [x] Primeiros socorros: analgésico (cura aos poucos), curativo, sangramento e itens no cenário
+- [x] Conversa com o Silva e exame das pistas em caixa de diálogo (falas adaptadas do livro)
+- [x] HUD que orienta: marcador do objetivo, lista de pistas da cena, aviso de contra-ataque / esquiva, progresso salvo
+- [x] Verificador de compilação sem Unity (`tools/typecheck/check.sh`)
 - [ ] Segredos da licença Unity no GitHub (Antonio) → primeira release
 - [ ] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` / `Capanga_Visual`
 
@@ -31,7 +34,7 @@ Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes
 - [ ] Greybox da Vila da Ferrugem (cap. 1) jogável do início ao fim
 - [ ] Chuva, asfalto molhado, neons e pós-processamento noir
 - [ ] Ambiente sonoro e mixer (música, SFX, voz, ambiente)
-- [ ] Sistema de diálogo (Gabo × Aria) com dados em ScriptableObject
+- [ ] Diálogo com escolhas (Gabo × Aria), retratos e dados em ScriptableObject
 - [ ] UI definitiva (UI Toolkit): menu, opções, dossiê
 - [ ] Pistola rara (hitscan) para momentos pontuais
 - [ ] IA com NavMesh
