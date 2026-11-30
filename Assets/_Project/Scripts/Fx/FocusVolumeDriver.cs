@@ -16,7 +16,8 @@ namespace Ecos.Fx
         private void Update()
         {
             if (volume == null) return;
-            float goal = focus != null && focus.Active ? 1f : 0f;
+            bool slow = Ecos.Core.TimeController.Instance != null && Ecos.Core.TimeController.Instance.InSlowMotion;
+            float goal = (focus != null && focus.Active) || slow ? 1f : 0f;
             volume.weight = Mathf.MoveTowards(volume.weight, goal, Time.unscaledDeltaTime * speed);
         }
     }

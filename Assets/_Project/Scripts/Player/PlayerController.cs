@@ -17,6 +17,7 @@ namespace Ecos.Player
         [SerializeField] private float combatSpeed = 2.2f;
         [SerializeField] private float turnSpeed = 720f;
         [SerializeField] private float gravity = -20f;
+        [SerializeField] private float pushStrength = 6f;
         [SerializeField] private Transform cameraTransform;
 
         private CharacterController _controller;
@@ -55,6 +56,15 @@ namespace Ecos.Player
             transform.SetPositionAndRotation(position, rotation);
             _controller.enabled = true;
             _verticalVelocity = 0f;
+        }
+
+        /// <summary>O Gabo empurra o que tem física ao andar: corpos caídos, caixas, latas.</summary>
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.rigidbody;
+            if (rb == null || rb.isKinematic || hit.moveDirection.y < -0.3f) return;
+            Vector3 push = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z) * (pushStrength * Mathf.Max(1f, CurrentSpeed));
+            rb.AddForceAtPosition(push * Time.deltaTime, hit.point, ForceMode.VelocityChange);
         }
 
         private void Update()

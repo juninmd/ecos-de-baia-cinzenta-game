@@ -13,10 +13,14 @@ namespace Ecos.Core
         private float _baseFixedDelta;
         private bool _paused;
         private float _focusScale = 1f;
+        private float _hitStopScale = 1f, _hitStopUntil;
+        private float _slowScale = 1f, _slowStart, _slowUntil;
 
         public bool Paused => _paused;
         public bool InFocus => _focusScale < 1f;
         public float FocusScale => _focusScale;
+        /// <summary>Verdadeiro durante a câmera lenta do golpe final.</summary>
+        public bool InSlowMotion => _slowScale < 1f;
 
         private void Awake()
         {
@@ -45,9 +49,44 @@ namespace Ecos.Core
             Apply();
         }
 
+        /// <summary>Congela quase tudo por um instante (impacto do soco). Tempo real, em segundos.</summary>
+        public void HitStop(float scale, float realSeconds)
+        {
+            float now = Time.unscaledTime;
+            _hitStopScale = now < _hitStopUntil ? Mathf.Min(_hitStopScale, scale) : scale;
+            _hitStopUntil = Mathf.Max(_hitStopUntil, now + realSeconds);
+            Apply();
+        }
+
+        /// <summary>Câmera lenta que volta suave ao normal no fim (golpe final).</summary>
+        public void SlowMotion(float scale, float realSeconds)
+        {
+            _slowStart = Time.unscaledTime;
+            _slowUntil = _slowStart + realSeconds;
+            _slowScale = Mathf.Clamp(scale, 0.05f, 1f);
+            _slowTarget = _slowScale;
+            Apply();
+        }
+
+        private float _slowTarget = 1f;
+
+        private void Update()
+        {
+            float now = Time.unscaledTime;
+            bool changed = false;
+            if (_hitStopScale < 1f && now >= _hitStopUntil) { _hitStopScale = 1f; changed = true; }
+            if (_slowUntil > 0f)
+            {
+                _slowScale = TimeMath.EaseBack(_slowTarget, now - _slowStart, _slowUntil - _slowStart);
+                if (now >= _slowUntil) { _slowScale = 1f; _slowUntil = 0f; }
+                changed = true;
+            }
+            if (changed) Apply();
+        }
+
         private void Apply()
         {
-            float scale = TimeMath.EffectiveScale(_paused, _focusScale);
+            float scale = TimeMath.EffectiveScale(_paused, _focusScale, _hitStopScale * _slowScale);
             Time.timeScale = scale;
             Time.fixedDeltaTime = TimeMath.FixedDelta(_baseFixedDelta, scale);
         }
@@ -57,6 +96,20 @@ namespace Ecos.Core
     public static class TimeMath
     {
         public static float EffectiveScale(bool paused, float focusScale) => paused ? 0f : Mathf.Clamp01(focusScale);
+
+        /// <summary>Foco × impacto (hit-stop, câmera lenta). Nunca chega a zero fora da pausa.</summary>
+        public static float EffectiveScale(bool paused, float focusScale, float impactScale) =>
+            paused ? 0f : Mathf.Clamp(focusScale * impactScale, 0.01f, 1f);
+
+        /// <summary>Fica em <paramref name="target"/> e, na parte final, volta suave para 1.</summary>
+        public static float EaseBack(float target, float elapsed, float duration, float easeFraction = 0.35f)
+        {
+            if (duration <= 0f || elapsed >= duration) return 1f;
+            float easeStart = duration * (1f - easeFraction);
+            if (elapsed <= easeStart) return target;
+            float t = (elapsed - easeStart) / (duration * easeFraction);
+            return Mathf.Lerp(target, 1f, t * t * (3f - 2f * t));
+        }
 
         public static float FixedDelta(float baseFixedDelta, float scale) =>
             scale <= 0f ? baseFixedDelta : baseFixedDelta * scale;

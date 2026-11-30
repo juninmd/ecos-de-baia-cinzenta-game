@@ -176,7 +176,9 @@ namespace Ecos.Combat
         {
             if (target == null || target.IsDead) return;
             Vector3 dir = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up).normalized;
-            target.TakeDamage(new DamageInfo(damage, kind, gameObject, dir));
+            // Ponto do impacto: altura do peito (ou do rosto no golpe forte), do lado de quem bate.
+            Vector3 point = target.transform.position + Vector3.up * (kind == AttackKind.Light ? 0.45f : 0.65f) - dir * 0.2f;
+            target.TakeDamage(new DamageInfo(damage, kind, gameObject, dir) { Point = point });
             if (_focus != null) _focus.OnHitLanded();
         }
 
