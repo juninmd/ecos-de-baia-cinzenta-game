@@ -8,7 +8,7 @@ namespace Ecos.Items
 {
     /// <summary>
     /// Bolso de primeiros socorros do Gabo: C / ← toma um analgésico (cura aos poucos),
-    /// B / → aplica um curativo (estanca o sangramento). Golpes pesados abrem um sangramento.
+    /// B / → aplica um curativo (estanca o sangramento). Golpes fortes abrem um sangramento.
     /// As contas ficam em <see cref="FirstAid"/>; aqui só entram input, tempo e eventos.
     /// </summary>
     [RequireComponent(typeof(Health))]
@@ -16,8 +16,6 @@ namespace Ecos.Items
     {
         [SerializeField] private int startPainkillers = 2;
         [SerializeField] private int startBandages = 1;
-        [Tooltip("Dano de um único golpe a partir do qual o Gabo começa a sangrar.")]
-        [SerializeField] private float bleedThreshold = 18f;
 
         private Health _health;
         private FirstAid _rules;
@@ -52,13 +50,7 @@ namespace Ecos.Items
             if (GameInput.BandagePressed()) Use(FirstAidItem.Bandage);
         }
 
-        /// <summary>Usa um item do bolso. Público para o tour de prints e tutoriais.</summary>
-        public FirstAidResult Use(FirstAidItem item)
-        {
-            var result = Rules.Use(item, _health.Pool);
-            Report(item, result);
-            return result;
-        }
+        private void Use(FirstAidItem item) => Report(item, Rules.Use(item, _health.Pool));
 
         /// <summary>Guarda itens pegos no cenário; devolve quantos couberam.</summary>
         public int Collect(FirstAidItem item, int amount)
@@ -76,7 +68,7 @@ namespace Ecos.Items
 
         private void OnDamaged(DamageInfo info, float dealt)
         {
-            if (dealt >= bleedThreshold) Rules.StartBleeding();
+            if (FirstAid.CausesBleeding(info.Kind, dealt)) Rules.StartBleeding();
         }
 
         private void OnRevived() => Rules.Clear();

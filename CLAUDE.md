@@ -13,7 +13,7 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
 - Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
 - A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
   `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
-- Lógica pura (contas) em classes estáticas testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`) com testes
+- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`) com testes
   em `Scripts/Tests/EditMode`.
 - Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`.
 - A nuvem não roda a Unity: compilar/testar/prints no PC do dono ou no CI (`build.yml`).

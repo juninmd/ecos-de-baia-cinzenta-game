@@ -20,7 +20,8 @@ namespace Ecos.Items
         public const float HealPerSecond = 9f;
         public const float BandageHeal = 10f;
         public const float BleedPerSecond = 1.5f;
-        public const float BleedSeconds = 14f;
+        public const float BleedSeconds = 10f;
+        public const float BleedThreshold = 18f;
         /// <summary>Sangrar nunca leva a vida abaixo disto: quem mata é o golpe, não o relógio.</summary>
         public const float BleedFloor = 12f;
 
@@ -70,6 +71,13 @@ namespace Ecos.Items
             pool.Heal(BandageHeal);
             return FirstAidResult.Used;
         }
+
+        /// <summary>
+        /// Abre sangramento o golpe que não dá para defender (forte, imbloqueável) ou o que
+        /// tira muita vida de uma vez. Golpe leve, defendido ou não, só machuca.
+        /// </summary>
+        public static bool CausesBleeding(AttackKind kind, float dealt) =>
+            dealt > 0f && ((kind is AttackKind.Heavy or AttackKind.Unblockable) || dealt >= BleedThreshold);
 
         public void StartBleeding() => BleedLeft = BleedSeconds;
 

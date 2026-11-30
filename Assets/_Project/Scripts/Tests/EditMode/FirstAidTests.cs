@@ -45,7 +45,7 @@ namespace Ecos.Tests
                 "O que já está agindo cobre a vida que falta");
             Assert.AreEqual(1, aid.Painkillers);
 
-            aid.Tick(hp, 60f);
+            aid.Tick(hp, 2.5f); // cura 22,5 de 35: a vida enche antes de o comprimido acabar
             Assert.AreEqual(100f, hp.Current, 1e-4f, "Cura não passa do máximo");
             Assert.AreEqual(0f, aid.PendingHeal, "O que sobra do comprimido se perde com a vida cheia");
         }
@@ -85,6 +85,17 @@ namespace Ecos.Tests
             aid.StartBleeding();
             aid.Tick(critical, 10f);
             Assert.AreEqual(5f, critical.Current, 1e-4f, "Abaixo do piso o sangramento não tira nada");
+        }
+
+        [Test]
+        public void SoGolpeForteOuMuitoPesado_AbreSangramento()
+        {
+            Assert.IsFalse(FirstAid.CausesBleeding(AttackKind.Light, 10f), "Soco de capanga não faz sangrar");
+            Assert.IsTrue(FirstAid.CausesBleeding(AttackKind.Heavy, 10f), "Golpe forte não dá para defender");
+            Assert.IsTrue(FirstAid.CausesBleeding(AttackKind.Unblockable, 30f));
+            Assert.IsTrue(FirstAid.CausesBleeding(AttackKind.Ranged, FirstAid.BleedThreshold));
+            Assert.IsFalse(FirstAid.CausesBleeding(AttackKind.Ranged, FirstAid.BleedThreshold - 0.1f));
+            Assert.IsFalse(FirstAid.CausesBleeding(AttackKind.Heavy, 0f), "Golpe que não tirou vida não abre ferida");
         }
 
         [Test]

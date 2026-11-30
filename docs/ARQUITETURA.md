@@ -74,7 +74,7 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | --- | --- | --- | --- |
 | 1 | Cena noir + jogador + Cinemachine | andar, pular e mirar no beco com chuva | feito |
 | 2 | Pistola + raycast + ragdoll | atirar em capanga e em caixote; o corpo cai com física | feito |
-| 3 | Bullet time + cura | Tab desacelera o mundo; C cura aos poucos; golpe forte faz sangrar e B estanca | feito |
+| 3 | Bullet time + cura | Tab desacelera o mundo; C cura aos poucos; o golpe forte do chefe faz sangrar e B estanca | feito |
 | 4 | `IInteractable` + pistas + itens | E examina, fala com o Silva e pega analgésico e curativo | feito |
 | 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | a fazer |
 | 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | a fazer |
@@ -92,7 +92,8 @@ Pacotes do pedido que ficaram de fora, e por quê:
 
 **Regras de jogo.**
 - Analgésico (C / ←): +35 de vida a 9 por segundo. Não é gasto se não fizer diferença.
-- Golpe único de 18 ou mais de dano abre sangramento: 1,5 de vida por segundo, por 14 s.
+- Golpe que não dá para defender (forte ou imbloqueável), ou que tira 18 ou mais de vida, abre
+  sangramento: 1,5 de vida por segundo, por 10 s.
 - Sangrar nunca leva abaixo de 12 de vida e para sozinho: quem derruba o Gabo é o golpe.
 - Curativo (B / →): estanca na hora e cura 10.
 - Limite do bolso: 8 analgésicos e 5 curativos. Começa com 2 e 1.

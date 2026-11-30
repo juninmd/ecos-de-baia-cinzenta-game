@@ -33,8 +33,8 @@ namespace Ecos.UI
             if (firstAid == null) return;
             var rules = firstAid.Rules;
 
-            // Fica à esquerda do painel de munição.
-            var panel = new Rect(Screen.width - 420f, Screen.height - 100f, 216f, 62f);
+            // Empilhado acima do painel de munição: ao lado dele bateria na barra do chefe em telas estreitas.
+            var panel = new Rect(Screen.width - 238f, Screen.height - 170f, 216f, 62f);
             HudTheme.Panel(panel, 0.62f);
             HudTheme.AccentTick(panel, rules.Bleeding ? HudTheme.Danger : HudTheme.Good);
             GUI.Label(new Rect(panel.x + 12f, panel.y + 7f, 196f, 14f), "PRIMEIROS SOCORROS", _tiny);
