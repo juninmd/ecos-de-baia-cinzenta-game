@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: corpo_lentes
   title: Corpo com lentes
-  description: "No lugar dos olhos, duas lentes de vidro. Algu\xE9m queria que ela
-    continuasse vendo."
+  description: "No lugar dos olhos, duas lentes de c\xE2mera anal\xF3gicas. Elas ainda focam. Cortes curtos de l\xE2mina e selante biol\xF3gico na pele."
   sourceChapter: 1
   icon: {fileID: 0}

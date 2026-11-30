@@ -1,5 +1,7 @@
 using System.Collections;
+using Ecos.Audio;
 using Ecos.Core;
+using Ecos.Fx;
 using Ecos.Player;
 using UnityEngine;
 
@@ -7,7 +9,8 @@ namespace Ecos.Combat
 {
     /// <summary>
     /// Luta corpo a corpo do Gabo: golpe leve (combo de 3), golpe forte, defesa,
-    /// esquiva com invencibilidade e contra-ataque quando um inimigo avisa o golpe.
+    /// esquiva com invencibilidade (Shift) e contra-ataque quando um inimigo avisa o golpe.
+    /// Mirando a pistola, os golpes ficam com ela; a esquiva vira o mergulho do Max Payne.
     /// O personagem avança sozinho até o alvo mais próximo, como no combate fluido.
     /// </summary>
     [RequireComponent(typeof(PlayerController), typeof(Health))]
@@ -34,6 +37,7 @@ namespace Ecos.Combat
         private Health _health;
         private LockOnTargeting _lockOn;
         private FocusAbility _focus;
+        private Pistol _pistol;
         private AnimatorBridge _anim;
         private bool _busy;
         private int _comboStep;
@@ -50,6 +54,7 @@ namespace Ecos.Combat
             _health = GetComponent<Health>();
             _lockOn = GetComponent<LockOnTargeting>();
             _focus = GetComponent<FocusAbility>();
+            _pistol = GetComponent<Pistol>();
             _anim = new AnimatorBridge(GetComponentInChildren<Animator>());
             _health.Modifier = ModifyIncoming;
         }
@@ -57,13 +62,16 @@ namespace Ecos.Combat
         private float ModifyIncoming(DamageInfo info)
         {
             bool canBlock = info.Kind != AttackKind.Unblockable && info.Kind != AttackKind.Heavy;
-            return Blocking && canBlock ? info.Amount * (1f - blockReduction) : info.Amount;
+            if (!Blocking || !canBlock) return info.Amount;
+            SfxBank.Blocked();
+            return info.Amount * (1f - blockReduction);
         }
 
         private void Update()
         {
             bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead;
-            Blocking = canAct && !_busy && GameInput.BlockHeld();
+            bool aiming = (_pistol != null && _pistol.Aiming) || GameInput.AimHeld();
+            Blocking = canAct && !_busy && !aiming && GameInput.BlockHeld();
             _anim.Bool("Block", Blocking);
             _mover.MovementLocked = _busy || Blocking;
             if (!canAct || _busy) return;
@@ -73,6 +81,7 @@ namespace Ecos.Combat
             if (GameInput.DodgePressed() && Time.time >= _nextDodge) StartCoroutine(Dodge());
             else if (GameInput.CounterPressed() && TryFindTelegraphing(out var attacker)) StartCoroutine(Counter(attacker));
             else if (Blocking) return;
+            else if (aiming) return; // o botão esquerdo agora é tiro, não soco
             else if (GameInput.HeavyAttackPressed()) StartCoroutine(Attack(true));
             else if (GameInput.LightAttackPressed()) StartCoroutine(Attack(false));
         }
@@ -95,6 +104,7 @@ namespace Ecos.Combat
             _busy = true;
             _comboStep = heavy ? 0 : (_comboStep % 3) + 1;
             _anim.Trigger(heavy ? "Heavy" : "Attack");
+            SfxBank.Swing();
 
             var target = _lockOn != null ? _lockOn.BestAttackTarget(lungeRange) : null;
             if (target != null) yield return Lunge(target);
@@ -137,23 +147,43 @@ namespace Ecos.Combat
             _busy = false;
         }
 
-        private IEnumerator Dodge()
+        /// <summary>Dispara a esquiva por código (tour de prints).</summary>
+        public void ForceDodge()
+        {
+            if (!_busy) StartCoroutine(Dodge());
+        }
+
+        /// <summary>Provoca a esquiva por código, na direção pedida (tour de prints).</summary>
+        public void RequestDodge(Vector3 worldDirection)
+        {
+            if (!isActiveAndEnabled || Time.time < _nextDodge) return;
+            StartCoroutine(Dodge(worldDirection));
+        }
+
+        private IEnumerator Dodge(Vector3? forcedDirection = null)
         {
             _busy = true;
-            _nextDodge = Time.time + dodgeDuration + dodgeCooldown;
+            bool dive = _pistol != null && _pistol.Aiming;
+            float duration = dive ? dodgeDuration * 1.2f : dodgeDuration;
+            float distance = dive ? dodgeDistance * 1.35f : dodgeDistance;
+            _nextDodge = Time.time + duration + dodgeCooldown;
             _anim.Trigger("Dodge");
-            _health.SetInvulnerable(dodgeDuration);
+            SfxBank.Dodged();
+            _health.SetInvulnerable(duration);
 
             Vector2 input = GameInput.Move();
             Transform cam = Camera.main != null ? Camera.main.transform : transform;
-            Vector3 dir = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * input.y
-                        + Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized * input.x;
+            Vector3 dir = forcedDirection ?? (Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized * input.y
+                        + Vector3.ProjectOnPlane(cam.right, Vector3.up).normalized * input.x);
+            dir = Vector3.ProjectOnPlane(dir, Vector3.up);
             if (dir.sqrMagnitude < 0.01f) dir = -transform.forward; // sem direção: pula para trás
             dir.Normalize();
+            _mover.FaceInstant(transform.position + dir);
+            if (dive) _mover.LaunchDive(duration, 3.4f); // shootdodge: mergulho mantendo a mira
 
-            for (float t = 0f; t < dodgeDuration; t += Time.deltaTime)
+            for (float t = 0f; t < duration; t += Time.deltaTime)
             {
-                _mover.AddMotion(dir * (dodgeDistance * Time.deltaTime / dodgeDuration));
+                _mover.AddMotion(dir * (distance * Time.deltaTime / duration));
                 yield return null;
             }
             _busy = false;
@@ -177,6 +207,12 @@ namespace Ecos.Combat
             if (target == null || target.IsDead) return;
             Vector3 dir = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up).normalized;
             target.TakeDamage(new DamageInfo(damage, kind, gameObject, dir));
+            SfxBank.Impact();
+            if (kind is AttackKind.Heavy or AttackKind.Counter)
+            {
+                TimeController.Instance?.HitStop(0.055f);
+                CameraShake.Shake(0.06f, 0.14f);
+            }
             if (_focus != null) _focus.OnHitLanded();
         }
 

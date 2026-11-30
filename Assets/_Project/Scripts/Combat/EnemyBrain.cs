@@ -22,6 +22,7 @@ namespace Ecos.Combat
         [SerializeField] protected float telegraphTime = 0.6f;
         [SerializeField] protected float attackCooldown = 1.2f;
         [SerializeField] protected float staggerTime = 0.5f;
+        [SerializeField] protected float separationRadius = 1.5f;
         [SerializeField] protected Color telegraphColor = new(1f, 0.85f, 0.2f);
 
         protected CharacterController Controller;
@@ -83,11 +84,11 @@ namespace Ecos.Combat
                 // Circula a uma distância segura esperando a vez.
                 float gap = dist - waitRadius;
                 Vector3 side = Vector3.Cross(Vector3.up, ToPlayer()).normalized * 0.4f;
-                Move((ToPlayer().normalized * Mathf.Clamp(gap, -1f, 1f) + side) * moveSpeed * 0.6f);
+                Move(Steer((ToPlayer().normalized * Mathf.Clamp(gap, -1f, 1f) + side) * (moveSpeed * 0.6f)));
                 return;
             }
 
-            if (dist > attackRange) { Current = State.Chase; Move(ToPlayer().normalized * moveSpeed); return; }
+            if (dist > attackRange) { Current = State.Chase; Move(Steer(ToPlayer().normalized * moveSpeed)); return; }
             if (Time.time >= _nextAttack) _routine = StartCoroutine(AttackRoutine());
         }
 
@@ -187,6 +188,39 @@ namespace Ecos.Combat
         {
             Anim.Float("Speed", velocity.magnitude);
             if (Controller.enabled) Controller.Move(velocity * Time.deltaTime);
+        }
+
+        /// <summary>
+        /// Corrige a direção desejada: separa dos outros capangas e desvia de paredes/caixas.
+        /// Sem NavMesh, é o suficiente para a arena não virar um amontoado no canto.
+        /// </summary>
+        protected Vector3 Steer(Vector3 desired)
+        {
+            float magnitude = desired.magnitude;
+            if (magnitude < 0.001f) return desired;
+            Vector3 dir = desired / magnitude;
+
+            Vector3 push = Vector3.zero;
+            foreach (var other in Ecos.Combat.Combatant.All)
+            {
+                if (other == Combatant || !other.Alive) continue;
+                Vector3 away = transform.position - other.transform.position;
+                away.y = 0f;
+                float d = away.magnitude;
+                if (d > 0.001f && d < separationRadius)
+                    push += away / d * (1f - d / separationRadius);
+            }
+
+            Vector3 origin = transform.position + Vector3.up;
+            if (Physics.SphereCast(origin, 0.35f, dir, out var hit, 1f, ~0, QueryTriggerInteraction.Ignore)
+                && !hit.transform.CompareTag("Player"))
+            {
+                Vector3 side = Vector3.Cross(Vector3.up, dir);
+                if (Vector3.Dot(side, hit.normal) < 0f) side = -side;
+                dir = (dir + side * 0.9f).normalized;
+            }
+
+            return dir * magnitude + push * (moveSpeed * 0.7f);
         }
 
         private void ApplyGravity()

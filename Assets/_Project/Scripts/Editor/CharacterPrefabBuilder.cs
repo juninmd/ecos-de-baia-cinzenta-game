@@ -11,7 +11,8 @@ namespace Ecos.Editor
     /// Monta, a partir do manequim Quaternius (UAL), os prefabs visuais usados pela cena:
     ///   Prefabs/Gabo_Visual.prefab e Prefabs/Capanga_Visual.prefab
     /// e o Animator Controller compartilhado (Humanoid), com os parâmetros que o código espera:
-    ///   Speed (float), Block (bool), triggers Attack, Heavy, Counter, Dodge, Hit, Telegraph, Die.
+    ///   Speed (float), Block (bool), Aim (bool), triggers Attack, Heavy, Counter, Dodge,
+    ///   Jump, Land, Hit, Telegraph, Die, Shoot, Reload.
     /// Pivô nos pés (a cena posiciona em y = -1 dentro do CharacterController).
     /// Roda sozinho ao abrir o projeto se os prefabs faltarem; também pelo menu
     /// Ecos ▸ Assets ▸ Gerar personagens. Para trocar a skin depois: outro FBX Humanoid
@@ -57,16 +58,19 @@ namespace Ecos.Editor
             }
 
             var clips = LoadClips(ModelPath).Concat(LoadClips(ExtraClipsPath))
-                .GroupBy(c => c.name).ToDictionary(g => g.Key, g => g.First());
+                .Where(c => c != null)
+                .GroupBy(ShortClipName)
+                .ToDictionary(g => g.Key, g => g.First());
+            Debug.Log($"[Ecos] {clips.Count} clipes de animação carregados da UAL.");
 
             var controller = BuildController(clips);
 
             Directory.CreateDirectory(Path.GetDirectoryName(PlayerPrefab)!);
             Directory.CreateDirectory(MatDir);
             SavePrefab(model, controller, PlayerPrefab,
-                Mat("Gabo_Sobretudo", new Color(0.32f, 0.27f, 0.22f), 0.35f));
+                Mat("Gabo_Sobretudo", new Color(0.17f, 0.16f, 0.15f), 0.28f), true);
             SavePrefab(model, controller, EnemyPrefab,
-                Mat("Capanga_Roupa", new Color(0.22f, 0.12f, 0.12f), 0.25f));
+                Mat("Capanga_Roupa", new Color(0.22f, 0.12f, 0.12f), 0.25f), false);
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Ecos] Personagens gerados: Gabo_Visual, Capanga_Visual e Humanoid_Base.controller.");
@@ -82,7 +86,8 @@ namespace Ecos.Editor
 
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ac.AddParameter("Block", AnimatorControllerParameterType.Bool);
-            foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Hit", "Telegraph", "Die" })
+            ac.AddParameter("Aim", AnimatorControllerParameterType.Bool);
+            foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Jump", "Land", "Hit", "Telegraph", "Die", "Shoot", "Reload" })
                 ac.AddParameter(t, AnimatorControllerParameterType.Trigger);
 
             var sm = ac.layers[0].stateMachine;
@@ -98,6 +103,42 @@ namespace Ecos.Editor
             AddMotion(tree, clips, "Sprint_Loop", 5f);
             sm.defaultState = loco;
 
+            // Mira da pistola: entra e sai pelo bool Aim; os tiros voltam para cá.
+            var aim = sm.AddState("Mira");
+            aim.motion = Clip(clips, "Pistol_Aim_Neutral");
+            var toAim = loco.AddTransition(aim);
+            toAim.AddCondition(AnimatorConditionMode.If, 0, "Aim");
+            toAim.duration = 0.12f;
+            var leaveAim = aim.AddTransition(loco);
+            leaveAim.AddCondition(AnimatorConditionMode.IfNot, 0, "Aim");
+            leaveAim.duration = 0.14f;
+
+            // Pulo: impulso, loop no ar e pouso — o PlayerController avisa por trigger.
+            var jump = sm.AddState("Pulo");
+            jump.motion = Clip(clips, "Jump_Start");
+            var toJump = sm.AddAnyStateTransition(jump);
+            toJump.AddCondition(AnimatorConditionMode.If, 0, "Jump");
+            toJump.duration = 0.05f;
+            toJump.canTransitionToSelf = false;
+
+            var air = sm.AddState("No Ar");
+            air.motion = Clip(clips, "Jump_Loop");
+            var jumpToAir = jump.AddTransition(air);
+            jumpToAir.hasExitTime = true;
+            jumpToAir.exitTime = 0.7f;
+            jumpToAir.duration = 0.08f;
+
+            var land = sm.AddState("Pouso");
+            land.motion = Clip(clips, "Jump_Land");
+            var toLand = sm.AddAnyStateTransition(land);
+            toLand.AddCondition(AnimatorConditionMode.If, 0, "Land");
+            toLand.duration = 0.05f;
+            toLand.canTransitionToSelf = false;
+            var landToLoco = land.AddTransition(loco);
+            landToLoco.hasExitTime = true;
+            landToLoco.exitTime = 0.85f;
+            landToLoco.duration = 0.12f;
+
             // Golpes e reações: disparados de qualquer estado, voltam à locomoção ao terminar.
             OneShot(sm, loco, clips, "Ataque", "Punch_Jab", "Attack", 1.2f);
             OneShot(sm, loco, clips, "Ataque Forte", "Punch_Cross", "Heavy", 1f);
@@ -106,6 +147,8 @@ namespace Ecos.Editor
             OneShot(sm, loco, clips, "Dano", "Hit_Chest", "Hit", 1f);
             // Telegraph: preparação lenta do gancho, para o jogador ler o golpe e contra-atacar.
             OneShot(sm, loco, clips, "Preparação", "Melee_Hook", "Telegraph", 0.35f);
+            OneShotAim(sm, loco, aim, clips, "Tiro", "Pistol_Shoot", "Shoot", 1.7f);
+            OneShotAim(sm, loco, aim, clips, "Recarga", "Pistol_Reload", "Reload", 1f);
 
             // Bloqueio: enquanto Block = true.
             var block = sm.AddState("Bloqueio");
@@ -149,6 +192,32 @@ namespace Ecos.Editor
             exit.duration = 0.12f;
         }
 
+        private static void OneShotAim(AnimatorStateMachine sm, AnimatorState back, AnimatorState aim,
+            Dictionary<string, AnimationClip> clips, string stateName, string clipName, string trigger, float speed)
+        {
+            var state = sm.AddState(stateName);
+            state.motion = Clip(clips, clipName);
+            state.speed = speed;
+
+            var enter = sm.AddAnyStateTransition(state);
+            enter.AddCondition(AnimatorConditionMode.If, 0, trigger);
+            enter.duration = 0.04f;
+            enter.canTransitionToSelf = trigger == "Shoot"; // cadência de tiro
+            enter.hasExitTime = false;
+
+            var toAim = state.AddTransition(aim);
+            toAim.AddCondition(AnimatorConditionMode.If, 0, "Aim");
+            toAim.hasExitTime = true;
+            toAim.exitTime = 0.75f;
+            toAim.duration = 0.08f;
+
+            var toLoco = state.AddTransition(back);
+            toLoco.AddCondition(AnimatorConditionMode.IfNot, 0, "Aim");
+            toLoco.hasExitTime = true;
+            toLoco.exitTime = 0.75f;
+            toLoco.duration = 0.08f;
+        }
+
         private static void AddMotion(BlendTree tree, Dictionary<string, AnimationClip> clips, string name, float threshold)
         {
             var clip = Clip(clips, name);
@@ -166,9 +235,16 @@ namespace Ecos.Editor
             AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__preview__"));
 
+        /// <summary>O FBX entrega "Armature|Idle_Loop"; o código e o Animator usam "Idle_Loop".</summary>
+        private static string ShortClipName(AnimationClip clip)
+        {
+            int bar = clip.name.LastIndexOf('|');
+            return bar >= 0 ? clip.name.Substring(bar + 1) : clip.name;
+        }
+
         // ---------- Prefabs ----------
 
-        private static void SavePrefab(GameObject model, RuntimeAnimatorController controller, string path, Material mat)
+        private static void SavePrefab(GameObject model, RuntimeAnimatorController controller, string path, Material mat, bool fedora = false)
         {
             var go = (GameObject)Object.Instantiate(model);
             go.name = Path.GetFileNameWithoutExtension(path);
@@ -183,9 +259,42 @@ namespace Ecos.Editor
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
                 r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
             foreach (var col in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
+            if (fedora) AddFedora(go);
 
             PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
+        }
+
+        private static void AddFedora(GameObject root)
+        {
+            var head = root.GetComponentsInChildren<Transform>(true)
+                .FirstOrDefault(t => t.name.Equals("Head", System.StringComparison.OrdinalIgnoreCase));
+            if (head == null) { Debug.LogWarning("[Ecos] Osso Head nao encontrado; chapeu ignorado."); return; }
+
+            var felt = Mat("Gabo_Fedora", new Color(0.11f, 0.11f, 0.12f), 0.18f);
+            var band = Mat("Gabo_Fita", new Color(0.22f, 0.13f, 0.09f), 0.3f);
+
+            var brim = HatPart(PrimitiveType.Cylinder, "Fedora - aba", head, felt,
+                new Vector3(0f, 0.10f, 0f), new Vector3(0.42f, 0.006f, 0.42f));
+            HatPart(PrimitiveType.Cylinder, "Fedora - copa", head, felt,
+                new Vector3(0f, 0.155f, 0f), new Vector3(0.24f, 0.055f, 0.24f));
+            HatPart(PrimitiveType.Cylinder, "Fedora - fita", head, band,
+                new Vector3(0f, 0.112f, 0f), new Vector3(0.245f, 0.012f, 0.245f));
+            brim.transform.localRotation = Quaternion.identity;
+        }
+
+        private static GameObject HatPart(PrimitiveType type, string name, Transform parent, Material mat,
+            Vector3 localPosition, Vector3 localScale)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = localScale;
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
         }
 
         private static Material Mat(string name, Color color, float smoothness)

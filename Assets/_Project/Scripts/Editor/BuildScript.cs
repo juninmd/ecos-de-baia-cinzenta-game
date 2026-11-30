@@ -79,6 +79,7 @@ namespace Ecos.Editor
 
             PlayerSettings.companyName = "juninmd";
             PlayerSettings.productName = ProductName;
+            PlayerSettings.runInBackground = true; // o tour de prints não pode parar quando a janela perde o foco
 
             if (target == BuildTarget.WebGL)
             {
