@@ -49,7 +49,10 @@ namespace Ecos.Save
         private void Update()
         {
             var gm = GameManager.Instance;
-            if (gm != null && gm.State == GameState.Dead && GameInput.RetryPressed()) Respawn();
+            if (gm == null) return;
+            // Se outro sistema trocou o estado por cima da queda, a tela de queda volta: sem ela não há como retornar.
+            if (gm.State == GameState.Exploring && _playerHealth != null && _playerHealth.IsDead) gm.SetState(GameState.Dead);
+            if (gm.State == GameState.Dead && GameInput.RetryPressed()) Respawn();
         }
 
         public void Record(string checkpointId, bool save = true)

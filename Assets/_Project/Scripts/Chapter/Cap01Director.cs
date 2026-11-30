@@ -202,6 +202,8 @@ namespace Ecos.Chapter
         private static IEnumerator AfterDelay(float seconds, System.Action action)
         {
             yield return new WaitForSecondsRealtime(seconds);
+            // A espera é em tempo real: sem isto, uma cutscene começaria por cima do menu de pausa.
+            while (GameManager.Instance != null && GameManager.Instance.State == GameState.Paused) yield return null;
             action();
         }
 

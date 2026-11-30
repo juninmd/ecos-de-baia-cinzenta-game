@@ -1,4 +1,5 @@
 using System;
+using Ecos.Combat;
 using Ecos.Player;
 using UnityEngine;
 
@@ -18,7 +19,10 @@ namespace Ecos.Chapter
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.GetComponentInParent<PlayerController>() == null) return;
+            var player = other.GetComponentInParent<PlayerController>();
+            if (player == null) return;
+            // O corpo caído (ragdoll) não dispara evento: a cutscene passaria por cima da tela de queda.
+            if (player.TryGetComponent(out Health health) && health.IsDead) return;
             PlayerInside = true;
             if (once && _fired) return;
             _fired = true;

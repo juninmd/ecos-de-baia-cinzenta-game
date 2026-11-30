@@ -58,6 +58,10 @@ namespace Ecos.Dialogue
 
         private void Update()
         {
+            var gm = GameManager.Instance;
+            // Pausado: nada anda, nem o fechamento. Fechar aqui deixaria a pausa voltar para uma conversa que já acabou.
+            if (gm != null && gm.State == GameState.Paused) return;
+
             // Fecha um quadro depois da última fala: o mesmo toque não reabre a conversa.
             if (_closeFrame >= 0)
             {
@@ -66,8 +70,7 @@ namespace Ecos.Dialogue
             }
             if (_cursor == null) return;
 
-            var gm = GameManager.Instance;
-            if (gm != null && gm.State != GameState.Dialogue) return; // pausado no meio da conversa
+            if (gm != null && gm.State != GameState.Dialogue) return;
 
             _cursor.Tick(Time.unscaledDeltaTime);
             // O toque que abriu a conversa não conta como avanço.

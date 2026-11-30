@@ -172,7 +172,7 @@ namespace Ecos.Editor
                 CreateEnemy("Capanga", new Vector3(2.5f, 1f, 19f), 40f, false),
             };
             CreateCheckpoint("arena", new Vector3(0f, 1f, 28.5f));
-            var arena = CreateTrigger("Gatilho - arena", new Vector3(0f, 1.5f, 30.5f), new Vector3(14f, 3f, 2f));
+            var arena = CreateTrigger("Gatilho - arena", new Vector3(0f, 1.5f, 30.5f), new Vector3(20.4f, 3f, 2f)); // largura do galpão: não dá para contornar
             var boss = CreateEnemy("O Vigia das Lentes", BossPos, 220f, true);
             AddBossEyes(boss);
 

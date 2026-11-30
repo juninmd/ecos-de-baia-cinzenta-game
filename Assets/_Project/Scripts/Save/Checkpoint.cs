@@ -15,7 +15,9 @@ namespace Ecos.Save
 
         private void OnTriggerEnter(Collider other)
         {
-            if (_used || other.GetComponentInParent<Ecos.Player.PlayerController>() == null) return;
+            var player = other.GetComponentInParent<Ecos.Player.PlayerController>();
+            if (_used || player == null) return;
+            if (player.TryGetComponent(out Ecos.Combat.Health health) && health.IsDead) return; // não salva um corpo caído
             _used = true;
             CheckpointManager.Instance?.Record(checkpointId);
             Debug.Log($"[Save] Checkpoint '{checkpointId}' salvo.");
