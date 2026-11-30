@@ -29,6 +29,8 @@ namespace Ecos.Combat
 
         public event Action<DamageInfo, float> Damaged;
         public event Action Died;
+        /// <summary>Renasceu (checkpoint): o corpo sai do ragdoll.</summary>
+        public event Action Revived;
 
         public Team Team => team;
         public HealthPool Pool => _pool ??= new HealthPool(maxHealth);
@@ -60,6 +62,7 @@ namespace Ecos.Combat
         {
             Pool.Reset();
             _invulnerableUntil = Time.time + 1f;
+            Revived?.Invoke();
         }
     }
 }

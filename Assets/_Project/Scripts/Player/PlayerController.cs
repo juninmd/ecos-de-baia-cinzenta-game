@@ -23,9 +23,9 @@ namespace Ecos.Player
         [SerializeField] private float acceleration = 22f;
         [SerializeField] private float deceleration = 28f;
         [SerializeField] private float turnSpeed = 720f;
-
         [Header("Pulo e gravidade")]
         [SerializeField] private float gravity = -22f;
+        [SerializeField] private float pushStrength = 6f;
         [SerializeField] private float jumpHeight = 1.15f;
         [SerializeField] private float fallMultiplier = 1.7f;
         [SerializeField] private float jumpCut = 0.45f;
@@ -105,6 +105,15 @@ namespace Ecos.Player
             _grounded = false;
             _jumping = false;
             _anim.Trigger("Land"); // se o Animator estava no ar, volta ao chão
+        }
+
+        /// <summary>O Gabo empurra o que tem física ao andar: corpos caídos, caixas, latas.</summary>
+        private void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            var rb = hit.rigidbody;
+            if (rb == null || rb.isKinematic || hit.moveDirection.y < -0.3f) return;
+            Vector3 push = new Vector3(hit.moveDirection.x, 0f, hit.moveDirection.z) * (pushStrength * Mathf.Max(1f, CurrentSpeed));
+            rb.AddForceAtPosition(push * Time.deltaTime, hit.point, ForceMode.VelocityChange);
         }
 
         private void Update()

@@ -131,7 +131,15 @@ namespace Ecos.Combat
 
         protected virtual void OnDamaged(DamageInfo info, float dealt)
         {
-            Anim.Trigger("Hit");
+            // Contra-ataque derruba o capanga (ragdoll de verdade) e ele levanta sozinho.
+            if (info.Kind == AttackKind.Counter && !Health.IsDead
+                && TryGetComponent(out Ecos.Characters.CharacterPhysicsRig rig) && rig.TryKnockdown(info, out float down))
+            {
+                Interrupt(down);
+                return;
+            }
+            // Golpe forte: tranco para trás com root motion (Hit_Knockback_RM); leve: reação curta.
+            Anim.Trigger(info.Kind == AttackKind.Heavy ? "Knockback" : "Hit");
             // Golpe leve não interrompe um ataque já lançado; forte e contra-ataque sim.
             bool interrupts = Current != State.Attack || info.Kind != AttackKind.Light;
             if (interrupts) Interrupt(staggerTime);

@@ -41,8 +41,18 @@ namespace Ecos.Editor
         /// <summary>Cria os prefabs se ainda não existirem. Seguro chamar várias vezes (ex.: antes de montar a cena).</summary>
         public static bool EnsureCharacterPrefabs()
         {
-            if (File.Exists(PlayerPrefab) && File.Exists(EnemyPrefab) && File.Exists(ControllerPath)) return true;
+            if (File.Exists(PlayerPrefab) && File.Exists(EnemyPrefab) && ControllerUpToDate()) return true;
             return Build();
+        }
+
+        /// <summary>Controller antigo (sem IK Pass, tranco ou estados novos) é refeito sozinho.</summary>
+        private static bool ControllerUpToDate()
+        {
+            var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (ac == null || ac.layers.Length == 0 || !ac.layers[0].iKPass) return false;
+            foreach (var name in new[] { "Knockback", "Aim", "Jump", "Land", "Shoot", "Reload" })
+                if (!ac.parameters.Any(p => p.name == name)) return false;
+            return true;
         }
 
         [MenuItem("Ecos/Assets/Gerar personagens (prefabs + Animator)")]
@@ -87,7 +97,7 @@ namespace Ecos.Editor
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ac.AddParameter("Block", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Aim", AnimatorControllerParameterType.Bool);
-            foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Jump", "Land", "Hit", "Telegraph", "Die", "Shoot", "Reload" })
+            foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Jump", "Land", "Hit", "Knockback", "Telegraph", "Die", "Shoot", "Reload" })
                 ac.AddParameter(t, AnimatorControllerParameterType.Trigger);
 
             var sm = ac.layers[0].stateMachine;
@@ -145,6 +155,9 @@ namespace Ecos.Editor
             OneShot(sm, loco, clips, "Contra-ataque", "Melee_Hook", "Counter", 1.1f);
             OneShot(sm, loco, clips, "Esquiva", "Roll", "Dodge", 1.2f);
             OneShot(sm, loco, clips, "Dano", "Hit_Chest", "Hit", 1f);
+            // Tranco para trás com root motion: o CharacterIK move o CharacterController pela tag.
+            var knock = OneShot(sm, loco, clips, "Empurrão", clips.ContainsKey("Hit_Knockback_RM") ? "Hit_Knockback_RM" : "Hit_Knockback", "Knockback", 1.1f);
+            knock.tag = "RootMotion";
             // Telegraph: preparação lenta do gancho, para o jogador ler o golpe e contra-atacar.
             OneShot(sm, loco, clips, "Preparação", "Melee_Hook", "Telegraph", 0.35f);
             OneShotAim(sm, loco, aim, clips, "Tiro", "Pistol_Shoot", "Shoot", 1.7f);
@@ -169,11 +182,16 @@ namespace Ecos.Editor
             toDie.duration = 0.1f;
             toDie.canTransitionToSelf = false;
 
+            // IK Pass: pés no chão e olhar (CharacterIK.OnAnimatorIK).
+            var layers = ac.layers;
+            layers[0].iKPass = true;
+            ac.layers = layers;
+
             EditorUtility.SetDirty(ac);
             return ac;
         }
 
-        private static void OneShot(AnimatorStateMachine sm, AnimatorState back,
+        private static AnimatorState OneShot(AnimatorStateMachine sm, AnimatorState back,
             Dictionary<string, AnimationClip> clips, string stateName, string clipName, string trigger, float speed)
         {
             var state = sm.AddState(stateName);
@@ -190,6 +208,7 @@ namespace Ecos.Editor
             exit.hasExitTime = true;
             exit.exitTime = 0.9f;
             exit.duration = 0.12f;
+            return state;
         }
 
         private static void OneShotAim(AnimatorStateMachine sm, AnimatorState back, AnimatorState aim,

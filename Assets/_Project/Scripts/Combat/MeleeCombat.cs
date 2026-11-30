@@ -206,13 +206,12 @@ namespace Ecos.Combat
         {
             if (target == null || target.IsDead) return;
             Vector3 dir = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up).normalized;
-            target.TakeDamage(new DamageInfo(damage, kind, gameObject, dir));
+            // Ponto do impacto: altura do peito (ou do rosto no golpe forte), do lado de quem bate.
+            Vector3 point = target.transform.position + Vector3.up * (kind == AttackKind.Light ? 0.45f : 0.65f) - dir * 0.2f;
+            target.TakeDamage(new DamageInfo(damage, kind, gameObject, dir) { Point = point });
             SfxBank.Impact();
-            if (kind is AttackKind.Heavy or AttackKind.Counter)
-            {
-                TimeController.Instance?.HitStop(0.055f);
-                CameraShake.Shake(0.06f, 0.14f);
-            }
+            // O hit-stop e o tranco vêm do CharacterPhysicsRig; a câmera só reforça o golpe pesado.
+            if (kind is AttackKind.Heavy or AttackKind.Counter) CameraShake.Shake(0.06f, 0.14f);
             if (_focus != null) _focus.OnHitLanded();
         }
 
