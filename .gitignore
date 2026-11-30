@@ -40,3 +40,4 @@ Thumbs.db
 # Verificador de compilação sem Unity (tools/typecheck)
 tools/typecheck/**/bin/
 tools/typecheck/**/obj/
+!tools/typecheck/**/*.csproj
