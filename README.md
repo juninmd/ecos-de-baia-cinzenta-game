@@ -77,3 +77,7 @@ Código no namespace `Ecos.*`, em três assemblies (`EcosDeBaiaCinzenta`, `.Edit
 ## Próximos passos
 
 Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Skills para agentes de código
+
+O repositório carrega 10 skills de Unity escritos para este jogo (`.agents/skills/`) e 35 do catálogo oficial da Unity vendorizados (`vendor/unity-skills/`), ativados por comando. Índice, licença e como ativar: [docs/SKILLS.md](docs/SKILLS.md).
