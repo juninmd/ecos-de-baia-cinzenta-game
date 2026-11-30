@@ -10,7 +10,7 @@ Regras do projeto: repositório público, só recursos gratuitos com licença qu
 
 ## Requisitos
 
-- Unity **6000.0.85f2** (6.0 LTS) — versão fixada: corrige as falhas de segurança do Brotli e da eMudhra ([aviso da Unity](https://discussions.unity.com/t/unity-protection-addressing-the-emudra-and-brotli-security-vulnerabilities/1740774)). Instale exatamente essa versão pelo Unity Hub.
+- Unity **6000.6.11f1** (Unity 6.6, release de 26/11/2026) — versão fixada: inclui as correções de segurança do Brotli, da eMudhra e do HarfBuzz ([aviso da Unity](https://discussions.unity.com/t/unity-protection-addressing-the-emudra-and-brotli-security-vulnerabilities/1740774)). Instale exatamente essa versão pelo Unity Hub.
 - Binários (texturas, modelos, áudio) vão direto no Git, sem LFS — ver `docs/ASSETS.md`
 
 ## Primeiros passos
