@@ -36,6 +36,8 @@ Controles (teclado / controle):
 | Esquivar (obrigatório no aviso vermelho) | Espaço | B |
 | Travar alvo | Botão do meio | R3 |
 | Foco — câmera lenta (segurar) | V | LT |
+| Analgésico (cura aos poucos) | C | Direcional ← |
+| Curativo (estanca o sangramento) | B | Direcional → |
 | Pausa | Esc | Start |
 | Voltar ao checkpoint (após cair) | R | A |
 | Pular cutscene | Enter | Start |
@@ -62,6 +64,7 @@ Assets/_Project/
     Camera/         CameraTargetRig (Cinemachine 3: câmera de exploração e de combate)
     Combat/         Health, MeleeCombat, LockOnTargeting, FocusAbility, EnemyBrain, BossBrain
     Investigation/  ClueData (ScriptableObject), ClueObject, CaseFile (dossiê), Interactor
+    Items/          FirstAid (regras de cura e sangramento), FirstAidKit, Pickup
     Save/           SaveData (JSON), SaveSystem, CheckpointManager, Checkpoint
     UI/             PrototypeHud (HUD provisório)
     Editor/         PrototypeSceneBuilder (menu Ecos), BuildScript (build automático)
@@ -76,7 +79,7 @@ Código no namespace `Ecos.*`, em três assemblies (`EcosDeBaiaCinzenta`, `.Edit
 
 ## Próximos passos
 
-Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+Ver [docs/ROADMAP.md](docs/ROADMAP.md). Arquitetura, setup e etapas: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Skills para agentes de código
 

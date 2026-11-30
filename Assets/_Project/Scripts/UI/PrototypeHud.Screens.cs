@@ -91,9 +91,9 @@ namespace Ecos.UI
                 right, HudTheme.Style(12, HudTheme.Paper));
 
             const string left2 =
-                "Botão dir.\nClique esq.\nR\nF\nV\nQ";
+                "Botão dir.\nClique esq.\nR\nF\nV\nQ\nC\nB";
             const string right2 =
-                "Mirar\nAtirar / golpe\nRecarregar\nGolpe forte\nContra-ataque\nDefender";
+                "Mirar\nAtirar / golpe\nRecarregar\nGolpe forte\nContra-ataque\nDefender\nAnalgésico\nCurativo";
             GUI.Label(new Rect(panel.x + 350f, panel.y + 104f, 100f, 190f),
                 left2, HudTheme.Style(12, HudTheme.Accent, FontStyle.Bold));
             GUI.Label(new Rect(panel.x + 452f, panel.y + 104f, 180f, 190f),

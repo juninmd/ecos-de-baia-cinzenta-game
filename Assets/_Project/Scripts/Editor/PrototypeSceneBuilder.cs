@@ -9,6 +9,7 @@ using Ecos.Combat;
 using Ecos.Core;
 using Ecos.Fx;
 using Ecos.Investigation;
+using Ecos.Items;
 using Ecos.Player;
 using Ecos.Save;
 using Ecos.Tools;
@@ -33,7 +34,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v2";
+        private const string SceneMarker = "_Capitulo01_v3";
 
         static PrototypeSceneBuilder()
         {
@@ -116,9 +117,11 @@ namespace Ecos.Editor
             systems.AddComponent<CaseFile>();
             var checkpoints = systems.AddComponent<CheckpointManager>();
             SetBool(checkpoints, "loadOnStart", false); // POC: o capítulo sempre começa do início
-            systems.AddComponent<PrototypeHud>().Configure(
+            var hud = systems.AddComponent<PrototypeHud>();
+            hud.Configure(
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), lockOn,
                 player.GetComponent<Interactor>(), player.GetComponent<Pistol>());
+            hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(
@@ -150,6 +153,12 @@ namespace Ecos.Editor
             var pendrive = CreateClue("pendrive_cabine", "Pendrive na cabine",
                 "Esquecido na cabine telefônica. Algo dentro dele está... acordado.",
                 "Examinar", PayphonePos + new Vector3(0.6f, 1.1f, 0f), null, true);
+
+            // Primeiros socorros: um item por trecho do capítulo (cena do crime, beco, antes e dentro da arena)
+            CreatePickup(FirstAidItem.Painkiller, 1, new Vector3(-4.2f, 0f, 7.2f));
+            CreatePickup(FirstAidItem.Bandage, 1, new Vector3(5.5f, 0f, 15.5f));
+            CreatePickup(FirstAidItem.Painkiller, 2, new Vector3(-5f, 0f, 27.5f));
+            CreatePickup(FirstAidItem.Bandage, 1, new Vector3(6.5f, 0f, 38.5f));
 
             // Ação: barreira, checkpoints, capangas, gatilho da arena e o chefe
             var barrier = BuildBarrier();
@@ -237,6 +246,7 @@ namespace Ecos.Editor
             player.AddComponent<MeleeCombat>();
             player.AddComponent<Pistol>();
             player.AddComponent<Interactor>();
+            player.AddComponent<FirstAidKit>();
 
             camTarget = new GameObject("Alvo da Câmera").transform;
             camTarget.SetParent(player.transform, false);

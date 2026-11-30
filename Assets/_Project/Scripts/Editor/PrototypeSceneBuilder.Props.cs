@@ -1,3 +1,4 @@
+using Ecos.Items;
 using UnityEditor;
 using UnityEngine;
 
@@ -118,6 +119,36 @@ namespace Ecos.Editor
             box.center = go.transform.InverseTransformPoint(b.center);
             Vector3 s = go.transform.InverseTransformVector(b.size);
             box.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+        }
+
+        /// <summary>
+        /// Analgésico (frasco) ou curativo (caixinha) no chão. O brilho é verde para não se
+        /// confundir com o âmbar das pistas.
+        /// </summary>
+        private static GameObject CreatePickup(FirstAidItem item, int amount, Vector3 pos)
+        {
+            bool pills = item == FirstAidItem.Painkiller;
+            var go = new GameObject(pills ? "Item - Analgésico" : "Item - Curativo");
+            go.transform.position = pos;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(0f, 0.8f, 0f);
+            box.size = new Vector3(1.2f, 1.6f, 1.2f);
+            go.AddComponent<Pickup>().Configure(item, amount);
+
+            var visual = GameObject.CreatePrimitive(pills ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+            visual.name = "Visual";
+            Object.DestroyImmediate(visual.GetComponent<Collider>());
+            visual.transform.SetParent(go.transform, false);
+            visual.transform.localScale = pills ? new Vector3(0.09f, 0.08f, 0.09f) : new Vector3(0.2f, 0.06f, 0.14f);
+            visual.transform.localPosition = new Vector3(0f, pills ? 0.08f : 0.03f, 0f);
+            visual.GetComponent<Renderer>().sharedMaterial = pills
+                ? Mat("Frasco de analgésico", new Color(0.85f, 0.45f, 0.12f), 0.6f)
+                : Mat("Caixa de curativo", new Color(0.86f, 0.86f, 0.82f), 0.2f);
+
+            var glow = PointLight("Brilho do item", pos + Vector3.up * 0.35f, new Color(0.55f, 0.88f, 0.66f), 0.7f, 2f);
+            glow.transform.SetParent(go.transform, true);
+            return go;
         }
 
         /// <summary>Bloqueios de concreto e fita da polícia fechando o beco até a cena ser investigada.</summary>
