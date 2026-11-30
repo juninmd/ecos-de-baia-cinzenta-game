@@ -40,8 +40,14 @@ Clipes terminados em `_Loop` entram em loop; os terminados em `_RM` usam root mo
 - **Delegacia:** mesa de metal, luminária, gaveteiro, estante, cadeira, lâmpadas fluorescentes.
 - **Som:** chuva (rua e janela), tempestade, vento, zumbido de neon, passos, foley, carro, tiros.
 
+## Corpo físico (ragdoll, IK, reações)
+Sem asset extra: o ragdoll, o foot IK, o olhar e a reação procedural a golpe são gerados a partir do
+esqueleto Humanoid em tempo de execução (`Scripts/Characters`). Qualquer skin Humanoid futura herda tudo.
+Root motion vem dos clipes `_RM` da UAL (ex.: `Hit_Knockback_RM`). Detalhes: `.claude/skills/personagens-fisica`.
+
 ## Lacunas conhecidas
 - Sem chute nem animações de luta mais variadas: resolver com Animation Rigging/procedural ou outro pacote CC0.
+- Sem animação de levantar do chão: hoje o nocaute volta à pose em pé por mistura procedural (0,7 s).
 - Sem sons de soco/impacto corporal dedicados (por ora: `Foley/` e golpes abafados).
 - Sem contêiner de navio pronto: montar com ProBuilder + textura de aço corrugado.
 - Sem música.

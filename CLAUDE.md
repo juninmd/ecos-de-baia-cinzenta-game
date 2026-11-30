@@ -1,0 +1,24 @@
+# Ecos de Baía Cinzenta (jogo) — guia para IA
+
+Jogo Unity 6 (URP, Input System, Cinemachine 3) em terceira pessoa, noir chuvoso inspirado em Max Payne 1,
+mas original. Foco: **investigação**, com lutas corpo a corpo e boss fights (tiroteio é secundário).
+Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código é feito por IA; o dono só joga.
+
+## Regras
+- Repo **público**: só assets CC0/CC-BY redistribuíveis (Quaternius, Kenney, Poly Haven, ambientCG).
+  Nada de Mixamo nem Asset Store. Créditos em `CREDITS.md`, guia em `docs/ASSETS.md`.
+- **Sem Git LFS**: binários vão direto no git.
+- Todo PR precisa do workflow `.github/workflows/validate.yml` (chama `juninmd/base-actions`).
+- Código em `Assets/_Project/Scripts`, namespace `Ecos.*`, comentários e textos em português.
+- Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
+- A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
+  `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
+- Lógica pura (contas) em classes estáticas testáveis (`TimeMath`, `RagdollMath`, `HealthPool`) com testes
+  em `Scripts/Tests/EditMode`.
+- A nuvem não roda a Unity: compilar/testar/prints no PC do dono ou no CI (`build.yml`).
+  Sem compilador local, revise APIs com cuidado (Unity 6: `Rigidbody.linearVelocity`, `FindObjectsByType`).
+
+## Skills
+- `.claude/skills/personagens-fisica` — ragdoll, IK, reações a golpe, hit-stop e câmera lenta.
+- Skills oficiais `unity:*` úteis aqui: `physics-3d-collision` (colisões/ragdoll), `craft-game-floors`
+  (polimento, juice), `urp-postprocessing`, `initialize-ai-navigation`, `unity-cli`.

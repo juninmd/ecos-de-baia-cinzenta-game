@@ -12,6 +12,8 @@ namespace Ecos.Combat
         public AttackKind Kind;
         public GameObject Source;
         public Vector3 Direction;
+        /// <summary>Onde o golpe acertou (mundo). Vector3.zero = desconhecido (usa o tronco).</summary>
+        public Vector3 Point;
 
         public DamageInfo(float amount, AttackKind kind, GameObject source, Vector3 direction)
         {
@@ -19,6 +21,7 @@ namespace Ecos.Combat
             Kind = kind;
             Source = source;
             Direction = direction;
+            Point = Vector3.zero;
         }
     }
 }
