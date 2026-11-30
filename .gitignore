@@ -25,6 +25,7 @@ crashlytics-buildid.txt
 .idea/
 *.csproj
 *.sln
+*.slnx
 *.suo
 *.user
 *.userprefs

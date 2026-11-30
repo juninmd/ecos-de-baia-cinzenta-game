@@ -19,8 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Versão do Unity fixada (6000.0.85f2: correção dos CVEs Brotli/eMudhra). Igual a ProjectSettings/ProjectVersion.txt.
-  UNITY_VERSION: 6000.0.85f2
+  # Versão do Unity fixada (6000.6.11f1: release de 26/11/2026, inclui as correções Brotli/eMudhra). Igual a ProjectSettings/ProjectVersion.txt.
+  UNITY_VERSION: 6000.6.11f1
   GAME_VERSION: 0.1.${{ github.run_number }}
 
 jobs:
