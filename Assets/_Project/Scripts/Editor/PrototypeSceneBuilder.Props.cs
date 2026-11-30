@@ -122,8 +122,9 @@ namespace Ecos.Editor
         }
 
         /// <summary>
-        /// Analgésico (frasco) ou curativo (caixinha) no chão. O brilho é verde para não se
-        /// confundir com o âmbar das pistas.
+        /// Analgésico (caixa de remédios) ou curativo (rolo de esparadrapo) no chão, com os modelos
+        /// do Poly Haven; sem eles, um frasco e uma caixinha de formas simples. O brilho é verde
+        /// para não se confundir com o âmbar das pistas.
         /// </summary>
         private static GameObject CreatePickup(FirstAidItem item, int amount, Vector3 pos)
         {
@@ -136,15 +137,29 @@ namespace Ecos.Editor
             box.size = new Vector3(1.2f, 1.6f, 1.2f);
             go.AddComponent<Pickup>().Configure(item, amount);
 
-            var visual = GameObject.CreatePrimitive(pills ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+            string model = pills ? "medical_box" : "medical_tape";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{PropsDir}/{model}/{model}_1k.gltf");
+            GameObject visual;
+            if (asset != null)
+            {
+                visual = PrefabUtility.InstantiatePrefab(asset) as GameObject ?? Object.Instantiate(asset);
+                visual.transform.SetParent(go.transform, false);
+                // A caixa tem 52 cm e o rolo 4,5 cm: aproxima os dois de um tamanho que se vê no chão.
+                visual.transform.localScale = Vector3.one * (pills ? 0.6f : 3f);
+                visual.transform.localPosition = new Vector3(0f, pills ? 0f : 0.04f, 0f);
+            }
+            else
+            {
+                visual = GameObject.CreatePrimitive(pills ? PrimitiveType.Cylinder : PrimitiveType.Cube);
+                Object.DestroyImmediate(visual.GetComponent<Collider>());
+                visual.transform.SetParent(go.transform, false);
+                visual.transform.localScale = pills ? new Vector3(0.09f, 0.08f, 0.09f) : new Vector3(0.2f, 0.06f, 0.14f);
+                visual.transform.localPosition = new Vector3(0f, pills ? 0.08f : 0.03f, 0f);
+                visual.GetComponent<Renderer>().sharedMaterial = pills
+                    ? Mat("Frasco de analgésico", new Color(0.85f, 0.45f, 0.12f), 0.6f)
+                    : Mat("Caixa de curativo", new Color(0.86f, 0.86f, 0.82f), 0.2f);
+            }
             visual.name = "Visual";
-            Object.DestroyImmediate(visual.GetComponent<Collider>());
-            visual.transform.SetParent(go.transform, false);
-            visual.transform.localScale = pills ? new Vector3(0.09f, 0.08f, 0.09f) : new Vector3(0.2f, 0.06f, 0.14f);
-            visual.transform.localPosition = new Vector3(0f, pills ? 0.08f : 0.03f, 0f);
-            visual.GetComponent<Renderer>().sharedMaterial = pills
-                ? Mat("Frasco de analgésico", new Color(0.85f, 0.45f, 0.12f), 0.6f)
-                : Mat("Caixa de curativo", new Color(0.86f, 0.86f, 0.82f), 0.2f);
 
             var glow = PointLight("Brilho do item", pos + Vector3.up * 0.35f, new Color(0.55f, 0.88f, 0.66f), 0.7f, 2f);
             glow.transform.SetParent(go.transform, true);
