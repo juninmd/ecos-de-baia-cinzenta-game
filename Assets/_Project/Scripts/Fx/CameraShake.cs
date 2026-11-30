@@ -1,0 +1,57 @@
+using UnityEngine;
+
+namespace Ecos.Fx
+{
+    /// <summary>
+    /// Tremor de câmera aditivo. O Cinemachine escreve a posição no LateUpdate; este componente
+    /// roda depois e aplica só a diferença do deslocamento, sem acumular erro na câmera.
+    /// </summary>
+    [DefaultExecutionOrder(20000)]
+    public class CameraShake : MonoBehaviour
+    {
+        public static CameraShake Instance { get; private set; }
+
+        private Vector3 _applied;
+        private float _amplitude;
+        private float _decay; // unidades por segundo
+        private float _trauma;
+
+        private void Awake() => Instance = this;
+
+        private void OnDisable() => RemoveOffset();
+
+        /// <summary>Amplitude em metros (0.05 sutil, 0.2 forte) e duração em segundos.</summary>
+        public static void Shake(float amplitude, float duration)
+        {
+            if (Instance != null) Instance.Add(amplitude, duration);
+        }
+
+        private void Add(float amplitude, float duration)
+        {
+            if (amplitude <= 0f || duration <= 0f) return;
+            _amplitude = Mathf.Max(_amplitude, amplitude);
+            _trauma = Mathf.Max(_trauma, amplitude);
+            _decay = Mathf.Max(0.01f, _trauma / duration);
+        }
+
+        private void LateUpdate()
+        {
+            if (_amplitude <= 0.0001f) { RemoveOffset(); return; }
+
+            _amplitude = Mathf.MoveTowards(_amplitude, 0f, _decay * Time.unscaledDeltaTime);
+            Vector3 next = Random.insideUnitSphere * _amplitude;
+            next.z *= 0.4f;
+            next.y *= 0.7f;
+            transform.position += next - _applied;
+            _applied = next;
+        }
+
+        private void RemoveOffset()
+        {
+            if (_applied == Vector3.zero) return;
+            transform.position -= _applied;
+            _applied = Vector3.zero;
+            _amplitude = 0f;
+        }
+    }
+}

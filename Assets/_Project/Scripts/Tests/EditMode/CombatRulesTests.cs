@@ -67,5 +67,50 @@ namespace Ecos.Tests
             Assert.AreEqual(0.02f * 0.35f, TimeMath.FixedDelta(0.02f, 0.35f), 1e-6f);
             Assert.AreEqual(0.02f, TimeMath.FixedDelta(0.02f, 0f), "Pausado mantém o passo base");
         }
+
+        [Test]
+        public void Tempo_HitStopMultiplicaComOFoco_SemVencerAPausa()
+        {
+            Assert.AreEqual(0.2f, TimeMath.EffectiveScale(false, 1f, 0.2f), 1e-4f);
+            Assert.AreEqual(0.175f, TimeMath.EffectiveScale(false, 0.5f, 0.35f), 1e-4f);
+            Assert.AreEqual(0f, TimeMath.EffectiveScale(true, 0.35f, 0.05f), "Pausa vence tudo");
+            Assert.AreEqual(1f, TimeMath.EffectiveScale(false, 1f, 1f), 1e-4f);
+        }
+
+        [Test]
+        public void Jump_InitialVelocityMatchesRequestedHeight()
+        {
+            float v = JumpMath.JumpVelocity(1.15f, -22f);
+            Assert.AreEqual(1.15f, v * v / (2f * 22f), 1e-3f);
+            Assert.Greater(v, 6f);
+        }
+
+        [Test]
+        public void Jump_CoyoteAndBufferGateTheCommand()
+        {
+            Assert.IsTrue(JumpMath.CanJump(false, 0.1f, 0.1f));
+            Assert.IsFalse(JumpMath.CanJump(false, 0f, 0.1f));
+            Assert.IsFalse(JumpMath.CanJump(true, 0f, 0f));
+        }
+
+        [Test]
+        public void Jump_ReleasingEarlyCutsTheAscend()
+        {
+            Assert.AreEqual(3f, JumpMath.CutJump(6f, 0.5f), 1e-4f);
+            Assert.AreEqual(-3f, JumpMath.CutJump(-3f, 0.5f), 1e-4f);
+        }
+
+        [Test]
+        public void Magazine_FiresReloadsAndRefills()
+        {
+            var m = new Magazine(12, 1f);
+            for (int i = 0; i < 12; i++) Assert.IsTrue(m.TryFire());
+            Assert.IsFalse(m.TryFire());
+            Assert.IsTrue(m.BeginReload());
+            m.Tick(0.5f);
+            Assert.AreEqual(0, m.Loaded);
+            m.Tick(0.6f);
+            Assert.AreEqual(12, m.Loaded);
+        }
     }
 }

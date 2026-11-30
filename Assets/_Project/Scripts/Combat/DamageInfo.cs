@@ -4,7 +4,7 @@ namespace Ecos.Combat
 {
     public enum Team { Player, Enemy }
 
-    public enum AttackKind { Light, Heavy, Counter, Unblockable }
+    public enum AttackKind { Light, Heavy, Counter, Unblockable, Ranged }
 
     public struct DamageInfo
     {

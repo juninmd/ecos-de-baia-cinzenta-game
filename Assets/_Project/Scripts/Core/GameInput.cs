@@ -5,12 +5,16 @@ using UnityEngine.InputSystem.Controls;
 namespace Ecos.Core
 {
     /// <summary>
-    /// Leitura de input centralizada. Funciona com o Input System (teclado/mouse e gamepad)
-    /// O projeto usa só o Input System (activeInputHandler = 1).
-    /// Trocar por um .inputactions quando os controles estabilizarem.
+    /// Leitura de input centralizada (Input System: teclado/mouse e gamepad).
+    ///
+    /// Teclado: WASD mover · mouse câmera · Espaço pular · Shift esquivar · Ctrl correr
+    /// · botão direito mirar · botão esquerdo atirar/golpear · Tab bullet time · I dossiê.
+    /// Gamepad: analógicos · A pular · B esquivar · X atacar/atirar · LT mirar · RT bullet time.
     /// </summary>
     public static class GameInput
     {
+        private static bool _rightTriggerWasDown;
+
         public static Vector2 Move()
         {
             Vector2 v = Vector2.zero;
@@ -29,29 +33,99 @@ namespace Ecos.Core
         public static Vector2 Look()
         {
             Vector2 v = Mouse.current != null ? Mouse.current.delta.ReadValue() * 0.1f : Vector2.zero;
+            // Warp do cursor ao travar o mouse pode vir gigante: limita para a câmera não dar um giro.
+            if (v.magnitude > 2.5f) v = v.normalized * 2.5f;
             if (Gamepad.current != null) v += Gamepad.current.rightStick.ReadValue() * 2f;
             return v;
         }
 
-        public static bool Sprint()
+        /// <summary>Correr (segurar): Ctrl / L3. Shift ficou livre para a esquiva.</summary>
+        public static bool Sprint() =>
+            (Keyboard.current?.leftCtrlKey.isPressed ?? false)
+            || (Gamepad.current?.leftStickButton.isPressed ?? false);
+
+        // ---- Movimento ----
+
+        /// <summary>Pular: Espaço / A.</summary>
+        public static bool JumpPressed() =>
+            Key(k => k.spaceKey, false) || Pad(g => g.buttonSouth, false);
+
+        /// <summary>Segurar o pulo sobe mais alto; soltar cedo encurta o salto.</summary>
+        public static bool JumpHeld() =>
+            Key(k => k.spaceKey, true) || Pad(g => g.buttonSouth, true);
+
+        /// <summary>Esquivar (rolamento com invencibilidade): Shift / B.</summary>
+        public static bool DodgePressed() =>
+            Key(k => k.leftShiftKey, false) || Pad(g => g.buttonEast, false);
+
+        // ---- Combate ----
+
+        /// <summary>Mirar a pistola (segurar): botão direito / LT.</summary>
+        public static bool AimHeld() =>
+            MouseBtn(m => m.rightButton, true) || LeftTrigger(0.5f);
+
+        /// <summary>Atirar quando mirando, golpe leve quando não: botão esquerdo / X.</summary>
+        public static bool LightAttackPressed() =>
+            MouseBtn(m => m.leftButton, false) || Pad(g => g.buttonWest, false);
+
+        /// <summary>Golpe forte: F / RB.</summary>
+        public static bool HeavyAttackPressed() =>
+            Key(k => k.fKey, false) || Pad(g => g.rightShoulder, false);
+
+        /// <summary>Contra-ataque no aviso amarelo: V / Y.</summary>
+        public static bool CounterPressed() =>
+            Key(k => k.vKey, false) || Pad(g => g.buttonNorth, false);
+
+        /// <summary>Defender (segurar): Q / LB.</summary>
+        public static bool BlockHeld() =>
+            Key(k => k.qKey, true) || Pad(g => g.leftShoulder, true);
+
+        /// <summary>Recarregar a pistola: R / direcional para baixo.</summary>
+        public static bool ReloadPressed() =>
+            Key(k => k.rKey, false) || (Gamepad.current?.dpad.down.wasPressedThisFrame ?? false);
+
+        /// <summary>Travar alvo: botão do meio / R3.</summary>
+        public static bool LockOnPressed() =>
+            MouseBtn(m => m.middleButton, false) || Pad(g => g.rightStickButton, false);
+
+        // ---- Tempo, investigação e telas ----
+
+        /// <summary>Bullet time (liga/desliga): Tab / RT.</summary>
+        public static bool FocusPressed()
         {
-            return (Keyboard.current?.leftShiftKey.isPressed ?? false)
-                || (Gamepad.current?.leftStickButton.isPressed ?? false);
+            if (Keyboard.current?.capsLockKey.wasPressedThisFrame ?? false) return true;
+            if (Keyboard.current?.tabKey.wasPressedThisFrame ?? false) return true;
+            if (Gamepad.current == null) return false;
+            bool down = Gamepad.current.rightTrigger.ReadValue() > 0.5f;
+            bool pressed = down && !_rightTriggerWasDown;
+            _rightTriggerWasDown = down;
+            return pressed;
         }
 
-        public static bool InteractPressed()
-        {
-            return (Keyboard.current?.eKey.wasPressedThisFrame ?? false)
-                || (Gamepad.current?.buttonSouth.wasPressedThisFrame ?? false);
-        }
+        /// <summary>Examinar / falar: E / direcional para cima.</summary>
+        public static bool InteractPressed() =>
+            Key(k => k.eKey, false) || (Gamepad.current?.dpad.up.wasPressedThisFrame ?? false);
 
-        public static bool PausePressed()
-        {
-            return (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)
-                || (Gamepad.current?.startButton.wasPressedThisFrame ?? false);
-        }
+        /// <summary>Abrir o dossiê: I / Select.</summary>
+        public static bool CaseFilePressed() =>
+            Key(k => k.iKey, false) || Pad(g => g.selectButton, false);
 
-        // ---- Combate e investigação (ver tabela de controles no README) ----
+        public static bool PausePressed() =>
+            Key(k => k.escapeKey, false) || Pad(g => g.startButton, false);
+
+        /// <summary>Pular cutscene: Enter / Start (Espaço agora é o pulo).</summary>
+        public static bool SkipPressed() =>
+            Key(k => k.enterKey, false) || Pad(g => g.startButton, false);
+
+        /// <summary>Sair (tela final): Esc / Select.</summary>
+        public static bool QuitPressed() =>
+            Key(k => k.escapeKey, false) || Pad(g => g.selectButton, false);
+
+        /// <summary>Voltar ao checkpoint após morrer: R / A (Sul).</summary>
+        public static bool RetryPressed() =>
+            Key(k => k.rKey, false) || Pad(g => g.buttonSouth, false);
+
+        // ---- utilidades ----
 
         private static bool Key(System.Func<Keyboard, KeyControl> k, bool held) =>
             Keyboard.current != null && (held ? k(Keyboard.current).isPressed : k(Keyboard.current).wasPressedThisFrame);
@@ -62,48 +136,7 @@ namespace Ecos.Core
         private static bool MouseBtn(System.Func<Mouse, ButtonControl> b, bool held) =>
             Mouse.current != null && (held ? b(Mouse.current).isPressed : b(Mouse.current).wasPressedThisFrame);
 
-        /// <summary>Golpe leve: botão esquerdo do mouse / X (Oeste).</summary>
-        public static bool LightAttackPressed() =>
-            MouseBtn(m => m.leftButton, false) || Pad(g => g.buttonWest, false);
-
-        /// <summary>Golpe forte: F / RB.</summary>
-        public static bool HeavyAttackPressed() =>
-            Key(k => k.fKey, false) || Pad(g => g.rightShoulder, false);
-
-        /// <summary>Contra-ataque: botão direito do mouse / Y (Norte).</summary>
-        public static bool CounterPressed() =>
-            MouseBtn(m => m.rightButton, false) || Pad(g => g.buttonNorth, false);
-
-        /// <summary>Esquiva: Espaço / B (Leste).</summary>
-        public static bool DodgePressed() =>
-            Key(k => k.spaceKey, false) || Pad(g => g.buttonEast, false);
-
-        /// <summary>Defesa (segurar): Q / LB.</summary>
-        public static bool BlockHeld() =>
-            Key(k => k.qKey, true) || Pad(g => g.leftShoulder, true);
-
-        /// <summary>Travar alvo: botão do meio / R3.</summary>
-        public static bool LockOnPressed() =>
-            MouseBtn(m => m.middleButton, false) || Pad(g => g.rightStickButton, false);
-
-        /// <summary>Foco (câmera lenta, segurar): V / LT.</summary>
-        public static bool FocusHeld() =>
-            Key(k => k.vKey, true) || (Gamepad.current != null && Gamepad.current.leftTrigger.ReadValue() > 0.5f);
-
-        /// <summary>Abrir o dossiê: Tab / Select.</summary>
-        public static bool CaseFilePressed() =>
-            Key(k => k.tabKey, false) || Pad(g => g.selectButton, false);
-
-        /// <summary>Pular cutscene: Enter / Espaço / Start.</summary>
-        public static bool SkipPressed() =>
-            Key(k => k.enterKey, false) || Key(k => k.spaceKey, false) || Pad(g => g.startButton, false);
-
-        /// <summary>Sair (tela final): Esc / Select.</summary>
-        public static bool QuitPressed() =>
-            Key(k => k.escapeKey, false) || Pad(g => g.selectButton, false);
-
-        /// <summary>Voltar ao checkpoint após morrer: R / A (Sul).</summary>
-        public static bool RetryPressed() =>
-            Key(k => k.rKey, false) || Pad(g => g.buttonSouth, false);
+        private static bool LeftTrigger(float threshold) =>
+            Gamepad.current != null && Gamepad.current.leftTrigger.ReadValue() > threshold;
     }
 }

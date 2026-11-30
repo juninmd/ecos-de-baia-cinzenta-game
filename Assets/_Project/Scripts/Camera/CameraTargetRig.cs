@@ -6,9 +6,10 @@ using UnityEngine;
 namespace Ecos.CameraRig
 {
     /// <summary>
-    /// Gira o "alvo da câmera" (um filho do Gabo na altura do ombro) com o mouse/analógico.
+    /// Gira o "alvo da câmera" (filho do Gabo, na altura do ombro) com mouse/analógico.
     /// As câmeras Cinemachine (Third Person Follow) copiam essa rotação.
-    /// Com alvo travado, mira entre o Gabo e o inimigo. Perto de inimigos, troca para a câmera de combate.
+    /// Mirando, a câmera cola no ombro e aproxima (RE4 / Max Payne); travado, olha entre o
+    /// Gabo e o inimigo; perto de inimigos, troca para a câmera de combate.
     /// </summary>
     public class CameraTargetRig : MonoBehaviour
     {
@@ -16,25 +17,54 @@ namespace Ecos.CameraRig
         [SerializeField] private CinemachineCamera exploreCamera;
         [SerializeField] private CinemachineCamera combatCamera;
         [SerializeField] private LockOnTargeting lockOn;
+        [SerializeField] private Pistol pistol;
         [SerializeField] private float sensitivity = 2.5f;
         [SerializeField] private Vector2 pitchLimits = new(-35f, 65f);
         [SerializeField] private float combatRadius = 8f;
         [SerializeField] private float lockOnTurnSpeed = 6f;
 
-        private float _yaw;
-        private float _pitch = 10f;
+        [Header("Mira (ombro)")]
+        [SerializeField] private float aimDistance = 2.1f;
+        [SerializeField] private float aimFov = 40f;
+        [SerializeField, Range(0.1f, 1f)] private float aimSensitivity = 0.55f;
+        [SerializeField] private float shoulderShift = 0.2f;
+        [SerializeField] private float zoomSharpness = 12f;
 
-        public void Configure(Transform target, CinemachineCamera explore, CinemachineCamera combat, LockOnTargeting lockOnTargeting)
+        private CinemachineThirdPersonFollow _exploreFollow;
+        private CinemachineThirdPersonFollow _combatFollow;
+        private Vector3 _exploreShoulder, _combatShoulder;
+        private float _exploreArm, _combatArm, _exploreDistance, _combatDistance, _exploreFov, _combatFov;
+        private float _yaw;
+        private float _pitch = 6f;
+
+        public void Configure(Transform target, CinemachineCamera explore, CinemachineCamera combat,
+            LockOnTargeting lockOnTargeting, Pistol pistolComponent)
         {
             cameraTarget = target;
             exploreCamera = explore;
             combatCamera = combat;
             lockOn = lockOnTargeting;
+            pistol = pistolComponent;
         }
 
         private void Start()
         {
             if (cameraTarget != null) _yaw = cameraTarget.eulerAngles.y;
+            if (pistol == null) pistol = GetComponent<Pistol>();
+            CacheCamera(exploreCamera, out _exploreFollow, out _exploreShoulder, out _exploreArm,
+                out _exploreDistance, out _exploreFov);
+            CacheCamera(combatCamera, out _combatFollow, out _combatShoulder, out _combatArm,
+                out _combatDistance, out _combatFov);
+        }
+
+        private static void CacheCamera(CinemachineCamera vcam, out CinemachineThirdPersonFollow follow,
+            out Vector3 shoulder, out float arm, out float distance, out float fov)
+        {
+            follow = vcam != null ? vcam.GetComponent<CinemachineThirdPersonFollow>() : null;
+            shoulder = follow != null ? follow.ShoulderOffset : Vector3.zero;
+            arm = follow != null ? follow.VerticalArmLength : 0.35f;
+            distance = follow != null ? follow.CameraDistance : 4f;
+            fov = vcam != null ? vcam.Lens.FieldOfView : 55f;
         }
 
         private void LateUpdate()
@@ -43,6 +73,7 @@ namespace Ecos.CameraRig
 
             bool canLook = GameManager.Instance == null || GameManager.Instance.CanPlayerMove;
             Combatant locked = lockOn != null ? lockOn.Current : null;
+            bool aiming = pistol != null && pistol.Aiming;
 
             if (locked != null)
             {
@@ -55,14 +86,40 @@ namespace Ecos.CameraRig
             }
             else if (canLook)
             {
-                // Tempo real: no Foco a câmera continua respondendo na velocidade normal.
+                // Tempo real: no bullet time a câmera continua respondendo na velocidade normal.
                 Vector2 look = GameInput.Look();
-                _yaw += look.x * sensitivity;
-                _pitch = Mathf.Clamp(_pitch - look.y * sensitivity, pitchLimits.x, pitchLimits.y);
+                float scale = aiming ? aimSensitivity : 1f;
+                _yaw += look.x * sensitivity * scale;
+                _pitch = Mathf.Clamp(_pitch - look.y * sensitivity * scale, pitchLimits.x, pitchLimits.y);
             }
 
             cameraTarget.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             UpdateCameraPriority(locked != null || EnemyNearby());
+            UpdateAimPose(aiming);
+        }
+
+        /// <summary>Aproxima a câmera do ombro e estreita o campo de visão ao mirar.</summary>
+        private void UpdateAimPose(bool aiming)
+        {
+            float t = 1f - Mathf.Exp(-zoomSharpness * Time.unscaledDeltaTime);
+            Zoom(_exploreFollow, exploreCamera, aiming, t,
+                _exploreShoulder, _exploreArm, _exploreDistance, _exploreFov, 0.3f);
+            Zoom(_combatFollow, combatCamera, aiming, t,
+                _combatShoulder, _combatArm, _combatDistance, _combatFov, 1f);
+        }
+
+        private void Zoom(CinemachineThirdPersonFollow follow, CinemachineCamera vcam, bool aiming, float t,
+            Vector3 shoulder, float arm, float distance, float fov, float sideFactor)
+        {
+            Vector3 aimShoulder = shoulder + new Vector3(shoulderShift * sideFactor, 0.05f, 0f);
+            if (follow != null)
+            {
+                follow.CameraDistance = Mathf.Lerp(follow.CameraDistance, aiming ? aimDistance : distance, t);
+                follow.ShoulderOffset = Vector3.Lerp(follow.ShoulderOffset, aiming ? aimShoulder : shoulder, t);
+                follow.VerticalArmLength = Mathf.Lerp(follow.VerticalArmLength, aiming ? arm * 0.7f : arm, t);
+            }
+            if (vcam != null)
+                vcam.Lens.FieldOfView = Mathf.Lerp(vcam.Lens.FieldOfView, aiming ? aimFov : fov, t);
         }
 
         private bool EnemyNearby()

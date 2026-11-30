@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Ecos.Core
 {
     /// <summary>
-    /// Dono único de Time.timeScale. Pausa e Foco (câmera lenta) passam por aqui
-    /// para não brigarem entre si. Também ajusta fixedDeltaTime para a física não "travar".
+    /// Dono único de Time.timeScale. Pausa, Foco (bullet time), hit-stop e a câmera lenta
+    /// do golpe final passam por aqui para não brigarem entre si. Também ajusta
+    /// fixedDeltaTime para a física não "travar".
     /// </summary>
     public class TimeController : MonoBehaviour
     {
@@ -15,10 +16,13 @@ namespace Ecos.Core
         private float _focusScale = 1f;
         private float _hitStopScale = 1f, _hitStopUntil;
         private float _slowScale = 1f, _slowStart, _slowUntil;
+        private float _slowTarget = 1f;
 
         public bool Paused => _paused;
         public bool InFocus => _focusScale < 1f;
         public float FocusScale => _focusScale;
+        public bool InHitStop => _hitStopScale < 1f;
+
         /// <summary>Verdadeiro durante a câmera lenta do golpe final.</summary>
         public bool InSlowMotion => _slowScale < 1f;
 
@@ -42,14 +46,14 @@ namespace Ecos.Core
             Apply();
         }
 
-        /// <summary>1 = normal; 0.3 = Foco.</summary>
+        /// <summary>1 = normal; 0.3 = bullet time do Gabo.</summary>
         public void SetFocus(float scale)
         {
             _focusScale = Mathf.Clamp(scale, 0.05f, 1f);
             Apply();
         }
 
-        /// <summary>Congela quase tudo por um instante (impacto do soco). Tempo real, em segundos.</summary>
+        /// <summary>Congela quase tudo por um instante (impacto). Tempo real, em segundos.</summary>
         public void HitStop(float scale, float realSeconds)
         {
             float now = Time.unscaledTime;
@@ -67,8 +71,6 @@ namespace Ecos.Core
             _slowTarget = _slowScale;
             Apply();
         }
-
-        private float _slowTarget = 1f;
 
         private void Update()
         {
@@ -95,7 +97,7 @@ namespace Ecos.Core
     /// <summary>Contas puras do tempo, testáveis fora do Play.</summary>
     public static class TimeMath
     {
-        public static float EffectiveScale(bool paused, float focusScale) => paused ? 0f : Mathf.Clamp01(focusScale);
+        public static float EffectiveScale(bool paused, float focusScale) => EffectiveScale(paused, focusScale, 1f);
 
         /// <summary>Foco × impacto (hit-stop, câmera lenta). Nunca chega a zero fora da pausa.</summary>
         public static float EffectiveScale(bool paused, float focusScale, float impactScale) =>

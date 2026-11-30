@@ -25,6 +25,7 @@ namespace Ecos.Tools
         private int _count;
         private PlayerController _player;
         private Health _playerHealth;
+        private static bool _allowQuit;
 
         private void Start()
         {
@@ -35,6 +36,14 @@ namespace Ecos.Tools
             _dir = Path.GetFullPath(_dir);
             Directory.CreateDirectory(_dir);
             Ecos.Save.SaveSystem.Delete();
+            Application.runInBackground = true;
+            Application.wantsToQuit += () =>
+            {
+                if (_allowQuit) return true;
+                Debug.LogWarning("[Tour] pedido de saída bloqueado; o tour continua.");
+                return false;
+            };
+            Application.quitting += () => Debug.LogWarning("[Tour] quitting");
             StartCoroutine(Tour());
             StartCoroutine(Failsafe());
         }
@@ -70,6 +79,9 @@ namespace Ecos.Tools
             yield return Until(() => !cp.Playing, 10f);
             yield return Wait(1.5f);
             yield return Shot("exploracao");
+
+            // 1b. Mecânicas: pulo, esquiva, mira, tiro e bullet time.
+            yield return ShotMechanics();
 
             // 2. Investigação
             var clues = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
@@ -115,6 +127,20 @@ namespace Ecos.Tools
             yield return Until(() => Combatant.All.Count(c => c.Alive && !c.IsBoss && Vector3.Distance(c.transform.position, _player.transform.position) < 3.5f) >= 2, 8f);
             yield return Wait(0.6f);
             yield return Shot("luta");
+            var pistol = _player.GetComponent<Pistol>();
+            if (pistol != null)
+            {
+                pistol.ForceAim = true;
+                yield return Wait(0.45f);
+                yield return Shot("mira");
+                pistol.ForceFireRequested = true;
+                yield return Wait(0.12f);
+                yield return Shot("tiro");
+                pistol.ForceAim = false;
+            }
+            _player.GetComponent<MeleeCombat>()?.ForceDodge();
+            yield return Wait(0.16f);
+            yield return Shot("esquiva");
             var focus = _player.GetComponent<FocusAbility>();
             if (focus != null)
             {
@@ -170,6 +196,63 @@ namespace Ecos.Tools
             Quit(0);
         }
 
+        /// <summary>Demonstra e fotografa pulo, esquiva, mira, tiro e bullet time.</summary>
+        private IEnumerator ShotMechanics()
+        {
+            var melee = _player.GetComponent<MeleeCombat>();
+            var pistol = _player.GetComponent<Pistol>();
+            var focus = _player.GetComponent<FocusAbility>();
+
+            _player.Teleport(new Vector3(0f, 1f, 2.5f), Quaternion.identity);
+            yield return Wait(0.4f);
+
+            _player.RequestJump();
+            yield return Wait(0.22f);
+            yield return Shot("pulo");
+            yield return Until(() => _player.IsGrounded, 3f);
+            yield return Wait(0.2f);
+
+            if (melee != null) melee.RequestDodge(Vector3.right);
+            yield return Wait(0.16f);
+            yield return Shot("esquiva");
+            yield return Wait(0.5f);
+
+            if (pistol != null)
+            {
+                pistol.ForceAim = true;
+                yield return Wait(0.45f);
+                yield return Shot("mira");
+                pistol.Fire();
+                yield return Wait(0.02f);
+                yield return Shot("tiro");
+            }
+
+            if (focus != null)
+            {
+                focus.Meter.Add(10f);
+                focus.SetWanted(true);
+                yield return Wait(0.45f);
+                yield return Shot("bullet_time");
+                if (pistol != null)
+                {
+                    pistol.Fire();
+                    yield return Wait(0.02f);
+                    yield return Shot("tiro_no_tempo");
+                }
+            }
+
+            if (pistol != null && melee != null)
+            {
+                melee.RequestDodge(Vector3.right); // shootdodge: mergulha sem soltar a mira
+                yield return Wait(0.2f);
+                yield return Shot("mergulho");
+                yield return Wait(0.4f);
+                pistol.ForceAim = false;
+            }
+            if (focus != null) focus.SetWanted(false);
+            yield return Wait(0.3f);
+        }
+
         /// <summary>Põe o Gabo a uma distância do ponto, olhando para ele.</summary>
         private void Face(Vector3 point, float distance)
         {
@@ -205,6 +288,8 @@ namespace Ecos.Tools
 
         private static void Quit(int code)
         {
+            _allowQuit = true;
+            Debug.Log($"[Tour] Quit({code}) chamado.");
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else

@@ -8,6 +8,8 @@ namespace Ecos.Fx
         [SerializeField] private Vector3 offset = new(0f, 9f, 3f);
         private Transform _cam;
 
+        public void Configure(Vector3 followOffset) => offset = followOffset;
+
         private void LateUpdate()
         {
             if (_cam == null)
