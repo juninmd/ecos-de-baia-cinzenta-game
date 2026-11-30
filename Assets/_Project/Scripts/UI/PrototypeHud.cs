@@ -52,6 +52,7 @@ namespace Ecos.UI
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded += OnClue;
             if (playerHealth != null) playerHealth.Damaged += OnPlayerDamaged;
             if (pistol != null) pistol.Shot += OnShot;
+            if (firstAid != null) firstAid.Changed += OnFirstAid;
         }
 
         private void OnDestroy()
@@ -59,6 +60,7 @@ namespace Ecos.UI
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded -= OnClue;
             if (playerHealth != null) playerHealth.Damaged -= OnPlayerDamaged;
             if (pistol != null) pistol.Shot -= OnShot;
+            if (firstAid != null) firstAid.Changed -= OnFirstAid;
         }
 
         private void OnClue(ClueData clue)
@@ -123,6 +125,7 @@ namespace Ecos.UI
             DrawToast();
             DrawCrosshair();
             DrawAmmo();
+            DrawFirstAid();
             if (focus != null && focus.Active) DrawFocusBadge();
             if (_showCaseFile) DrawCaseFile();
             if (_showHelp) DrawHelp();
@@ -312,15 +315,16 @@ namespace Ecos.UI
 
         private void DrawHelp()
         {
-            var panel = new Rect(22f, Screen.height - 118f, 640f, 96f);
+            var panel = new Rect(22f, Screen.height - 134f, 640f, 112f);
             HudTheme.Panel(panel, 0.6f);
             GUI.Label(new Rect(panel.x + 14f, panel.y + 8f, 400f, 16f), "CONTROLES", _tiny);
             GUI.Label(new Rect(panel.x + 470f, panel.y + 8f, 156f, 16f), "F1 ESCONDE", _right);
             const string help =
                 "WASD andar · Ctrl correr · Espaço pular · Shift esquivar · Mouse câmera\n" +
                 "Botão dir. mirar · clique atirar · R recarregar · CapsLock bullet time\n" +
-                "Clique esq. golpe · F forte · V contra-ataque · Q defender · E examinar · I dossiê";
-            GUI.Label(new Rect(panel.x + 14f, panel.y + 26f, 610f, 60f),
+                "Clique esq. golpe · F forte · V contra-ataque · Q defender · E examinar · I dossiê\n" +
+                "C analgésico (cura aos poucos) · B curativo (estanca o sangramento)";
+            GUI.Label(new Rect(panel.x + 14f, panel.y + 26f, 610f, 76f),
                 help, HudTheme.Style(12, HudTheme.Paper, FontStyle.Normal, TextAnchor.UpperLeft, true));
         }
     }

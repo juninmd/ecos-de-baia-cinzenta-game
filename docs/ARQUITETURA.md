@@ -1,0 +1,119 @@
+# Arquitetura e protótipo jogável
+
+Base jogável (vertical slice) do *Ecos de Baía Cinzenta*: terceira pessoa sobre o ombro, noir chuvoso,
+investigação com luta, tiro pontual e bullet time. Este documento responde ao pedido de arquitetura:
+estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistema.
+
+## 1. Pedido → onde está no código
+
+| Pedido | No projeto | Estado |
+| --- | --- | --- |
+| `BulletTimeController` (timeScale + fixedDeltaTime + recurso) | `Core/TimeController` (dono único do `Time.timeScale`, ajusta `fixedDeltaTime`), `Combat/FocusAbility` + `FocusMeter` (barra: recarrega devagar e a cada golpe) | pronto |
+| Shootdodge | `Combat/MeleeCombat.Dodge` + `Player/PlayerController.LaunchDive` (esquiva mirando vira mergulho) | pronto |
+| Efeito do bullet time na tela | `Fx/FocusVolumeDriver` (Volume URP) | pronto; pitch no AudioMixer pendente |
+| `HealthAndHealingSystem` | `Combat/Health` + `HealthPool` (vida de jogador e inimigos), `Items/FirstAid` (regras) + `Items/FirstAidKit` (analgésico, curativo, sangramento) | pronto |
+| `IInteractable` + `PlayerInteractor` | `Investigation/IInteractable` + `Investigation/Interactor` (proximidade, aviso `[E]` no HUD) | pronto |
+| Pistas e dossiê | `Investigation/ClueData` (ScriptableObject), `ClueObject`, `CaseFile` | pronto |
+| Coletar itens | `Items/Pickup` (analgésico e curativo) | pronto; munição pendente |
+| Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`) | pronto |
+| Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
+| Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
+| Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
+| Armas em `ScriptableObject` (3 armas, recuo), decals, IA com NavMesh, diálogo com retrato | — | Etapas 5–7 abaixo |
+
+Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
+duplicar daria dois donos para a mesma regra.
+
+## 2. Estrutura de pastas
+
+```
+Assets/_Project/
+  Scripts/                 namespace Ecos.*, um módulo por pasta
+    Core/                  estado do jogo, tempo, input
+    Player/  Camera/       movimento e câmera
+    Combat/                vida, luta, pistola, Foco, IA dos inimigos
+    Items/                 primeiros socorros e itens do cenário
+    Investigation/         interação, pistas, dossiê
+    Characters/            ragdoll, IK, reação a golpe
+    Chapter/  Cinematics/  roteiro do capítulo e cutscenes
+    Save/  UI/  Fx/  Audio/  Tools/
+    Editor/                geradores de cena, prefabs e build
+    Tests/EditMode/        testes das regras puras
+  Scenes/  Prefabs/  Data/  Materials/  Settings/
+  Art/  Audio/             assets de terceiros (CC0), separados por origem
+vendor/                    skills oficiais da Unity (não é código do jogo)
+```
+
+Não existe pasta `ThirdParty/`: o repositório é público e só entra asset redistribuível. O que vem de
+fora fica em `Art/` e `Audio/`, em subpastas com o nome da origem (`PolyHaven`, `Quaternius_UAL`,
+`ambientCG`), com crédito em `CREDITS.md`.
+
+## 3. Checklist de setup
+
+1. Unity Hub: instalar exatamente a versão de `ProjectSettings/ProjectVersion.txt`.
+2. Abrir a pasta do projeto. Os pacotes vêm de `Packages/manifest.json`: URP, Input System,
+   Cinemachine 3, Timeline, glTFast, Test Framework. Não é preciso instalar nada à mão.
+3. Aceitar o novo Input System se o editor perguntar (ele reinicia).
+4. Menu **Ecos ▸ Criar cena protótipo**: configura o URP e gera a cena. Ao abrir o projeto com a
+   cena desatualizada, isso roda sozinho.
+5. Play. Testes: **Window ▸ General ▸ Test Runner ▸ EditMode**.
+
+Pacotes do pedido que ficaram de fora, e por quê:
+
+| Sugerido | Decisão |
+| --- | --- |
+| Starter Assets (Third Person) | não: `PlayerController` próprio já cobre pulo, esquiva, mira e lock-on |
+| ProBuilder | não: a cena é gerada por código, sem edição manual para versionar |
+| AI Navigation | entra na Etapa 6 (hoje os inimigos andam com `CharacterController`, sem NavMesh) |
+| Ink / Yarn Spinner | não: diálogo em `ScriptableObject`, como as pistas (Etapa 7) |
+| Mixamo, Asset Store, Unity Particle Pack | proibidos aqui (licença não permite redistribuir em repositório público). Em uso: Quaternius (personagem e animações Humanoid), Poly Haven (props), ambientCG (materiais), Kenney (som) |
+
+## 4. Etapas
+
+| # | Etapa | Como testar | Estado |
+| --- | --- | --- | --- |
+| 1 | Cena noir + jogador + Cinemachine | andar, pular e mirar no beco com chuva | feito |
+| 2 | Pistola + raycast + ragdoll | atirar em capanga e em caixote; o corpo cai com física | feito |
+| 3 | Bullet time + cura | Tab desacelera o mundo; C cura aos poucos; golpe forte faz sangrar e B estanca | feito |
+| 4 | `IInteractable` + pistas + itens | E examina, fala com o Silva e pega analgésico e curativo | feito |
+| 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | a fazer |
+| 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | a fazer |
+| 7 | Diálogo com retrato e caixa de texto | conversar com o Silva em tela própria | a fazer |
+| 8 | AudioMixer com pitch no bullet time | o som fica grave junto com a câmera lenta | a fazer |
+
+## 5. Decisão: módulo `Items` (primeiros socorros)
+
+**Contexto.** O pedido traz analgésico (cura gradual) e curativo (estanca sangramento).
+
+**Decisão.** Módulo novo `Scripts/Items`, em três peças:
+- `FirstAid`: regras puras (bolso, cura pendente, sangramento) sobre um `HealthPool`. Sem `MonoBehaviour`.
+- `FirstAidKit`: componente do jogador. Lê input, avança o tempo, ouve `Health.Damaged` e `Health.Revived`.
+- `Pickup`: `IInteractable` que entrega itens ao `FirstAidKit`.
+
+**Regras de jogo.**
+- Analgésico (C / ←): +35 de vida a 9 por segundo. Não é gasto se não fizer diferença.
+- Golpe único de 18 ou mais de dano abre sangramento: 1,5 de vida por segundo, por 14 s.
+- Sangrar nunca leva abaixo de 12 de vida e para sozinho: quem derruba o Gabo é o golpe.
+- Curativo (B / →): estanca na hora e cura 10.
+- Limite do bolso: 8 analgésicos e 5 curativos. Começa com 2 e 1.
+- Pausa e cutscene congelam cura e sangramento. O bullet time desacelera os dois junto com o mundo.
+
+**Trocas.**
+- O sangramento tira vida direto do `HealthPool`, sem passar por `Health.TakeDamage`. Assim não
+  dispara tremor de câmera, reação a golpe nem invencibilidade a cada quadro.
+- `Items` depende de `Combat` (vida) e de `Investigation` (interação). O contrário não acontece.
+- O bolso não vai para o save: o capítulo recomeça do início e a volta ao checkpoint não recarrega
+  a cena. Quando houver mais de um capítulo, `SaveData` ganha os dois contadores.
+- Os números são constantes em `FirstAid`. Viram `ScriptableObject` se uma segunda dificuldade existir.
+
+## 6. Referências de design
+
+Os handbooks de game feel, 3C e revisão do [OpenGame](https://github.com/nexu-io/opengame)
+(Apache-2.0) serviram de checklist. O kit em si é para jogos de navegador (HTML5/Three.js) e não foi
+instalado nem copiado. O que entrou daqui:
+
+- Retorno em níveis: pegar e usar item é nível leve (som curto, sem tremor); tremor e hit-stop
+  ficam para golpes.
+- Cores diferentes para coisas diferentes: pista brilha âmbar, item brilha verde, sangramento é vermelho.
+- Avisos transitórios com fundo escuro; interface em tempo real, mesmo com o mundo lento.
+- Números de ajuste em constantes nomeadas, não espalhados.

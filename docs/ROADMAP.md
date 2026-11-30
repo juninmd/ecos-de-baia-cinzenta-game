@@ -13,6 +13,7 @@ Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes
 - [x] Save por checkpoint (JSON) e retorno após cair
 - [x] HUD provisório (vida, Foco, alvo, chefe, dossiê, pausa)
 - [x] Testes automáticos (EditMode) e workflow de build + release (GameCI)
+- [x] Primeiros socorros: analgésico (cura aos poucos), curativo, sangramento e itens no cenário
 - [ ] Segredos da licença Unity no GitHub (Antonio) → primeira release
 - [ ] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` / `Capanga_Visual`
 

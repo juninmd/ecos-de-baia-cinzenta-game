@@ -8,8 +8,10 @@ namespace Ecos.Core
     /// Leitura de input centralizada (Input System: teclado/mouse e gamepad).
     ///
     /// Teclado: WASD mover · mouse câmera · Espaço pular · Shift esquivar · Ctrl correr
-    /// · botão direito mirar · botão esquerdo atirar/golpear · Tab bullet time · I dossiê.
-    /// Gamepad: analógicos · A pular · B esquivar · X atacar/atirar · LT mirar · RT bullet time.
+    /// · botão direito mirar · botão esquerdo atirar/golpear · Tab bullet time · I dossiê
+    /// · C analgésico · B curativo.
+    /// Gamepad: analógicos · A pular · B esquivar · X atacar/atirar · LT mirar · RT bullet time
+    /// · direcional ← analgésico · → curativo.
     /// </summary>
     public static class GameInput
     {
@@ -83,6 +85,14 @@ namespace Ecos.Core
         /// <summary>Recarregar a pistola: R / direcional para baixo.</summary>
         public static bool ReloadPressed() =>
             Key(k => k.rKey, false) || (Gamepad.current?.dpad.down.wasPressedThisFrame ?? false);
+
+        /// <summary>Tomar analgésico (cura aos poucos): C / direcional para a esquerda.</summary>
+        public static bool PainkillerPressed() =>
+            Key(k => k.cKey, false) || (Gamepad.current?.dpad.left.wasPressedThisFrame ?? false);
+
+        /// <summary>Aplicar curativo (estanca o sangramento): B / direcional para a direita.</summary>
+        public static bool BandagePressed() =>
+            Key(k => k.bKey, false) || (Gamepad.current?.dpad.right.wasPressedThisFrame ?? false);
 
         /// <summary>Travar alvo: botão do meio / R3.</summary>
         public static bool LockOnPressed() =>
