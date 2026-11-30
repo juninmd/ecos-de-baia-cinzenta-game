@@ -83,7 +83,8 @@ namespace Ecos.UI
 
         private void Update()
         {
-            if (GameInput.CaseFilePressed()) _showCaseFile = !_showCaseFile;
+            bool talking = GameManager.Instance != null && GameManager.Instance.State == GameState.Dialogue;
+            if (GameInput.CaseFilePressed() && !talking) _showCaseFile = !_showCaseFile;
             if (UnityEngine.InputSystem.Keyboard.current?.f1Key.wasPressedThisFrame ?? false)
             {
                 _showHelp = !_showHelp;
@@ -119,13 +120,13 @@ namespace Ecos.UI
             if (state == GameState.Dead) { DrawDeath(); return; }
 
             DrawDamageAndGrain();
+            DrawWaypoint(); // antes dos painéis: na borda da tela, eles ficam por cima
             DrawStatus();
             DrawObjective();
-            if (state == GameState.Dialogue) { DrawDialogue(); return; } // conversa: o resto sai da frente
+            if (state == GameState.Dialogue && DrawDialogue()) return; // conversa: o resto sai da frente
             DrawDossierHint();
             DrawChecklist();
             DrawSaveNotice();
-            DrawWaypoint();
             DrawInteraction();
             DrawLockOn();
             DrawBoss();

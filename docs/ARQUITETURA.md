@@ -133,12 +133,15 @@ o Gabo observar, o Silva responder.
 `tools/typecheck/check.sh` (precisa do .NET SDK 8) faz duas coisas:
 
 1. Compila todo o runtime (`Scripts/` menos `Editor/` e `Tests/`) contra as assemblies de referência
-   da Unity 6000.6 e do Input System. Cinemachine e Volume entram como stubs mínimos.
-2. Roda os testes das regras puras (`FirstAid`, `DialogueCursor`, `WaypointMath`) com NUnit.
+   da Unity 6000.6.6 e do Input System 1.5.0 (o projeto usa 6000.6.11 e 1.20.1: próximas, não idênticas).
+   Cinemachine e Volume entram como stubs mínimos.
+2. Roda com NUnit os testes de `FirstAid`, `DialogueCursor` e `WaypointMath`. Os outros testes de
+   EditMode dependem do motor e só rodam no editor.
 
 Limites: o código de `Editor/` não é conferido (não há `UnityEditor` de referência), nada é executado
 dentro do motor e os stubs só provam o que eles declaram. As assemblies de referência vêm do feed
 público `nuget.bepinex.dev` (só assinaturas, sem código); não entram no jogo nem no repositório.
+Cada pacote está preso à sua fonte (`packageSourceMapping`) e às versões de `packages.lock.json`.
 Não está ligado ao CI: é uma decisão do dono depender desse feed em todo PR.
 
 ## 8. Referências de design

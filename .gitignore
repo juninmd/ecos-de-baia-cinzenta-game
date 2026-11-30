@@ -41,3 +41,4 @@ Thumbs.db
 tools/typecheck/**/bin/
 tools/typecheck/**/obj/
 !tools/typecheck/**/*.csproj
+!tools/typecheck/**/packages.lock.json

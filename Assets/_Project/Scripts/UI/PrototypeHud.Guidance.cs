@@ -51,10 +51,11 @@ namespace Ecos.UI
             var director = Cap01Director.Instance;
             if (director == null || director.Current != Cap01Director.Stage.Investigate) return;
 
+            // Coluna da esquerda, abaixo da vida: o aviso de pista nova ocupa o centro da tela.
             float rows = director.RequiredClueIds.Count;
-            var panel = new Rect(Screen.width - 430f, 120f, 408f, 30f + rows * 20f);
+            var panel = new Rect(22f, 150f, 270f, 30f + rows * 20f);
             HudTheme.Panel(panel, 0.55f);
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 6f, 300f, 14f), "PISTAS DA CENA", _tiny);
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 6f, 240f, 14f), "PISTAS DA CENA", _tiny);
 
             float y = panel.y + 26f;
             foreach (var (title, found) in director.Checklist)
@@ -62,7 +63,7 @@ namespace Ecos.UI
                 var box = new Rect(panel.x + 12f, y + 4f, 9f, 9f);
                 if (found) HudTheme.Fill(box, HudTheme.Good);
                 else HudTheme.Border(box, HudTheme.Dim);
-                GUI.Label(new Rect(panel.x + 30f, y, 366f, 18f), found ? title : "Ainda não examinada",
+                GUI.Label(new Rect(panel.x + 30f, y, 232f, 18f), found ? title : "Ainda não examinada",
                     HudTheme.Style(12, found ? HudTheme.Paper : HudTheme.Dim));
                 y += 20f;
             }
@@ -81,7 +82,7 @@ namespace Ecos.UI
                 if (!c.Alive) continue;
                 float d = (c.transform.position - from).sqrMagnitude;
                 if (c.IsDangerous && d < 14f * 14f) danger = true;
-                else if (c.IsTelegraphing && d < 4f * 4f) counter = true;
+                else if (c.IsTelegraphing && d < 3.5f * 3.5f) counter = true; // alcance do contra-ataque
             }
             if (!danger && !counter) return;
 

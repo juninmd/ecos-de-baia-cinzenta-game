@@ -37,6 +37,7 @@ Clipes terminados em `_Loop` entram em loop; os terminados em `_RM` usam root mo
   ferrugem, passarelas de grade, concreto, metal pintado; decalques de vazamento, bueiro e faixa.
 - **Cabine telefônica:** `korean_public_payphone_01`.
 - **Investigação:** lanterna, lupa, câmera fotográfica, pé de cabra, pistola de serviço.
+- **Primeiros socorros:** `medical_box` (analgésico) e `medical_tape` (curativo), usados pelos itens do cenário.
 - **Delegacia:** mesa de metal, luminária, gaveteiro, estante, cadeira, lâmpadas fluorescentes.
 - **Som:** chuva (rua e janela), tempestade, vento, zumbido de neon, passos, foley, carro, tiros.
 

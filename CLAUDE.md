@@ -17,8 +17,9 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
   em `Scripts/Tests/EditMode`.
 - Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`.
 - A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
-  Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra a API real da
-  Unity e roda os testes das regras puras. Ele não cobre `Scripts/Editor`: ali, revise APIs à mão.
+  Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
+  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`).
+  Ele não cobre `Scripts/Editor` nem os outros testes de EditMode: ali, revise APIs à mão.
 
 ## Skills
 - `.claude/skills/personagens-fisica` — ragdoll, IK, reações a golpe, hit-stop e câmera lenta.

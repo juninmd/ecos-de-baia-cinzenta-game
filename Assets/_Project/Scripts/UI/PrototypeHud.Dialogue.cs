@@ -6,12 +6,13 @@ namespace Ecos.UI
     /// <summary>Caixa de conversa: retrato (bloco com a inicial, até haver arte), nome e fala letra a letra.</summary>
     public partial class PrototypeHud
     {
-        private void DrawDialogue()
+        /// <summary>Desenha a conversa; devolve falso se não há fala na tela.</summary>
+        private bool DrawDialogue()
         {
             var runner = DialogueRunner.Instance;
             var cursor = runner != null ? runner.Cursor : null;
             var line = cursor?.Current;
-            if (line == null) return;
+            if (line == null) return false;
 
             float w = Mathf.Min(900f, Screen.width - 80f);
             var panel = new Rect((Screen.width - w) * 0.5f, Screen.height - 196f, w, 148f);
@@ -37,13 +38,14 @@ namespace Ecos.UI
                 HudTheme.Style(17, HudTheme.Paper, FontStyle.Normal, TextAnchor.UpperLeft, true));
 
             GUI.Label(new Rect(tx, panel.yMax - 26f, 120f, 16f), $"{cursor.Index + 1} / {cursor.Count}", _tiny);
-            if (!cursor.LineComplete) return;
+            if (!cursor.LineComplete) return true;
             float pulse = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 4f);
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, pulse);
             GUI.Label(new Rect(panel.xMax - 220f, panel.yMax - 26f, 200f, 16f), "[E] CONTINUAR",
                 HudTheme.Style(11, HudTheme.Accent, FontStyle.Bold, TextAnchor.MiddleRight));
             GUI.color = old;
+            return true;
         }
 
         private static Color SpeakerColor(string speaker)

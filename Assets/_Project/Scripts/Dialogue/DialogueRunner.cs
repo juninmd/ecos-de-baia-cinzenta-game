@@ -70,7 +70,8 @@ namespace Ecos.Dialogue
             }
             if (_cursor == null) return;
 
-            if (gm != null && gm.State != GameState.Dialogue) return;
+            // Outro sistema tirou o jogo da conversa (cutscene, queda): encerra e entrega o que ela guardava.
+            if (gm != null && gm.State != GameState.Dialogue) { Close(); return; }
 
             _cursor.Tick(Time.unscaledDeltaTime);
             // O toque que abriu a conversa não conta como avanço.
