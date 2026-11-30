@@ -13,11 +13,13 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
 - Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
 - A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
   `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
-- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`) com testes
+- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`) com testes
   em `Scripts/Tests/EditMode`.
 - Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`.
-- A nuvem não roda a Unity: compilar/testar/prints no PC do dono ou no CI (`build.yml`).
-  Sem compilador local, revise APIs com cuidado (Unity 6: `Rigidbody.linearVelocity`, `FindObjectsByType`).
+- A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
+  Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
+  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`).
+  Ele não cobre `Scripts/Editor` nem os outros testes de EditMode: ali, revise APIs à mão.
 
 ## Skills
 - `.claude/skills/personagens-fisica` — ragdoll, IK, reações a golpe, hit-stop e câmera lenta.

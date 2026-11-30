@@ -6,6 +6,7 @@ using Ecos.Chapter;
 using Ecos.Cinematics;
 using Ecos.Combat;
 using Ecos.Core;
+using Ecos.Dialogue;
 using Ecos.Investigation;
 using Ecos.Player;
 using Ecos.UI;
@@ -19,7 +20,7 @@ namespace Ecos.Tools
     /// <c>EcosDeBaiaCinzenta.exe -ecosTour prints -screen-width 1600 -screen-height 900 -screen-fullscreen 0</c>.
     /// Ele passa pelas cutscenes, examina as pistas, luta, usa o Foco, vence o chefe e fecha o jogo.
     /// </summary>
-    public class ScreenshotTour : MonoBehaviour
+    public partial class ScreenshotTour : MonoBehaviour
     {
         private string _dir;
         private int _count;
@@ -64,6 +65,8 @@ namespace Ecos.Tools
             var hud = FindAnyObjectByType<PrototypeHud>();
             var cp = CutscenePlayer.Instance;
             var director = Cap01Director.Instance;
+            var talk = DialogueRunner.Instance;
+            if (talk != null) talk.Instant = true; // o tour não aperta botões: as conversas passam direto
 
             // 1. Cutscene de abertura
             yield return Until(() => cp != null && cp.Playing && cp.ShotIndex == 0, 10f);
@@ -104,6 +107,17 @@ namespace Ecos.Tools
                 yield return Wait(0.4f);
                 yield return Shot("dossie");
                 hud.ShowCaseFile = false;
+            }
+            var photo = Find("foto_parque");
+            if (talk != null && photo != null && photo.CanInteract)
+            {
+                talk.Instant = false;
+                Face(photo.transform.position, 2f);
+                photo.Interact(_player.gameObject);
+                yield return Wait(1.6f);
+                yield return Shot("dialogo");
+                talk.SkipAll();
+                talk.Instant = true;
             }
             foreach (var id in director != null ? director.RequiredClueIds : Array.Empty<string>())
             {
@@ -194,63 +208,6 @@ namespace Ecos.Tools
 
             Debug.Log($"[Tour] {_count} prints em {_dir}");
             Quit(0);
-        }
-
-        /// <summary>Demonstra e fotografa pulo, esquiva, mira, tiro e bullet time.</summary>
-        private IEnumerator ShotMechanics()
-        {
-            var melee = _player.GetComponent<MeleeCombat>();
-            var pistol = _player.GetComponent<Pistol>();
-            var focus = _player.GetComponent<FocusAbility>();
-
-            _player.Teleport(new Vector3(0f, 1f, 2.5f), Quaternion.identity);
-            yield return Wait(0.4f);
-
-            _player.RequestJump();
-            yield return Wait(0.22f);
-            yield return Shot("pulo");
-            yield return Until(() => _player.IsGrounded, 3f);
-            yield return Wait(0.2f);
-
-            if (melee != null) melee.RequestDodge(Vector3.right);
-            yield return Wait(0.16f);
-            yield return Shot("esquiva");
-            yield return Wait(0.5f);
-
-            if (pistol != null)
-            {
-                pistol.ForceAim = true;
-                yield return Wait(0.45f);
-                yield return Shot("mira");
-                pistol.Fire();
-                yield return Wait(0.02f);
-                yield return Shot("tiro");
-            }
-
-            if (focus != null)
-            {
-                focus.Meter.Add(10f);
-                focus.SetWanted(true);
-                yield return Wait(0.45f);
-                yield return Shot("bullet_time");
-                if (pistol != null)
-                {
-                    pistol.Fire();
-                    yield return Wait(0.02f);
-                    yield return Shot("tiro_no_tempo");
-                }
-            }
-
-            if (pistol != null && melee != null)
-            {
-                melee.RequestDodge(Vector3.right); // shootdodge: mergulha sem soltar a mira
-                yield return Wait(0.2f);
-                yield return Shot("mergulho");
-                yield return Wait(0.4f);
-                pistol.ForceAim = false;
-            }
-            if (focus != null) focus.SetWanted(false);
-            yield return Wait(0.3f);
         }
 
         /// <summary>Põe o Gabo a uma distância do ponto, olhando para ele.</summary>

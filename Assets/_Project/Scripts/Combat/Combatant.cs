@@ -24,6 +24,9 @@ namespace Ecos.Combat
         /// <summary>Verdadeiro enquanto o inimigo avisa que vai atacar (janela de contra-ataque).</summary>
         public bool IsTelegraphing { get; set; }
 
+        /// <summary>Verdadeiro no aviso vermelho: golpe que só dá para esquivar.</summary>
+        public bool IsDangerous { get; set; }
+
         /// <summary>Chamado quando o Gabo contra-ataca este inimigo.</summary>
         public System.Action<GameObject> Countered;
 

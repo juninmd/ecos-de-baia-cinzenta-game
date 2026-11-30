@@ -61,6 +61,9 @@ namespace Ecos.Combat
                 Player = PlayerHealth != null ? PlayerHealth.transform : p.transform;
             }
             _nextAttack = Time.time + Random.Range(0.5f, 1.5f);
+            // A instalação automática só vê quem está ativo ao carregar a cena; capangas e chefe
+            // entram depois, então pedem aqui o corpo físico (ragdoll, queda no contra-ataque).
+            Ecos.Characters.CharacterPhysicsRig.Install(GetComponentInChildren<Animator>());
         }
 
         protected virtual bool UsesAttackTokens => true;
@@ -115,7 +118,7 @@ namespace Ecos.Combat
         {
             Current = State.Attack;
             Anim.Trigger(kind == AttackKind.Heavy || kind == AttackKind.Unblockable ? "Heavy" : "Attack");
-            if (PlayerHealth != null && FlatDistance() <= range && FacingPlayer())
+            if (CanHit(range) && FacingPlayer())
                 PlayerHealth.TakeDamage(new DamageInfo(dmg, kind, gameObject, ToPlayer().normalized));
             yield return new WaitForSeconds(0.25f);
         }
@@ -151,6 +154,7 @@ namespace Ecos.Combat
             if (Current == State.Dead) return;
             if (_routine != null) StopCoroutine(_routine);
             Combatant.IsTelegraphing = false;
+            Combatant.IsDangerous = false;
             ClearTint();
             _routine = StartCoroutine(StaggerRoutine(time));
         }
@@ -169,6 +173,7 @@ namespace Ecos.Combat
             if (_routine != null) StopCoroutine(_routine);
             Current = State.Dead;
             Combatant.IsTelegraphing = false;
+            Combatant.IsDangerous = false;
             ReleaseToken();
             Anim.Trigger("Die");
             SetTint(new Color(0.3f, 0.3f, 0.3f));
@@ -184,6 +189,16 @@ namespace Ecos.Combat
         protected Vector3 ToPlayer() => Vector3.ProjectOnPlane(Player.position - transform.position, Vector3.up);
         protected float FlatDistance() => ToPlayer().magnitude;
         protected bool FacingPlayer() => Vector3.Angle(transform.forward, ToPlayer()) < 75f;
+
+        /// <summary>
+        /// O golpe só acerta perto, na mesma altura e com o mundo andando: um ataque já lançado
+        /// não pode derrubar o Gabo no meio de uma cutscene ou conversa, nem acertar a passarela de baixo.
+        /// </summary>
+        protected bool CanHit(float range) =>
+            PlayerHealth != null
+            && !(GameManager.Instance != null && GameManager.Instance.WorldFrozen)
+            && FlatDistance() <= range
+            && Mathf.Abs(Player.position.y - transform.position.y) < 1.6f;
 
         protected void FacePlayer()
         {

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Confere se os scripts de runtime compilam, sem abrir a Unity. Não gera nada que vá para o jogo. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>CS0649;CS0414;CS0169;CS0067;CS0108</NoWarn>
+    <Scripts>../../../Assets/_Project/Scripts</Scripts>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Scripts)/**/*.cs" Exclude="$(Scripts)/Editor/**;$(Scripts)/Tests/**" />
+    <Compile Include="Stubs/*.cs" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.6.6" IncludeAssets="compile" />
+    <PackageReference Include="Unity.InputSystem" Version="1.5.0" IncludeAssets="compile" />
+  </ItemGroup>
+</Project>

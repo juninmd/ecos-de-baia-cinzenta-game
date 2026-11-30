@@ -14,12 +14,14 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | `HealthAndHealingSystem` | `Combat/Health` + `HealthPool` (vida de jogador e inimigos), `Items/FirstAid` (regras) + `Items/FirstAidKit` (analgésico, curativo, sangramento) | pronto |
 | `IInteractable` + `PlayerInteractor` | `Investigation/IInteractable` + `Investigation/Interactor` (proximidade, aviso `[E]` no HUD) | pronto |
 | Pistas e dossiê | `Investigation/ClueData` (ScriptableObject), `ClueObject`, `CaseFile` | pronto |
+| Conversa com NPC e exame de pista (retrato + caixa de texto) | `Dialogue/DialogueRunner` + `DialogueCursor` (regras), caixa em `UI/PrototypeHud.Dialogue` | pronto; o retrato é um bloco com a inicial até haver arte |
+| HUD que orienta | `UI/PrototypeHud.Guidance`: marcador do objetivo com distância, lista de pistas da cena, aviso de contra-ataque / esquiva, aviso de progresso salvo | pronto |
 | Coletar itens | `Items/Pickup` (analgésico e curativo) | pronto; munição pendente |
 | Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`) | pronto |
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
-| Armas em `ScriptableObject` (3 armas, recuo), decals, IA com NavMesh, diálogo com retrato | — | Etapas 5–7 abaixo |
+| Armas em `ScriptableObject` (3 armas, recuo), decals, IA com NavMesh | — | Etapas 5 e 6 abaixo |
 
 Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
 duplicar daria dois donos para a mesma regra.
@@ -34,6 +36,7 @@ Assets/_Project/
     Combat/                vida, luta, pistola, Foco, IA dos inimigos
     Items/                 primeiros socorros e itens do cenário
     Investigation/         interação, pistas, dossiê
+    Dialogue/              conversas e exame de pistas
     Characters/            ragdoll, IK, reação a golpe
     Chapter/  Cinematics/  roteiro do capítulo e cutscenes
     Save/  UI/  Fx/  Audio/  Tools/
@@ -42,6 +45,7 @@ Assets/_Project/
   Scenes/  Prefabs/  Data/  Materials/  Settings/
   Art/  Audio/             assets de terceiros (CC0), separados por origem
 vendor/                    skills oficiais da Unity (não é código do jogo)
+tools/typecheck/           confere o C# sem abrir a Unity (ver seção 7)
 ```
 
 Não existe pasta `ThirdParty/`: o repositório é público e só entra asset redistribuível. O que vem de
@@ -65,7 +69,7 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | Starter Assets (Third Person) | não: `PlayerController` próprio já cobre pulo, esquiva, mira e lock-on |
 | ProBuilder | não: a cena é gerada por código, sem edição manual para versionar |
 | AI Navigation | entra na Etapa 6 (hoje os inimigos andam com `CharacterController`, sem NavMesh) |
-| Ink / Yarn Spinner | não: diálogo em `ScriptableObject`, como as pistas (Etapa 7) |
+| Ink / Yarn Spinner | não: as falas ficam no próprio objeto da cena, escritas pelo gerador (`PrototypeSceneBuilder.Dialogue`) |
 | Mixamo, Asset Store, Unity Particle Pack | proibidos aqui (licença não permite redistribuir em repositório público). Em uso: Quaternius (personagem e animações Humanoid), Poly Haven (props), ambientCG (materiais), Kenney (som) |
 
 ## 4. Etapas
@@ -78,7 +82,7 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | 4 | `IInteractable` + pistas + itens | E examina, fala com o Silva e pega analgésico e curativo | feito |
 | 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | a fazer |
 | 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | a fazer |
-| 7 | Diálogo com retrato e caixa de texto | conversar com o Silva em tela própria | a fazer |
+| 7 | Diálogo com retrato e caixa de texto | E no Silva e nas pistas abre a conversa; E avança | feito (retrato provisório) |
 | 8 | AudioMixer com pitch no bullet time | o som fica grave junto com a câmera lenta | a fazer |
 
 ## 5. Decisão: módulo `Items` (primeiros socorros)
@@ -107,7 +111,40 @@ Pacotes do pedido que ficaram de fora, e por quê:
   a cena. Quando houver mais de um capítulo, `SaveData` ganha os dois contadores.
 - Os números são constantes em `FirstAid`. Viram `ScriptableObject` se uma segunda dificuldade existir.
 
-## 6. Referências de design
+## 6. Decisão: módulo `Dialogue`
+
+**Contexto.** Examinar uma pista só mostrava um aviso. Faltava a parte de investigação do capítulo:
+o Gabo observar, o Silva responder.
+
+**Decisão.** `DialogueRunner` toca uma conversa por vez e põe o jogo em `GameState.Dialogue`.
+`DialogueCursor` guarda as regras (letra a letra; o primeiro toque completa a fala, o segundo passa).
+`ClueObject` ganhou falas opcionais: com elas, a pista só entra no dossiê no fim da conversa.
+
+**Trocas.**
+- `GameState.Dialogue` agora congela o mundo (IA, sangramento) e mantém o cursor preso: a conversa
+  avança por E, Enter, Espaço, clique ou A.
+- A conversa fecha um quadro depois do último toque, para o mesmo E não reabrir a interação.
+- As falas ficam serializadas na cena, não em `ScriptableObject`: há três conversas, todas escritas
+  pelo gerador. Vira asset quando o texto precisar de tradução.
+- O tour de prints liga `DialogueRunner.Instant` para não ficar preso esperando um botão.
+
+## 7. Conferir o código sem a Unity
+
+`tools/typecheck/check.sh` (precisa do .NET SDK 8) faz duas coisas:
+
+1. Compila todo o runtime (`Scripts/` menos `Editor/` e `Tests/`) contra as assemblies de referência
+   da Unity 6000.6.6 e do Input System 1.5.0 (o projeto usa 6000.6.11 e 1.20.1: próximas, não idênticas).
+   Cinemachine e Volume entram como stubs mínimos.
+2. Roda com NUnit os testes de `FirstAid`, `DialogueCursor` e `WaypointMath`. Os outros testes de
+   EditMode dependem do motor e só rodam no editor.
+
+Limites: o código de `Editor/` não é conferido (não há `UnityEditor` de referência), nada é executado
+dentro do motor e os stubs só provam o que eles declaram. As assemblies de referência vêm do feed
+público `nuget.bepinex.dev` (só assinaturas, sem código); não entram no jogo nem no repositório.
+Cada pacote está preso à sua fonte (`packageSourceMapping`) e às versões de `packages.lock.json`.
+Não está ligado ao CI: é uma decisão do dono depender desse feed em todo PR.
+
+## 8. Referências de design
 
 Os handbooks de game feel, 3C e revisão do [OpenGame](https://github.com/nexu-io/opengame)
 (Apache-2.0) serviram de checklist. O kit em si é para jogos de navegador (HTML5/Three.js) e não foi

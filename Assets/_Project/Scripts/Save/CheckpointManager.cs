@@ -22,6 +22,9 @@ namespace Ecos.Save
         private Health _playerHealth;
         private SaveData _last;
 
+        /// <summary>Checkpoint gravado em disco (o HUD avisa o jogador).</summary>
+        public event System.Action<string> Recorded;
+
         private void Awake()
         {
             if (Instance != null && Instance != this) { Destroy(this); return; }
@@ -46,7 +49,10 @@ namespace Ecos.Save
         private void Update()
         {
             var gm = GameManager.Instance;
-            if (gm != null && gm.State == GameState.Dead && GameInput.RetryPressed()) Respawn();
+            if (gm == null) return;
+            // Se outro sistema trocou o estado por cima da queda, a tela de queda volta: sem ela não há como retornar.
+            if (gm.State == GameState.Exploring && _playerHealth != null && _playerHealth.IsDead) gm.SetState(GameState.Dead);
+            if (gm.State == GameState.Dead && GameInput.RetryPressed()) Respawn();
         }
 
         public void Record(string checkpointId, bool save = true)
@@ -63,7 +69,12 @@ namespace Ecos.Save
             };
             if (!save) return;
             try { SaveSystem.Write(_last); }
-            catch (System.Exception e) { Debug.LogWarning($"[Save] Não foi possível salvar: {e.Message}"); }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning($"[Save] Não foi possível salvar: {e.Message}");
+                return;
+            }
+            Recorded?.Invoke(checkpointId);
         }
 
         private void OnPlayerDied()

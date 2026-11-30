@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "dependencies": {
+    ".NETStandard,Version=v2.1": {
+      "Unity.InputSystem": {
+        "type": "Direct",
+        "requested": "[1.5.0, )",
+        "resolved": "1.5.0",
+        "contentHash": "wT/v12I32X+TlhPprHxQaw+LOkVkOPtdfVSJTurTtfN7V+d0cRaii2Nt5+oY8UhkKtHTExzMZB4dISjZQW70lA=="
+      },
+      "UnityEngine.Modules": {
+        "type": "Direct",
+        "requested": "[6000.6.6, )",
+        "resolved": "6000.6.6",
+        "contentHash": "JD59oJ3XgUyvVYg4IJy70uVwNITvuaS4Z7ZzsUMQt52BqkznnkioaUJ7khWpRmA4Qc6a1Ecaj12iJUoaH8VJcw=="
+      }
+    }
+  }
+}

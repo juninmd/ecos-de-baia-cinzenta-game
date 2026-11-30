@@ -19,6 +19,10 @@ namespace Ecos.Combat
         [SerializeField] private float chargeDamage = 30f;
         [SerializeField] private float chargeDistance = 8f;
         [SerializeField] private Color dangerColor = new(1f, 0.15f, 0.1f);
+        [Tooltip("Depois de cambalear, o chefe fica este tempo sem cambalear de novo.")]
+        [SerializeField] private float poiseSeconds = 1.5f;
+
+        private float _poiseUntil;
 
         public int Phase { get; private set; } = 1;
         public bool WeaknessKnown => CaseFile.Instance != null && CaseFile.Instance.HasId(weaknessClueId);
@@ -33,6 +37,7 @@ namespace Ecos.Combat
 
         protected override void OnDamaged(DamageInfo info, float dealt)
         {
+            if (Current == State.Idle) Current = State.Chase; // tiro de longe acorda o chefe
             if (Phase == 1 && Health.Pool.Normalized <= phaseTwoAt)
             {
                 Phase = 2;
@@ -42,8 +47,12 @@ namespace Ecos.Combat
                 Interrupt(1f); // ruge e muda de postura
                 return;
             }
-            // Chefe só cambaleia com golpe forte ou contra-ataque.
-            if (info.Kind == AttackKind.Heavy || info.Kind == AttackKind.Counter) Interrupt(staggerTime);
+            // Chefe só cambaleia com golpe forte ou contra-ataque, e não duas vezes seguidas:
+            // sem essa folga, golpe forte em sequência cancelava todos os ataques dele.
+            if (info.Kind != AttackKind.Heavy && info.Kind != AttackKind.Counter) return;
+            if (Time.time < _poiseUntil) return;
+            _poiseUntil = Time.time + staggerTime + poiseSeconds;
+            Interrupt(staggerTime);
         }
 
         protected override IEnumerator AttackRoutine()
@@ -68,6 +77,7 @@ namespace Ecos.Combat
         private IEnumerator ChargeAttack()
         {
             Current = State.Telegraph;
+            Combatant.IsDangerous = true;
             SetTint(dangerColor); // vermelho = não dá para defender nem contra-atacar
             Anim.Trigger("Telegraph");
             yield return new WaitForSeconds(telegraphTime * 1.4f);
@@ -78,13 +88,14 @@ namespace Ecos.Combat
             for (float d = 0f; d < chargeDistance; d += moveSpeed * 4f * Time.deltaTime)
             {
                 Move(dir * moveSpeed * 4f);
-                if (!hit && FlatDistance() < 1.4f && PlayerHealth != null)
+                if (!hit && CanHit(1.4f))
                 {
                     PlayerHealth.TakeDamage(new DamageInfo(chargeDamage, AttackKind.Unblockable, gameObject, dir));
                     hit = true;
                 }
                 yield return null;
             }
+            Combatant.IsDangerous = false;
             ClearTint();
         }
     }
