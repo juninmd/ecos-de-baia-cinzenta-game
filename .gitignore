@@ -36,3 +36,7 @@ Thumbs.db
 
 # Prints do tour automático (copie os bons para docs/prints)
 /[Pp]rints/
+
+# Verificador de compilação sem Unity (tools/typecheck)
+tools/typecheck/**/bin/
+tools/typecheck/**/obj/
