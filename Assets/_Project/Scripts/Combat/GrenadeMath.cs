@@ -30,6 +30,21 @@ namespace Ecos.Combat
         public static bool ForcesOut(float fuseLeft) => fuseLeft <= ForceLeaveSeconds;
 
         /// <summary>
+        /// Ponto de queda limitado ao alcance do arremesso: mantém a altura pedida e corta só a
+        /// distância no plano. Sem isso a granada "teleporta" para além do braço.
+        /// </summary>
+        public static Vector3 ClampTarget(Vector3 from, Vector3 target, float maxRange)
+        {
+            Vector3 delta = target - from;
+            Vector3 flat = new(delta.x, 0f, delta.z);
+            if (flat.magnitude <= Mathf.Max(0f, maxRange)) return target;
+
+            Vector3 clamped = from + flat.normalized * Mathf.Max(0f, maxRange);
+            clamped.y = target.y;
+            return clamped;
+        }
+
+        /// <summary>
         /// Velocidade de arremesso para chegar em <paramref name="target"/> em <paramref name="seconds"/>,
         /// com a gravidade dada (negativa, como a da Unity).
         /// </summary>

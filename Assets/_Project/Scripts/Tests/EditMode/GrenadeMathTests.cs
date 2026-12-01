@@ -39,5 +39,16 @@ namespace Ecos.Tests
             Assert.AreEqual(target.y, landed.y, 0.01f);
             Assert.AreEqual(Vector3.zero, GrenadeMath.Velocity(from, target, 0f, gravity));
         }
+
+        [Test]
+        public void Granada_AlcanceDoArremessoEhLimitado()
+        {
+            Vector3 from = new(0f, 1f, 0f);
+            Vector3 far = new(40f, 3f, 0f);
+            Vector3 clamped = GrenadeMath.ClampTarget(from, far, 15f);
+            Assert.AreEqual(15f, clamped.x, 0.01f);
+            Assert.AreEqual(3f, clamped.y, 0.01f, "mantém a altura pedida");
+            Assert.AreEqual(new Vector3(5f, 3f, 0f), GrenadeMath.ClampTarget(from, new Vector3(5f, 3f, 0f), 15f), "perto não muda");
+        }
     }
 }

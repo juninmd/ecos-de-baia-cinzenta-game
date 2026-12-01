@@ -182,6 +182,7 @@ namespace Ecos.UI
             DrawInteraction();
             DrawCover();
             DrawGrenadeWarning();
+            DrawGrenadePouch();
             DrawLockOn();
             DrawBoss();
             DrawToast();

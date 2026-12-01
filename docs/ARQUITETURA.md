@@ -313,3 +313,25 @@ velocidade do mundo, de 1,0 a 0,55.
   caro e exigiria asset novo. Se um dia houver mixer, `AudioPitchMath` continua sendo a regra.
 - A granada é criada em código (`Grenade.ThrowAt`), sem prefab: o repositório não guarda asset de gameplay
   por mecânica, e o gerador de cena continua sendo a fonte da verdade.
+
+## 16. Decisão: gamepad contextual e granada do jogador
+
+**Contexto.** A cobertura era só tecla X e a granada só do inimigo. O controle não tinha botão livre
+(direcional é item/interação, LB defende, RB golpeia, LT mira, RT tempo, L3 corre, R3 trava).
+
+**Decisão.** Sem criar um `InputActions` novo (o projeto lê dispositivo direto e migrar tudo sem um
+testador seria risco de regressão), o gamepad ganhou **mapeamento contextual**, que é como o Max Payne 3
+faz: **A encosta na cobertura quando há cobertura à frente** e pula no aberto — o `PlayerController`
+consulta `PlayerCover.CoverNearby` antes de pular. Granada no controle é **segurar LB (defesa) e apertar
+RB**: enquanto defende, o RB não tem outro uso. `Player/GrenadeThrower` reusa `Grenade`/`GrenadeMath`
+(arremesso, pavio, estouro de pressão) e corta o alcance por `ClampTarget`.
+
+**Trocas.**
+- Contexto em vez de botão novo: o controle está cheio, e um botão escondido (combo obscuro) é pior que
+  reaproveitar o A — mas exige a supressão do pulo, que está explícita no `PlayerController`.
+- Granada do jogador e do inimigo são a **mesma** classe, com `Team` decidindo quem leva dano: uma regra,
+  dois lançadores. Se um dia o jogador puder carregar mais, é um campo em `GrenadeThrower`.
+- A quantidade/recarga fica no lançador (não no save): o capítulo recomeça do início, como o bolso de
+  primeiros socorros.
+- Um `InputActions` de verdade continua valendo como refactor: quando houver playtest e tempo, ele entra
+  por baixo, mantendo estes mesmos mapeamentos.

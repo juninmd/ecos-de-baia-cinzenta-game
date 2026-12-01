@@ -111,6 +111,12 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - Volta suave (7 unidades de tom por segundo real); pausa não muda o tom.
 - Sem asset de mixer: o efeito vale para todas as fontes, inclusive o som posicional dos capangas.
 
+### 3.11 Granada na mão do Gabo (`Player/GrenadeThrower`)
+- **G** (ou segurar LB e apertar RB) joga na direção da mira; 2 granadas no bolso, até 3, recarga de 5 s.
+- Alcance máximo de 15 m, cortado por `GrenadeMath.ClampTarget`; arremesso balístico com queda real.
+- Mesmo estouro de pressão do inimigo (`Grenade`): ignora parede, então tira o capanga de trás do caixote.
+- HUD mostra "G · GRANADA ×N" com barra de recarga.
+
 ## 4. Fluxo do Capítulo 1
 
 Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não por texto.
@@ -134,6 +140,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | Arenas que ensinam sem texto | ✅ implementado (2ª onda no galpão, cobertura e dicas de uma vez) |
 | Cobertura contextual do jogador | ✅ implementado (`PlayerCover` + `CoverMath`, tiro às cegas) |
 | Granada que tira o jogador da cobertura | ✅ implementado (`Grenade` + `GrenadeMath`, aviso no HUD) |
+| Granada na mão do jogador | ✅ implementado (`GrenadeThrower`, mesma bala/estouro) |
 | Áudio grave no bullet time | ✅ implementado (`SlowMotionAudio` + `AudioPitchMath`) |
 | Chefe com fase de tiro | ✅ implementado (`BossBrain.GunBurst`, primeira ação da fase 2) |
 

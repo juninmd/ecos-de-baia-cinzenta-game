@@ -190,6 +190,18 @@ namespace Ecos.Tools
                 _playerHealth.Modifier = _ => 0f;
             }
 
+            // Granada na mão do Gabo: arremesso balístico e estouro de pressão.
+            var thrower = _player.GetComponent<GrenadeThrower>();
+            var targetEnemy = Combatant.All.FirstOrDefault(c => c.Alive && !c.IsBoss);
+            if (thrower != null && targetEnemy != null)
+            {
+                thrower.ThrowAt(targetEnemy.transform.position);
+                yield return Wait(0.55f);
+                yield return Shot("granada_jogador");
+                yield return Wait(1.85f);
+                yield return Shot("granada_jogador_estouro");
+            }
+
             foreach (var c in Combatant.All.ToArray())
                 if (c.Alive && !c.IsBoss) c.Health.TakeDamage(new DamageInfo(999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
             yield return Wait(1.5f);

@@ -1,4 +1,5 @@
 using Ecos.Combat;
+using Ecos.Player;
 using UnityEngine;
 
 namespace Ecos.UI
@@ -9,6 +10,29 @@ namespace Ecos.UI
     /// </summary>
     public partial class PrototypeHud
     {
+        [SerializeField] private GrenadeThrower thrower;
+
+        public void ConfigureGrenades(GrenadeThrower throwerComponent) => thrower = throwerComponent;
+
+        /// <summary>Bolso de granadas do Gabo, logo acima da munição.</summary>
+        private void DrawGrenadePouch()
+        {
+            if (thrower == null) return;
+
+            float right = HudTheme.W - Margin;
+            var panel = new Rect(right - 200f, HudTheme.H - Margin - 148f, 200f, 28f);
+            bool ready = thrower.CanThrow;
+            var color = ready ? HudTheme.Accent : HudTheme.Dim;
+            HudTheme.Fill(panel, new Color(0f, 0f, 0f, 0.28f));
+            HudTheme.Text(new Rect(panel.x + 8f, panel.y + 3f, 120f, 22f),
+                $"G · GRANADA  <b>{thrower.Grenades}</b>", HudTheme.Style(13, color, FontStyle.Bold));
+            HudTheme.KeyChip(panel.x + 150f, panel.y + 2f, "G", color, 22f);
+
+            if (thrower.CooldownLeft > 0f)
+                HudTheme.Line(new Rect(panel.x + 8f, panel.yMax - 3f, 184f, 3f),
+                    1f - Mathf.Clamp01(thrower.CooldownLeft / Mathf.Max(0.01f, thrower.Cooldown)), HudTheme.Accent);
+        }
+
         private void DrawGrenadeWarning()
         {
             if (playerHealth == null) return;

@@ -52,6 +52,7 @@ namespace Ecos.Player
         private CharacterController _controller;
         private LockOnTargeting _lockOn;
         private AnimatorBridge _anim;
+        private PlayerCover _cover;
         private Transform _visual;
         private Health _health;
         private float _legYaw;
@@ -112,6 +113,7 @@ namespace Ecos.Player
         {
             _controller = GetComponent<CharacterController>();
             _lockOn = GetComponent<LockOnTargeting>();
+            _cover = GetComponent<PlayerCover>();
             var animator = GetComponentInChildren<Animator>();
             _anim = new AnimatorBridge(animator);
             _visual = animator != null && animator.transform != transform ? animator.transform : null;
@@ -196,7 +198,9 @@ namespace Ecos.Player
                            && !MovementLocked && !Downed && !Prone && !Diving && !CoverMode;
             Vector2 input = canMove ? GameInput.Move() : Vector2.zero;
 
-            if (canMove && GameInput.JumpPressed()) RequestJump();
+            // Perto de cobertura, o A do controle encosta em vez de pular (o X do teclado não colide).
+            bool jump = canMove && GameInput.JumpPressed() && (_cover == null || !_cover.CoverNearby);
+            if (jump) RequestJump();
 
             if (_jumpBufferLeft > 0f) _jumpBufferLeft -= Time.deltaTime;
             _wasGrounded = _grounded;

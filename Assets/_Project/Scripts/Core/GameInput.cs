@@ -8,9 +8,10 @@ namespace Ecos.Core
     /// Leitura de input centralizada (Input System: teclado/mouse e gamepad).
     ///
     /// Teclado: WASD mover · mouse câmera · Espaço pular · Shift: toque esquiva, segurar corre
-    /// · botão direito mirar · botão esquerdo atirar/golpear · Caps/Tab bullet time · I dossiê
-    /// · C analgésico · B curativo.
-    /// Gamepad: analógicos · A pular · B: toque esquiva, segurar corre · X atacar/atirar · LT mirar
+    /// · botão direito mirar · botão esquerdo atirar/golpear · X cobertura · G granada
+    /// · Caps/Tab bullet time · I dossiê · C analgésico · B curativo.
+    /// Gamepad: analógicos · A pular (perto de cobertura: encostar) · B: toque esquiva, segurar corre
+    /// · X atacar/atirar · Y contra-ataque · LB defender (LB + RB joga granada) · LT mirar
     /// · RT bullet time · direcional ← analgésico · → curativo.
     /// </summary>
     public static class GameInput
@@ -149,8 +150,21 @@ namespace Ecos.Core
         public static bool ReloadPressed() =>
             Key(k => k.rKey, false) || (Gamepad.current?.dpad.down.wasPressedThisFrame ?? false);
 
-        /// <summary>Entrar/sair da cobertura: X.</summary>
-        public static bool CoverPressed() => Key(k => k.xKey, false);
+        /// <summary>
+        /// Entrar/sair da cobertura: X no teclado; no controle, **A perto de cobertura** (é o mapeamento
+        /// do Max Payne 3: o mesmo botão pula no aberto e encosta no obstáculo). Quem decide se há
+        /// cobertura é o <see cref="Ecos.Player.PlayerCover"/>; o pulo é suprimido nesse caso.
+        /// </summary>
+        public static bool CoverPressed() =>
+            Key(k => k.xKey, false) || Pad(g => g.buttonSouth, false);
+
+        /// <summary>
+        /// Granada: G no teclado; no controle, **segurar LB (defesa) e apertar RB (golpe forte)**.
+        /// Enquanto defende, o RB não tem outro uso, então o botão composto fica livre.
+        /// </summary>
+        public static bool GrenadePressed() =>
+            Key(k => k.gKey, false)
+            || (Pad(g => g.leftShoulder, true) && Pad(g => g.rightShoulder, false));
 
         /// <summary>Tomar analgésico (cura aos poucos): C / direcional para a esquerda.</summary>
         public static bool PainkillerPressed() =>
