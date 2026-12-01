@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v7";
+        private const string SceneMarker = "_Capitulo01_v8";
 
         static PrototypeSceneBuilder()
         {
@@ -126,6 +126,7 @@ namespace Ecos.Editor
             hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
             hud.ConfigureLastStand(player.GetComponent<LastStand>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
+            systems.AddComponent<Tracers>().Configure(tracerMat);
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(
                 Clips("Audio/SFX/Foley/knifeSlice.ogg", "Audio/SFX/Foley/knifeSlice2.ogg",
@@ -176,7 +177,7 @@ namespace Ecos.Editor
             {
                 CreateEnemy("Capanga", new Vector3(-2.5f, 1f, 19f), 40f, false),
                 CreateEnemy("Capanga", new Vector3(0f, 1f, 21f), 40f, false),
-                CreateEnemy("Capanga", new Vector3(2.5f, 1f, 19f), 40f, false),
+                CreateEnemy("Capanga armado", new Vector3(2.5f, 1f, 23.5f), 55f, false, gunner: true),
             };
             CreateCheckpoint("arena", new Vector3(0f, 1f, 28.5f));
             var arena = CreateTrigger("Gatilho - arena", new Vector3(0f, 1.5f, 30.5f), new Vector3(20.4f, 3f, 2f)); // largura do galpão: não dá para contornar
@@ -374,7 +375,7 @@ namespace Ecos.Editor
             return vcam;
         }
 
-        private static GameObject CreateEnemy(string name, Vector3 pos, float hp, bool boss)
+        private static GameObject CreateEnemy(string name, Vector3 pos, float hp, bool boss, bool gunner = false)
         {
             var go = new GameObject(boss ? $"Chefe - {name}" : name);
             go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0f, 180f, 0f));
@@ -392,6 +393,7 @@ namespace Ecos.Editor
             go.AddComponent<Health>().Configure(Team.Enemy, hp);
             go.AddComponent<Combatant>().Configure(name, boss);
             if (boss) go.AddComponent<BossBrain>();
+            else if (gunner) go.AddComponent<EnemyGunner>();
             else go.AddComponent<EnemyBrain>();
             return go;
         }
