@@ -58,6 +58,8 @@ namespace Ecos.Editor
             Prop(root, "vintage_flashlight", new Vector3(-7f, 0.82f, 35.9f), 80f, false);
             Prop(root, "steel_frame_shelves_01", new Vector3(9.4f, 0f, 41f), -90f);
             Prop(root, "steel_frame_shelves_01", new Vector3(9.4f, 0f, 45f), -90f);
+            Prop(root, "wooden_crate_01", new Vector3(4.4f, 0f, 16.6f), 8f);
+            Prop(root, "wooden_crate_01", new Vector3(-4.6f, 0f, 22.4f), -12f);
             Prop(root, "wooden_crate_01", new Vector3(4.6f, 0f, 32.8f), 15f, true, true);
             Prop(root, "wooden_crate_01", new Vector3(-4.6f, 0f, 37.5f), -20f, true, true);
             Prop(root, "wooden_crate_01", new Vector3(3.6f, 0f, 44.6f), 10f);

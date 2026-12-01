@@ -17,7 +17,7 @@ namespace Ecos.Chapter
     /// </summary>
     public class Cap01Director : MonoBehaviour
     {
-        public enum Stage { Intro, Investigate, Ambush, Fight, ToArena, Boss, FinalClue, Ending, Done }
+        public enum Stage { Intro, Investigate, Ambush, Fight, ToArena, WarehouseFight, Boss, FinalClue, Ending, Done }
 
         public static Cap01Director Instance { get; private set; }
 
@@ -34,6 +34,8 @@ namespace Ecos.Chapter
 
         [Header("Ação")]
         [SerializeField] private GameObject[] gang = new GameObject[0];
+        [Tooltip("Segunda onda, armada, dentro do galpão. O chefe só aparece quando ela cai.")]
+        [SerializeField] private GameObject[] warehouseGang = new GameObject[0];
         [SerializeField] private GameObject boss;
         [SerializeField] private GameObject barrier;
         [SerializeField] private TriggerZone arenaTrigger;
@@ -44,16 +46,20 @@ namespace Ecos.Chapter
         public IReadOnlyList<string> RequiredClueIds => requiredClueIds;
 
         public void Configure(Cutscene introCut, Cutscene ambushCut, Cutscene bossCut, Cutscene endingCut,
-            GameObject finalClueObject, GameObject[] gangMembers, GameObject bossObject, GameObject barrierObject, TriggerZone arena)
+            GameObject finalClueObject, GameObject[] gangMembers, GameObject bossObject, GameObject barrierObject,
+            TriggerZone arena, GameObject[] warehouseMembers = null)
         {
             intro = introCut; ambush = ambushCut; bossIntro = bossCut; ending = endingCut;
-            finalClue = finalClueObject; gang = gangMembers; boss = bossObject; barrier = barrierObject; arenaTrigger = arena;
+            finalClue = finalClueObject; gang = gangMembers; boss = bossObject; barrier = barrierObject;
+            arenaTrigger = arena;
+            if (warehouseMembers != null) warehouseGang = warehouseMembers;
         }
 
         private void Awake()
         {
             Instance = this;
             foreach (var g in gang) if (g != null) g.SetActive(false);
+            foreach (var g in warehouseGang) if (g != null) g.SetActive(false);
             if (boss != null) boss.SetActive(false);
             if (finalClue != null) finalClue.SetActive(false);
         }
@@ -95,6 +101,10 @@ namespace Ecos.Chapter
                     return Nearest(from, gang
                         .Where(g => g != null && g.activeInHierarchy && g.TryGetComponent(out Health h) && !h.IsDead)
                         .Select(g => g.transform), 1f, out point);
+                case Stage.WarehouseFight:
+                    return Nearest(from, warehouseGang
+                        .Where(g => g != null && g.activeInHierarchy && g.TryGetComponent(out Health h) && !h.IsDead)
+                        .Select(g => g.transform), 1f, out point);
                 case Stage.ToArena:
                     if (arenaTrigger == null) return false;
                     point = arenaTrigger.transform.position;
@@ -125,6 +135,7 @@ namespace Ecos.Chapter
 
         public int CluesFound => CaseFile.Instance == null ? 0 : requiredClueIds.Count(CaseFile.Instance.HasId);
         public int GangAlive => gang.Count(g => g != null && g.activeInHierarchy && g.TryGetComponent(out Health h) && !h.IsDead);
+        public int WarehouseAlive => warehouseGang.Count(g => g != null && g.activeInHierarchy && g.TryGetComponent(out Health h) && !h.IsDead);
 
         /// <summary>Texto do objetivo atual, mostrado no HUD.</summary>
         public string Objective => Current switch
@@ -134,6 +145,7 @@ namespace Ecos.Chapter
             Stage.Ambush => "",
             Stage.Fight => $"Sobreviva aos capangas  ({GangAlive} de pé)",
             Stage.ToArena => "Siga o sinal do transmissor até o galpão",
+            Stage.WarehouseFight => $"Limpe o galpão  ({WarehouseAlive} de pé)",
             Stage.Boss => "Derrube o Vigia  (golpe forte e contra-ataque o fazem cambalear)",
             Stage.FinalClue => "Examine a cabine telefônica",
             _ => ""
@@ -142,6 +154,7 @@ namespace Ecos.Chapter
         private void Update()
         {
             if (Current == Stage.Fight && GangAlive == 0) Current = Stage.ToArena;
+            if (Current == Stage.WarehouseFight && WarehouseAlive == 0) BeginBoss();
 
             var gm = GameManager.Instance;
             if (Current == Stage.Done && gm != null && gm.State == GameState.ChapterEnd)
@@ -178,6 +191,13 @@ namespace Ecos.Chapter
         private void OnArenaEntered()
         {
             if (Current != Stage.ToArena && Current != Stage.Fight) return;
+            Current = Stage.WarehouseFight;
+            foreach (var g in warehouseGang) if (g != null) g.SetActive(true);
+        }
+
+        /// <summary>O galpão caiu: aí sim o Vigia entra.</summary>
+        private void BeginBoss()
+        {
             Current = Stage.Boss;
             if (boss != null)
             {

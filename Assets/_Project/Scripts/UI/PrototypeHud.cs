@@ -136,6 +136,7 @@ namespace Ecos.UI
             DrawAmmo();
             DrawFirstAid();
             DrawCombatPrompt();
+            DrawHints();
             if (focus != null && focus.Active) DrawFocusBadge();
             if (_showCaseFile) DrawCaseFile();
             if (_showHelp) DrawHelp();

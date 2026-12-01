@@ -168,9 +168,26 @@ namespace Ecos.Tools
                 if (c.Alive && !c.IsBoss) c.Health.TakeDamage(new DamageInfo(999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
             yield return Wait(1.5f);
 
-            // 4. Chefe
+            // 4. Galpão: tiroteio de cobertura e, quando a onda cai, o chefe.
             _player.Teleport(new Vector3(0f, 1f, 30.5f), Quaternion.identity);
-            yield return Until(() => cp.Playing, 6f);
+            yield return Until(() => Combatant.All.Any(c => c.Alive && !c.IsBoss), 8f);
+            yield return Wait(1.4f);
+            yield return Shot("galpao_tiroteio");
+            var focusAtWarehouse = _player.GetComponent<FocusAbility>();
+            if (focusAtWarehouse != null)
+            {
+                focusAtWarehouse.Meter.Add(10f);
+                focusAtWarehouse.ForceHeld = true;
+                yield return Wait(0.6f);
+                yield return Shot("galpao_tempo");
+                focusAtWarehouse.ForceHeld = false;
+            }
+            foreach (var c in Combatant.All.ToArray())
+                if (c.Alive && !c.IsBoss) c.Health.TakeDamage(new DamageInfo(999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+            yield return Wait(1.2f);
+
+            // 4b. Chefe
+            yield return Until(() => cp.Playing, 8f);
             yield return Wait(2.4f);
             yield return Shot("cutscene_chefe");
             yield return Until(() => cp.ShotIndex >= 2, 12f);

@@ -89,7 +89,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | 1 | Chegada na chuva | andar, câmera, examinar | rua estreita, pista brilhando, Silva olhando |
 | 2 | Cena do crime | investigação, dossiê, diálogo | três pistas em três direções diferentes |
 | 3 | Emboscada no beco | luta corpo a corpo, contra-ataque | dois capangas desarmados, corredor sem saída |
-| 4 | Galpão (cobertura) | tiro, cobertura, bullet time, shootdodge | caixas na altura do peito, capangas armados em cima |
+| 4 | Galpão (cobertura) | tiro, cobertura, bullet time, shootdodge | caixas na altura do peito; 3 capangas armados em dois turnos; o chefe só entra quando o galpão cai |
 | 5 | O Vigia | chefe, golpe forte, analgésico | arena aberta, chefe com aviso vermelho |
 
 ## 5. Status
@@ -100,6 +100,6 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | Shootdodge 2.0 (no chão, 360°, levantar) | ✅ implementado (`DiveMath` + `PlayerController.StartDive`) |
 | Armas em `ScriptableObject` | ✅ implementado (`Arsenal` + `WeaponData` + `WeaponStats`) |
 | Inimigos armados com cobertura | ✅ implementado (`EnemyGunner` + `EnemyAim`; cobertura por geometria) |
-| Arenas que ensinam sem texto | 🚧 em andamento |
+| Arenas que ensinam sem texto | ✅ implementado (2ª onda no galpão, cobertura e dicas de uma vez) |
 
 A tabela é atualizada no mesmo PR que muda a mecânica — se ela mente, o PR está errado.

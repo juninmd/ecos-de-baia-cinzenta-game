@@ -25,9 +25,21 @@ namespace Ecos.Combat
         [SerializeField] private float tightenPerShot = EnemyAim.TightenPerShot;
         [SerializeField] private float minSpreadDegrees = EnemyAim.MinSpreadDegrees;
 
+        [Header("Cobertura")]
+        [SerializeField] private bool usesCover = true;
+        [SerializeField] private float coverSearchRadius = 13f;
+        [Tooltip("Quanto tempo escondido antes de espiar de novo.")]
+        [SerializeField] private float coverHoldSeconds = 1.1f;
+        [SerializeField] private float peekSeconds = 2.6f;
+
         private float _nextShotAt;
         private float _nextFlipAt;
         private float _strafeSign = 1f;
+        private CoverSpot _cover;
+        private float _hideUntil;
+        private float _peekUntil;
+        private float _coverGiveUpAt;
+        private float _suppressedUntil;
 
         protected override void Awake()
         {
@@ -41,6 +53,57 @@ namespace Ecos.Combat
             base.OnDamaged(info, dealt);
             if (Current == State.Idle) Current = State.Chase;
             _nextShotAt = Mathf.Min(_nextShotAt, Time.time + 0.35f); // revida rápido
+            _suppressedUntil = Time.time + 2.4f;                     // sob fogo: procura cobertura
+            TryTakeCover();
+        }
+
+        protected override void OnDied()
+        {
+            ReleaseCover();
+            base.OnDied();
+        }
+
+        private bool InCover
+        {
+            get
+            {
+                if (_cover == null) return false;
+                Vector3 a = transform.position;
+                Vector3 b = _cover.transform.position;
+                a.y = 0f;
+                b.y = 0f;
+                return Vector3.Distance(a, b) < 0.85f;
+            }
+        }
+
+        private void TryTakeCover()
+        {
+            if (!usesCover || _cover != null || Time.time > _suppressedUntil) return;
+            var spot = CoverSpot.Nearest(transform.position, coverSearchRadius);
+            if (spot == null || !spot.TryClaim()) return;
+            _cover = spot;
+            _coverGiveUpAt = Time.time + 3.5f;
+            _hideUntil = Time.time;
+            _peekUntil = Time.time;
+        }
+
+        private void ReleaseCover()
+        {
+            if (_cover != null) _cover.Release();
+            _cover = null;
+        }
+
+        /// <summary>Escondido → espia (atira) → esconde de novo. Devolve verdadeiro se está escondido.</summary>
+        private bool CoverHiding()
+        {
+            if (_cover == null || !InCover) return false;
+            float now = Time.time;
+            if (now >= _peekUntil)
+            {
+                _hideUntil = now + coverHoldSeconds + Random.Range(-0.2f, 0.4f);
+                _peekUntil = _hideUntil + peekSeconds;
+            }
+            return now < _hideUntil;
         }
 
         protected override void Update()
@@ -61,6 +124,28 @@ namespace Ecos.Combat
             if (Current == State.Idle && dist > aggroRange) return;
 
             FacePlayer();
+
+            // Cobertura: corre para o ponto, esconde, espia para atirar e volta.
+            if (_cover != null)
+            {
+                if (FlatDistance() > shootRange + 8f) ReleaseCover();
+                else if (!InCover)
+                {
+                    if (Time.time > _coverGiveUpAt) ReleaseCover();
+                    else
+                    {
+                        Current = State.Chase;
+                        Move(Steer((_cover.transform.position - transform.position).normalized * moveSpeed));
+                        return;
+                    }
+                }
+                else if (CoverHiding())
+                {
+                    Current = State.Wait;
+                    return;
+                }
+            }
+
             bool seeing = HasLineOfSight();
             bool myTurn = AttackCoordinator.TryAcquire(this);
 
