@@ -6,9 +6,79 @@ namespace Ecos.UI
     /// <summary>
     /// Paleta, texturas e primitivas do HUD noir. Tudo gerado em tempo de execução:
     /// nenhum asset de UI extra para o build, e o mesmo visual no editor e no jogador.
+    /// O HUD é desenhado numa tela virtual de 1080 de altura e escalado (ver <see cref="BeginScaled"/>):
+    /// o mesmo tamanho aparente em 720p, 1080p, 1440p ou 4K.
     /// </summary>
     public static class HudTheme
     {
+        /// <summary>Altura da tela virtual do HUD.</summary>
+        public const float ReferenceHeight = 1080f;
+
+        /// <summary>Pixels reais por pixel virtual neste quadro.</summary>
+        public static float Scale { get; private set; } = 1f;
+
+        /// <summary>Largura da tela virtual (depende da proporção do monitor).</summary>
+        public static float W => Screen.width / Scale;
+
+        /// <summary>Altura da tela virtual (sempre 1080).</summary>
+        public static float H => Screen.height / Scale;
+
+        /// <summary>Liga a escala do HUD para o resto do OnGUI deste quadro.</summary>
+        public static void BeginScaled()
+        {
+            Scale = Mathf.Max(0.5f, Screen.height / ReferenceHeight);
+            GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(Scale, Scale, 1f));
+        }
+
+        /// <summary>Converte um ponto de <c>Camera.WorldToScreenPoint</c> para a tela virtual (y para baixo).</summary>
+        public static Vector2 FromScreen(Vector3 screenPoint) =>
+            new(screenPoint.x / Scale, (Screen.height - screenPoint.y) / Scale);
+
+        /// <summary>Texto com sombra suave: legível sobre chuva e neon sem precisar de caixa atrás.</summary>
+        public static void Text(Rect r, string text, GUIStyle style, float shadow = 0.75f)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            var c = style.normal.textColor;
+            var old = GUI.color;
+            style.normal.textColor = new Color(0f, 0f, 0f, c.a * shadow * old.a);
+            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, style);
+            style.normal.textColor = c;
+            GUI.Label(r, text, style);
+        }
+
+        /// <summary>Espaça as letras ("VIDA" → "V I D A") para rótulos em caixa alta.</summary>
+        public static string Spaced(string text)
+        {
+            var sb = new System.Text.StringBuilder(text.Length * 2);
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (i > 0) sb.Append(text[i] == ' ' ? "  " : " ");
+                if (text[i] != ' ') sb.Append(text[i]);
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Barra fina sem moldura: fundo translúcido, rastro do dano e preenchimento.</summary>
+        public static void Line(Rect r, float value, Color fill, float ghost = -1f, Color? ghostColor = null)
+        {
+            Fill(r, new Color(1f, 1f, 1f, 0.10f));
+            if (ghost > value)
+                Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(ghost), r.height), ghostColor ?? new Color(Danger.r, Danger.g, Danger.b, 0.55f));
+            float w = r.width * Mathf.Clamp01(value);
+            if (w > 0f) Fill(new Rect(r.x, r.y, w, r.height), fill);
+        }
+
+        /// <summary>Tecla em contorno ("E", "SHIFT"): o padrão de aviso de botão do HUD.</summary>
+        public static float KeyChip(float x, float y, string key, Color color, float height = 26f)
+        {
+            var style = Style(13, color, FontStyle.Bold, TextAnchor.MiddleCenter);
+            float w = Mathf.Max(height, style.CalcSize(new GUIContent(key)).x + 14f);
+            var r = new Rect(x, y, w, height);
+            Fill(r, new Color(Ink.r, Ink.g, Ink.b, 0.55f));
+            Border(r, color, 1.5f);
+            GUI.Label(r, key, style);
+            return w;
+        }
         public static readonly Color Ink = new(0.035f, 0.04f, 0.05f);
         public static readonly Color Paper = new(0.90f, 0.90f, 0.86f);
         public static readonly Color Dim = new(0.62f, 0.65f, 0.68f);
@@ -145,7 +215,7 @@ namespace Ecos.UI
             if (alpha <= 0.001f) return;
             var old = GUI.color;
             GUI.color = new Color(Danger.r, Danger.g, Danger.b, Mathf.Clamp01(alpha));
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _vignette);
+            GUI.DrawTexture(new Rect(0f, 0f, W, H), _vignette);
             GUI.color = old;
         }
 
@@ -153,10 +223,10 @@ namespace Ecos.UI
         {
             if (alpha <= 0.001f) return;
             float t = Time.unscaledTime;
-            var uv = new Rect(t * 0.37f % 1f, t * 0.61f % 1f, Screen.width / 128f, Screen.height / 128f);
+            var uv = new Rect(t * 0.37f % 1f, t * 0.61f % 1f, Screen.width / 128f, Screen.height / 128f); // grão em pixels reais
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
-            GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, Screen.width, Screen.height), _grain, uv);
+            GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, W, H), _grain, uv);
             GUI.color = old;
         }
 

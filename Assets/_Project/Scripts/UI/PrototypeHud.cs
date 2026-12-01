@@ -12,6 +12,9 @@ namespace Ecos.UI
     /// <summary>
     /// HUD do capítulo: vida, Foco, objetivo, pistas, alvo travado, barra do chefe,
     /// dossiê, pausa e telas de queda/fim. Desenhado com IMGUI e uma paleta noir própria.
+    /// Estética: sem caixas fixas na tela. Texto com sombra nos cantos, barras finas, e o que
+    /// não importa agora some (munição só mirando, vida esmaece quando cheia e fora de luta).
+    /// Coordenadas numa tela virtual de 1080 de altura (W × H), escalada para qualquer resolução.
     /// </summary>
     public partial class PrototypeHud : MonoBehaviour
     {
@@ -30,6 +33,15 @@ namespace Ecos.UI
         private float _damageFlash;
         private float _startedAt;
         private float _hitMarkerUntil;
+        private float _hpGhost = 1f;      // rastro do dano na barra de vida
+        private float _vitalsAlpha = 1f;  // vida/Foco esmaecem quando não importam
+        private float _vitalsSeenAt;      // última vez que vida/Foco importaram
+        private float _damagedAt = -10f;
+        private float _letterbox;         // faixas de cinema no bullet time
+
+        private static float W => HudTheme.W;
+        private static float H => HudTheme.H;
+        private const float Margin = 48f;
 
         private GUIStyle _title, _body, _small, _tiny, _big, _center, _right, _numeric;
 
@@ -49,7 +61,7 @@ namespace Ecos.UI
         private void Start()
         {
             _startedAt = Time.unscaledTime;
-            _helpUntil = _startedAt + 24f;
+            _helpUntil = _startedAt + 22f;
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded += OnClue;
             if (playerHealth != null) playerHealth.Damaged += OnPlayerDamaged;
             if (pistol != null) pistol.Shot += OnShot;
@@ -77,6 +89,7 @@ namespace Ecos.UI
         private void OnPlayerDamaged(DamageInfo info, float dealt)
         {
             _damageFlash = Mathf.Clamp01(0.45f + dealt / 30f);
+            _damagedAt = Time.unscaledTime;
             CameraShake.Shake(0.045f + Mathf.Clamp01(dealt / 40f) * 0.07f, 0.18f);
             SfxBank.HitTaken();
         }
@@ -93,26 +106,57 @@ namespace Ecos.UI
             if (_showHelp && Time.unscaledTime > _helpUntil) _showHelp = false;
 
             _damageFlash = Mathf.MoveTowards(_damageFlash, 0f, Time.unscaledDeltaTime * 2.1f);
+            UpdatePauseOptions();
+
+            // Rastro do dano: espera um instante e desce devagar até a vida atual.
+            float hp = playerHealth != null ? playerHealth.Pool.Normalized : 1f;
+            if (hp >= _hpGhost) _hpGhost = hp;
+            else if (Time.unscaledTime - _damagedAt > 0.45f)
+                _hpGhost = Mathf.MoveTowards(_hpGhost, hp, Time.unscaledDeltaTime * 0.6f);
+
+            // Vida esmaece quando está cheia, fora de luta e sem nada acontecendo há alguns segundos.
+            bool matters = hp < 0.999f || (focus != null && focus.Active) || InCombat()
+                           || (firstAid != null && (firstAid.Rules.Bleeding || firstAid.Rules.PendingHeal > 0f));
+            if (matters) _vitalsSeenAt = Time.unscaledTime;
+            float goal = matters || Time.unscaledTime - _vitalsSeenAt < 5f || Time.unscaledTime - _startedAt < 8f ? 1f : 0.35f;
+            _vitalsAlpha = Mathf.MoveTowards(_vitalsAlpha, goal, Time.unscaledDeltaTime * 1.5f);
+
+            _letterbox = Mathf.MoveTowards(_letterbox, focus != null && focus.Active ? 1f : 0f, Time.unscaledDeltaTime * 4f);
+        }
+
+        private bool InCombat()
+        {
+            if (playerHealth == null) return false;
+            Vector3 p = playerHealth.transform.position;
+            foreach (var c in Combatant.All)
+                if (c.Alive && (c.transform.position - p).sqrMagnitude < 10f * 10f) return true;
+            return false;
         }
 
         private void EnsureStyles()
         {
             if (_title != null) return;
-            _title = HudTheme.Style(15, HudTheme.Paper, FontStyle.Bold);
-            _body = HudTheme.Style(14, HudTheme.Paper);
-            _small = HudTheme.Style(12, HudTheme.Dim);
-            _tiny = HudTheme.Style(10, HudTheme.Dim, FontStyle.Bold);
-            _big = HudTheme.Style(38, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleCenter);
-            _center = HudTheme.Style(14, HudTheme.Paper, FontStyle.Normal, TextAnchor.MiddleCenter);
-            _right = HudTheme.Style(12, HudTheme.Dim, FontStyle.Normal, TextAnchor.MiddleRight);
-            _numeric = HudTheme.Style(12, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleRight);
+            _title = HudTheme.Style(20, HudTheme.Paper, FontStyle.Bold);
+            _body = HudTheme.Style(19, HudTheme.Paper);
+            _small = HudTheme.Style(15, HudTheme.Dim);
+            _tiny = HudTheme.Style(12, HudTheme.Dim, FontStyle.Bold);
+            _big = HudTheme.Style(48, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleCenter);
+            _center = HudTheme.Style(18, HudTheme.Paper, FontStyle.Normal, TextAnchor.MiddleCenter);
+            _right = HudTheme.Style(14, HudTheme.Dim, FontStyle.Normal, TextAnchor.MiddleRight);
+            _numeric = HudTheme.Style(14, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleRight);
         }
 
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
             EnsureStyles();
+            HudTheme.BeginScaled();
+            DrawHud();
+            GUI.matrix = Matrix4x4.identity; // outros OnGUI (legendas da cutscene) desenham em pixels reais
+        }
 
+        private void DrawHud()
+        {
             var state = GameManager.Instance != null ? GameManager.Instance.State : GameState.Exploring;
             if (state == GameState.Cutscene) return;
             if (state == GameState.ChapterEnd) { DrawChapterEnd(); return; }
@@ -120,11 +164,11 @@ namespace Ecos.UI
             if (state == GameState.Dead) { DrawDeath(); return; }
 
             DrawDamageAndGrain();
-            DrawWaypoint(); // antes dos painéis: na borda da tela, eles ficam por cima
-            DrawStatus();
+            DrawLetterbox();
+            DrawWaypoint(); // antes do resto: na borda da tela, os textos ficam por cima
             DrawObjective();
             if (state == GameState.Dialogue && DrawDialogue()) return; // conversa: o resto sai da frente
-            DrawDossierHint();
+            DrawVitals();
             DrawChecklist();
             DrawSaveNotice();
             DrawInteraction();
@@ -133,11 +177,9 @@ namespace Ecos.UI
             DrawToast();
             DrawCrosshair();
             DrawAmmo();
-            DrawFirstAid();
             DrawCombatPrompt();
-            if (focus != null && focus.Active) DrawFocusBadge();
             if (_showCaseFile) DrawCaseFile();
-            if (_showHelp) DrawHelp();
+            else if (_showHelp) DrawHelp();
         }
 
         private void DrawDamageAndGrain()
@@ -156,57 +198,97 @@ namespace Ecos.UI
             HudTheme.GrainOverlay(0.04f);
         }
 
-        private void DrawStatus()
+        /// <summary>Faixas pretas de cinema enquanto o bullet time está ligado.</summary>
+        private void DrawLetterbox()
         {
-            var panel = new Rect(22f, 22f, 332f, 96f);
-            HudTheme.Panel(panel, 0.8f);
-            HudTheme.AccentTick(panel, HudTheme.Accent);
+            if (_letterbox <= 0.001f) return;
+            float k = Mathf.SmoothStep(0f, 1f, _letterbox);
+            float bar = H * 0.075f * k;
+            HudTheme.Fill(new Rect(0f, 0f, W, bar), Color.black);
+            HudTheme.Fill(new Rect(0f, H - bar, W, bar), Color.black);
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, k);
+            GUI.Label(new Rect(0f, H - bar, W, bar), HudTheme.Spaced("BULLET TIME"),
+                HudTheme.Style(14, HudTheme.Focus, FontStyle.Bold, TextAnchor.MiddleCenter));
+            GUI.color = old;
+        }
 
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 9f, 220f, 20f), "GABO MORETTI", _title);
-            GUI.Label(new Rect(panel.x + 16f, panel.y + 28f, 260f, 16f), "DIVISÃO DE CASOS ESQUECIDOS · 04-117", _tiny);
+        /// <summary>Canto inferior esquerdo: vida, Foco e primeiros socorros, sem caixa.</summary>
+        private void DrawVitals()
+        {
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, _vitalsAlpha);
+
+            float x = Margin, width = 340f;
+            float bottom = H - Margin;
+            // Sombra em degradê atrás do canto, para a leitura sobre luz forte.
+            HudTheme.Fill(new Rect(0f, bottom - 120f, width + Margin * 2f, 120f + Margin), new Color(0f, 0f, 0f, 0.18f));
 
             float hp = playerHealth != null ? playerHealth.Pool.Normalized : 0f;
             float current = playerHealth != null ? playerHealth.Pool.Current : 0f;
-            float max = playerHealth != null ? playerHealth.Pool.Max : 0f;
-            var hpBar = new Rect(panel.x + 16f, panel.y + 48f, 292f, 14f);
-            HudTheme.Bar(hpBar, hp, hp < 0.3f ? HudTheme.Danger : new Color(0.72f, 0.2f, 0.22f), 5);
-            GUI.Label(new Rect(hpBar.x, hpBar.y + 15f, 120f, 14f), "VIDA", _tiny);
-            GUI.Label(new Rect(hpBar.xMax - 120f, hpBar.y - 15f, 120f, 14f),
-                playerHealth != null ? $"{current:0} / {max:0}" : "—", _numeric);
+            bool low = hp < 0.3f;
+            float pulse = low ? 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 6f) : 1f;
+            Color hpColor = low ? new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, pulse) : HudTheme.Paper;
 
+            // Primeiros socorros (linha de baixo).
+            if (firstAid != null)
+            {
+                var rules = firstAid.Rules;
+                float y = bottom - 22f;
+                float cx = x;
+                cx += HudTheme.KeyChip(cx, y, "C", HudTheme.Dim, 22f) + 8f;
+                HudTheme.Text(new Rect(cx, y, 150f, 22f), $"ANALGÉSICO  <b>{rules.Painkillers}</b>", HudTheme.Style(14, HudTheme.Paper));
+                cx += 150f;
+                cx += HudTheme.KeyChip(cx, y, "B", HudTheme.Dim, 22f) + 8f;
+                HudTheme.Text(new Rect(cx, y, 150f, 22f), $"CURATIVO  <b>{rules.Bandages}</b>", HudTheme.Style(14, HudTheme.Paper));
+                bottom -= 40f;
+            }
+
+            // Foco (bullet time).
             float focusValue = focus != null ? focus.Meter.Normalized : 0f;
-            var focusBar = new Rect(panel.x + 16f, panel.y + 76f, 292f, 7f);
-            HudTheme.Bar(focusBar, focusValue, focus != null && focus.Active ? HudTheme.Focus : new Color(0.24f, 0.52f, 0.63f), 0);
-            GUI.Label(new Rect(focusBar.xMax - 120f, focusBar.y + 7f, 120f, 12f), "[CAPS] TEMPO", _tiny);
+            bool focusOn = focus != null && focus.Active;
+            HudTheme.Line(new Rect(x, bottom - 3f, width, 3f), focusValue,
+                focusOn ? HudTheme.Focus : new Color(HudTheme.Focus.r, HudTheme.Focus.g, HudTheme.Focus.b, 0.6f));
+            HudTheme.Text(new Rect(x, bottom - 22f, 200f, 16f), HudTheme.Spaced("TEMPO"), _tiny);
+            HudTheme.Text(new Rect(x + width - 200f, bottom - 22f, 200f, 16f), "CAPS", HudTheme.Style(11, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
+            bottom -= 34f;
+
+            // Vida.
+            HudTheme.Line(new Rect(x, bottom - 6f, width, 6f), hp, hpColor, _hpGhost);
+            HudTheme.Text(new Rect(x, bottom - 30f, 200f, 20f), HudTheme.Spaced("VIDA"), HudTheme.Style(12, low ? HudTheme.Danger : HudTheme.Dim, FontStyle.Bold));
+            HudTheme.Text(new Rect(x + width - 120f, bottom - 32f, 120f, 24f), playerHealth != null ? $"{current:0}" : "—",
+                HudTheme.Style(20, hpColor, FontStyle.Bold, TextAnchor.MiddleRight));
+
+            // Estado do corpo, acima da vida: vermelho sangra, verde cura.
+            if (firstAid != null)
+            {
+                var rules = firstAid.Rules;
+                var r = new Rect(x, bottom - 58f, width, 20f);
+                if (rules.Bleeding)
+                {
+                    float p = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
+                    HudTheme.Text(r, $"● SANGRANDO — [B] CURATIVO", HudTheme.Style(13, new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, p), FontStyle.Bold));
+                }
+                else if (rules.PendingHeal > 0f)
+                    HudTheme.Text(r, "● ANALGÉSICO AGINDO", HudTheme.Style(13, HudTheme.Good, FontStyle.Bold));
+            }
+            GUI.color = old;
+            DrawAidNotice(x, bottom - 84f);
         }
 
+        /// <summary>Canto superior esquerdo: capítulo e objetivo, como legenda de filme.</summary>
         private void DrawObjective()
         {
             var d = Cap01Director.Instance;
             if (d == null || string.IsNullOrEmpty(d.Objective)) return;
 
-            float width = Mathf.Max(320f, Mathf.Min(720f, Screen.width - 720f));
-            float x = (Screen.width - width) * 0.5f;
-            var panel = new Rect(x, 22f, width, 46f);
-            HudTheme.Panel(panel, 0.7f);
-            HudTheme.AccentTick(panel, HudTheme.Accent);
-
-            var chip = new Rect(panel.x + 10f, panel.y + 11f, 62f, 24f);
-            HudTheme.Fill(chip, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.16f));
-            HudTheme.Border(chip, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.5f));
-            GUI.Label(chip, "CAP. 1", HudTheme.Style(10, HudTheme.Accent, FontStyle.Bold, TextAnchor.MiddleCenter));
-
-            GUI.Label(new Rect(panel.x + 84f, panel.y + 7f, width - 96f, 16f), "OLHOS DE VIDRO", _tiny);
-            GUI.Label(new Rect(panel.x + 84f, panel.y + 21f, width - 96f, 20f), d.Objective, _body);
-        }
-
-        private void DrawDossierHint()
-        {
-            var panel = new Rect(Screen.width - 430f, 68f, 408f, 46f);
-            HudTheme.Panel(panel, 0.55f);
-            GUI.Label(new Rect(panel.x + 8f, panel.y + 5f, 392f, 16f), "[I] DOSSIÊ", _right);
-            GUI.Label(new Rect(panel.x + 8f, panel.y + 23f, 392f, 16f),
-                "[CAPS] BULLET TIME   ·   [F1] CONTROLES", _right);
+            float x = Margin, y = Margin - 8f;
+            float width = Mathf.Min(620f, W * 0.42f);
+            HudTheme.Text(new Rect(x, y, width, 16f), HudTheme.Spaced("CAPÍTULO 1 · OLHOS DE VIDRO"),
+                HudTheme.Style(12, HudTheme.Accent, FontStyle.Bold));
+            HudTheme.Fill(new Rect(x, y + 22f, 36f, 2f), HudTheme.Accent);
+            HudTheme.Text(new Rect(x, y + 30f, width, 52f), d.Objective,
+                HudTheme.Style(21, HudTheme.Paper, FontStyle.Normal, TextAnchor.UpperLeft, true));
         }
 
         private void DrawInteraction()
@@ -216,14 +298,13 @@ namespace Ecos.UI
 
             string prompt = interactor.Current.Prompt;
             if (string.IsNullOrEmpty(prompt)) return;
-            var style = HudTheme.Style(15, HudTheme.Paper);
-            float textWidth = Mathf.Min(560f, style.CalcSize(new GUIContent(prompt)).x + 20f);
-            var panel = new Rect((Screen.width - textWidth - 56f) * 0.5f, Screen.height - 176f, textWidth + 56f, 42f);
-            HudTheme.Panel(panel, 0.78f);
-            var key = new Rect(panel.x + 8f, panel.y + 8f, 26f, 26f);
-            HudTheme.Fill(key, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.9f));
-            GUI.Label(key, "E", HudTheme.Style(13, HudTheme.Ink, FontStyle.Bold, TextAnchor.MiddleCenter));
-            GUI.Label(new Rect(panel.x + 44f, panel.y + 8f, textWidth, 26f), prompt, style);
+            var style = HudTheme.Style(19, HudTheme.Paper);
+            float textWidth = Mathf.Min(620f, style.CalcSize(new GUIContent(prompt)).x + 8f);
+            float total = 34f + 12f + textWidth;
+            float x = (W - total) * 0.5f, y = H * 0.68f;
+            HudTheme.Fill(new Rect(x - 18f, y - 8f, total + 36f, 46f), new Color(0f, 0f, 0f, 0.35f));
+            HudTheme.KeyChip(x, y, "E", HudTheme.Accent, 30f);
+            HudTheme.Text(new Rect(x + 46f, y, textWidth, 30f), prompt, style);
         }
 
         private void DrawToast()
@@ -235,47 +316,51 @@ namespace Ecos.UI
             float outK = Mathf.Clamp01((_toastUntil - Time.unscaledTime) / 0.6f);
             float alpha = Mathf.Min(inK, outK);
 
-            float w = Mathf.Min(680f, Screen.width - 80f);
-            var panel = new Rect((Screen.width - w) * 0.5f, 92f + (1f - inK) * -18f, w, 106f);
+            float w = Mathf.Min(760f, W - 120f);
+            var panel = new Rect((W - w) * 0.5f, 120f + (1f - inK) * -18f, w, 128f);
             HudTheme.Fill(panel, new Color(HudTheme.Ink.r, HudTheme.Ink.g, HudTheme.Ink.b, 0.86f * alpha));
             HudTheme.Border(panel, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.35f * alpha));
             HudTheme.AccentTick(panel, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, alpha));
 
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
-            GUI.Label(new Rect(panel.x + 18f, panel.y + 10f, w - 36f, 16f), "NOVA PISTA", _tiny);
-            GUI.Label(new Rect(panel.x + 18f, panel.y + 26f, w - 36f, 24f), _toast.title,
-                HudTheme.Style(18, HudTheme.Accent, FontStyle.Bold));
-            GUI.Label(new Rect(panel.x + 18f, panel.y + 52f, w - 36f, 44f), _toast.description,
-                HudTheme.Style(13, HudTheme.Paper, FontStyle.Normal, TextAnchor.UpperLeft, true));
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 12f, w - 44f, 16f), HudTheme.Spaced("NOVA PISTA · [I] DOSSIÊ"), _tiny);
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 30f, w - 44f, 30f), _toast.title,
+                HudTheme.Style(23, HudTheme.Accent, FontStyle.Bold));
+            GUI.Label(new Rect(panel.x + 22f, panel.y + 64f, w - 44f, 56f), _toast.description,
+                HudTheme.Style(16, HudTheme.Paper, FontStyle.Normal, TextAnchor.UpperLeft, true));
             GUI.color = old;
 
             float remain = Mathf.Clamp01((_toastUntil - Time.unscaledTime) / 6.5f);
-            HudTheme.Fill(new Rect(panel.x + 18f, panel.yMax - 6f, (w - 36f) * remain, 2f),
+            HudTheme.Fill(new Rect(panel.x + 22f, panel.yMax - 6f, (w - 44f) * remain, 2f),
                 new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.5f * alpha));
         }
 
-        private void DrawFocusBadge()
-        {
-            var r = new Rect(Screen.width * 0.5f - 118f, 82f, 236f, 24f);
-            HudTheme.Fill(r, new Color(0.02f, 0.06f, 0.09f, 0.55f));
-            HudTheme.Border(r, new Color(HudTheme.Focus.r, HudTheme.Focus.g, HudTheme.Focus.b, 0.35f));
-            GUI.Label(r, "◄  B U L L E T   T I M E  ►", HudTheme.Style(12, HudTheme.Focus, FontStyle.Bold, TextAnchor.MiddleCenter));
-        }
-
+        /// <summary>Primeiros segundos (e F1): uma linha de teclas no rodapé, sem caixa.</summary>
         private void DrawHelp()
         {
-            var panel = new Rect(22f, Screen.height - 134f, 640f, 112f);
-            HudTheme.Panel(panel, 0.6f);
-            GUI.Label(new Rect(panel.x + 14f, panel.y + 8f, 400f, 16f), "CONTROLES", _tiny);
-            GUI.Label(new Rect(panel.x + 470f, panel.y + 8f, 156f, 16f), "F1 ESCONDE", _right);
-            const string help =
-                "WASD andar · Ctrl correr · Espaço pular · Shift esquivar · Mouse câmera\n" +
-                "Botão dir. mirar · clique atirar · R recarregar · CapsLock bullet time\n" +
-                "Clique esq. golpe · F forte · V contra-ataque · Q defender · E examinar · I dossiê\n" +
-                "C analgésico (cura aos poucos) · B curativo (estanca o sangramento)";
-            GUI.Label(new Rect(panel.x + 14f, panel.y + 26f, 610f, 76f),
-                help, HudTheme.Style(12, HudTheme.Paper, FontStyle.Normal, TextAnchor.UpperLeft, true));
+            var keys = new (string key, string label)[]
+            {
+                ("WASD", "andar"), ("SHIFT", "toque esquiva · segure corre"), ("ESPAÇO", "pular"),
+                ("E", "examinar"), ("I", "dossiê"), ("ESC", "pausa e controles"),
+            };
+            var label = HudTheme.Style(14, HudTheme.Paper);
+            float total = 0f;
+            foreach (var (key, text) in keys)
+                total += Mathf.Max(26f, HudTheme.Style(13, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleCenter).CalcSize(new GUIContent(key)).x + 14f)
+                         + 8f + label.CalcSize(new GUIContent(text)).x + 26f;
+            float x = (W - total) * 0.5f, y = H - Margin - 26f;
+            float alpha = Mathf.Clamp01((_helpUntil - Time.unscaledTime) / 1.5f);
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            foreach (var (key, text) in keys)
+            {
+                x += HudTheme.KeyChip(x, y, key, HudTheme.Dim) + 8f;
+                float tw = label.CalcSize(new GUIContent(text)).x;
+                HudTheme.Text(new Rect(x, y, tw + 4f, 26f), text, label);
+                x += tw + 26f;
+            }
+            GUI.color = old;
         }
     }
 }

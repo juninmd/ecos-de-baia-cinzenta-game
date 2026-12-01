@@ -6,8 +6,11 @@ namespace Ecos.UI
     /// <summary>Combate no HUD: mira, munição, "hit marker", alvo travado e barra do chefe.</summary>
     public partial class PrototypeHud
     {
+        private float _lastShotAt = -10f;
+
         private void OnShot(Vector3 point, bool hit)
         {
+            _lastShotAt = Time.unscaledTime;
             if (hit) _hitMarkerUntil = Time.unscaledTime + 0.18f;
         }
 
@@ -15,11 +18,11 @@ namespace Ecos.UI
         {
             if (pistol == null || !pistol.Aiming) return;
 
-            float cx = Screen.width * 0.5f;
-            float cy = Screen.height * 0.5f;
+            float cx = W * 0.5f;
+            float cy = H * 0.5f;
             bool hit = Time.unscaledTime < _hitMarkerUntil;
             Color c = hit ? new Color(1f, 0.78f, 0.35f, 0.95f) : new Color(0.92f, 0.96f, 1f, 0.72f);
-            const float gap = 9f, len = 9f;
+            const float gap = 10f, len = 10f;
 
             HudTheme.Fill(new Rect(cx - 1f, cy - 1f, 2f, 2f), c);
             HudTheme.Fill(new Rect(cx - gap - len, cy - 1f, len, 2f), c);
@@ -35,30 +38,41 @@ namespace Ecos.UI
 
             if (pistol.Reloading)
             {
-                GUI.Label(new Rect(cx - 90f, cy + 28f, 180f, 18f), "RECARREGANDO",
-                    HudTheme.Style(11, new Color(1f, 0.78f, 0.35f), FontStyle.Bold, TextAnchor.MiddleCenter));
+                HudTheme.Text(new Rect(cx - 120f, cy + 30f, 240f, 20f), HudTheme.Spaced("RECARREGANDO"),
+                    HudTheme.Style(12, HudTheme.Accent, FontStyle.Bold, TextAnchor.MiddleCenter));
             }
         }
 
+        /// <summary>Canto inferior direito: munição só aparece mirando, recarregando ou logo depois do tiro.</summary>
         private void DrawAmmo()
         {
             if (pistol == null) return;
-
-            var panel = new Rect(Screen.width - 194f, Screen.height - 100f, 172f, 62f);
-            HudTheme.Panel(panel, 0.62f);
-            HudTheme.AccentTick(panel, HudTheme.Accent);
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 7f, 120f, 14f), "PISTOLA .45", _tiny);
-
             var mag = pistol.Magazine;
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 22f, 150f, 26f), $"{mag.Loaded:00} / {mag.Size:00}",
-                HudTheme.Style(20, mag.Loaded == 0 ? HudTheme.Danger : HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleLeft));
+            float since = Time.unscaledTime - _lastShotAt;
+            bool show = pistol.Aiming || mag.Reloading || since < 3f || mag.Loaded == 0;
+            if (!show) return;
+            float alpha = pistol.Aiming || mag.Reloading ? 1f : Mathf.Clamp01((3f - since) / 0.6f);
+            if (mag.Loaded == 0) alpha = 1f;
+
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            float right = W - Margin, bottom = H - Margin;
+            HudTheme.Fill(new Rect(right - 220f, bottom - 92f, 220f + Margin, 92f + Margin), new Color(0f, 0f, 0f, 0.18f));
+
+            Color numberColor = mag.Loaded == 0 ? HudTheme.Danger : HudTheme.Paper;
+            HudTheme.Text(new Rect(right - 200f, bottom - 72f, 130f, 56f), $"{mag.Loaded:00}",
+                HudTheme.Style(52, numberColor, FontStyle.Bold, TextAnchor.LowerRight));
+            HudTheme.Text(new Rect(right - 66f, bottom - 58f, 66f, 30f), $"/ {mag.Size:00}",
+                HudTheme.Style(18, HudTheme.Dim, FontStyle.Bold, TextAnchor.LowerRight));
+            HudTheme.Text(new Rect(right - 220f, bottom - 92f, 220f, 16f), HudTheme.Spaced("PISTOLA .45"),
+                HudTheme.Style(12, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
 
             if (mag.Reloading)
-                HudTheme.Bar(new Rect(panel.x + 12f, panel.y + 51f, 148f, 4f),
-                    1f - Mathf.Clamp01(mag.ReloadLeft / 1.35f), HudTheme.Accent, 0);
-            else
-                GUI.Label(new Rect(panel.x + 12f, panel.y + 47f, 150f, 12f),
-                    pistol.Aiming ? "[R] RECARREGAR · CLIQUE ATIRAR" : "[DIR] MIRAR", _tiny);
+                HudTheme.Line(new Rect(right - 200f, bottom - 6f, 200f, 3f), 1f - Mathf.Clamp01(mag.ReloadLeft / 1.35f), HudTheme.Accent);
+            else if (mag.Loaded == 0)
+                HudTheme.Text(new Rect(right - 220f, bottom - 14f, 220f, 18f), "[R] RECARREGAR",
+                    HudTheme.Style(13, HudTheme.Danger, FontStyle.Bold, TextAnchor.MiddleRight));
+            GUI.color = old;
         }
 
         private void DrawLockOn()
@@ -68,17 +82,18 @@ namespace Ecos.UI
 
             Vector3 sp = Camera.main.WorldToScreenPoint(target.AimPoint);
             if (sp.z <= 0f) return;
-            float sx = sp.x;
-            float sy = Screen.height - sp.y;
+            Vector2 v = HudTheme.FromScreen(sp);
+            float sx = v.x;
+            float sy = v.y;
             var color = target.IsTelegraphing ? HudTheme.Accent : new Color(1f, 1f, 1f, 0.85f);
             var r = new Rect(sx - 26f, sy - 26f, 52f, 52f);
             Corner(r, color);
             HudTheme.Fill(new Rect(sx - 2f, sy - 2f, 4f, 4f), color);
 
-            GUI.Label(new Rect(sx - 100f, sy - 52f, 200f, 18f), target.DisplayName,
-                HudTheme.Style(12, color, FontStyle.Bold, TextAnchor.MiddleCenter));
-            var bar = new Rect(sx - 44f, sy + 30f, 88f, 5f);
-            HudTheme.Bar(bar, target.Health.Pool.Normalized, target.IsTelegraphing ? HudTheme.Accent : HudTheme.Danger, 0);
+            HudTheme.Text(new Rect(sx - 120f, sy - 54f, 240f, 20f), target.DisplayName.ToUpperInvariant(),
+                HudTheme.Style(13, color, FontStyle.Bold, TextAnchor.MiddleCenter));
+            HudTheme.Line(new Rect(sx - 44f, sy + 32f, 88f, 3f), target.Health.Pool.Normalized,
+                target.IsTelegraphing ? HudTheme.Accent : HudTheme.Paper);
         }
 
         private static void Corner(Rect r, Color c)
@@ -101,21 +116,18 @@ namespace Ecos.UI
                 if (!c.IsBoss || !c.Alive) continue;
                 if (playerHealth != null && Vector3.Distance(c.transform.position, playerHealth.transform.position) > 26f) continue;
 
-                float w = Mathf.Min(640f, Screen.width - 120f);
-                float x = (Screen.width - w) * 0.5f;
-                var panel = new Rect(x, Screen.height - 86f, w, 50f);
-                HudTheme.Panel(panel, 0.72f);
-                HudTheme.AccentTick(panel, HudTheme.Boss);
+                // Centro do rodapé, entre a vida (esquerda) e a munição (direita).
+                float w = Mathf.Clamp(W - 2f * 480f, 300f, 760f);
+                float x = (W - w) * 0.5f, y = H - Margin - 44f;
 
-                string tag = c.TryGetComponent(out BossBrain b) && b.WeaknessKnown ? "FRAQUEZA CONHECIDA" : "OLHOS DE VIDRO";
-                GUI.Label(new Rect(panel.x + 14f, panel.y + 7f, w - 28f, 18f), c.DisplayName,
-                    HudTheme.Style(13, HudTheme.Paper, FontStyle.Bold));
-                GUI.Label(new Rect(panel.x + 14f, panel.y + 7f, w - 28f, 18f), tag, _right);
-
-                var bar = new Rect(panel.x + 14f, panel.y + 28f, w - 28f, 12f);
-                HudTheme.Bar(bar, c.Health.Pool.Normalized, HudTheme.Boss, 4);
-                if (c.TryGetComponent(out BossBrain brain) && brain.Phase == 2)
-                    GUI.Label(new Rect(bar.xMax - 60f, bar.y - 17f, 60f, 14f), "FASE II", _numeric);
+                string tag = c.TryGetComponent(out BossBrain b) && b.WeaknessKnown ? "FRAQUEZA CONHECIDA" : "";
+                HudTheme.Text(new Rect(x, y, w, 24f), c.DisplayName.ToUpperInvariant(),
+                    HudTheme.Style(18, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleCenter));
+                if (tag.Length > 0)
+                    HudTheme.Text(new Rect(x, y, w, 24f), tag, HudTheme.Style(12, HudTheme.Accent, FontStyle.Bold, TextAnchor.MiddleRight));
+                if (b != null && b.Phase == 2)
+                    HudTheme.Text(new Rect(x, y, w, 24f), "FASE II", HudTheme.Style(12, HudTheme.Boss, FontStyle.Bold, TextAnchor.MiddleLeft));
+                HudTheme.Line(new Rect(x, y + 32f, w, 5f), c.Health.Pool.Normalized, HudTheme.Boss);
                 break;
             }
         }

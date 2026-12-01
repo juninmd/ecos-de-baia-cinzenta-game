@@ -30,8 +30,8 @@ namespace Ecos.UI
 
             Vector3 v = cam.WorldToViewportPoint(point);
             bool visible = WaypointMath.ToScreenEdge(v.x, v.y, v.z, 0.07f, out float x, out float y);
-            float sx = x * Screen.width;
-            float sy = (1f - y) * Screen.height;
+            float sx = x * W;
+            float sy = (1f - y) * H;
             var color = new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, visible ? 0.95f : 0.7f);
 
             Matrix4x4 matrix = GUI.matrix;
@@ -40,9 +40,8 @@ namespace Ecos.UI
             HudTheme.Fill(new Rect(sx - 4f, sy - 4f, 8f, 8f), color);
             GUI.matrix = matrix;
 
-            var label = new Rect(sx - 26f, sy + 11f, 52f, 16f);
-            HudTheme.Fill(label, new Color(HudTheme.Ink.r, HudTheme.Ink.g, HudTheme.Ink.b, 0.6f));
-            GUI.Label(label, $"{meters:0} m", HudTheme.Style(11, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleCenter));
+            HudTheme.Text(new Rect(sx - 40f, sy + 11f, 80f, 18f), $"{meters:0} m",
+                HudTheme.Style(13, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleCenter));
         }
 
         /// <summary>Durante a investigação: o que a cena ainda esconde.</summary>
@@ -51,21 +50,18 @@ namespace Ecos.UI
             var director = Cap01Director.Instance;
             if (director == null || director.Current != Cap01Director.Stage.Investigate) return;
 
-            // Coluna da esquerda, abaixo da vida: o aviso de pista nova ocupa o centro da tela.
-            float rows = director.RequiredClueIds.Count;
-            var panel = new Rect(22f, 150f, 270f, 30f + rows * 20f);
-            HudTheme.Panel(panel, 0.55f);
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 6f, 240f, 14f), "PISTAS DA CENA", _tiny);
-
-            float y = panel.y + 26f;
+            // Abaixo do objetivo, como notas na margem do caderno: sem caixa.
+            float x = Margin, y = Margin + 90f;
+            HudTheme.Text(new Rect(x, y, 300f, 16f), HudTheme.Spaced($"PISTAS DA CENA · {director.CluesFound}/{director.RequiredClueIds.Count}"), _tiny);
+            y += 24f;
             foreach (var (title, found) in director.Checklist)
             {
-                var box = new Rect(panel.x + 12f, y + 4f, 9f, 9f);
-                if (found) HudTheme.Fill(box, HudTheme.Good);
-                else HudTheme.Border(box, HudTheme.Dim);
-                GUI.Label(new Rect(panel.x + 30f, y, 232f, 18f), found ? title : "Ainda não examinada",
-                    HudTheme.Style(12, found ? HudTheme.Paper : HudTheme.Dim));
-                y += 20f;
+                var box = new Rect(x + 1f, y + 6f, 9f, 9f);
+                if (found) HudTheme.Fill(box, HudTheme.Accent);
+                else HudTheme.Border(box, HudTheme.Dim, 1.5f);
+                HudTheme.Text(new Rect(x + 22f, y, 360f, 22f), found ? title : "ainda não examinada",
+                    HudTheme.Style(16, found ? HudTheme.Paper : HudTheme.Dim, found ? FontStyle.Normal : FontStyle.Italic));
+                y += 24f;
             }
         }
 
@@ -89,25 +85,28 @@ namespace Ecos.UI
             Color tone = danger ? HudTheme.Danger : HudTheme.Accent;
             string key = danger ? "SHIFT" : "V";
             string text = danger ? "ESQUIVE" : "CONTRA-ATAQUE";
-            float keyWidth = danger ? 58f : 28f;
-            float width = keyWidth + 170f;
-            var panel = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.5f + 90f, width, 34f);
-            HudTheme.Panel(panel, 0.8f);
-            var chip = new Rect(panel.x + 6f, panel.y + 5f, keyWidth, 24f);
-            HudTheme.Fill(chip, tone);
-            GUI.Label(chip, key, HudTheme.Style(12, HudTheme.Ink, FontStyle.Bold, TextAnchor.MiddleCenter));
-            GUI.Label(new Rect(chip.xMax + 10f, panel.y + 5f, 150f, 24f), text,
-                HudTheme.Style(13, tone, FontStyle.Bold));
+            var style = HudTheme.Style(18, tone, FontStyle.Bold);
+            float textWidth = style.CalcSize(new GUIContent(text)).x;
+            float keyWidth = HudTheme.Style(13, tone, FontStyle.Bold, TextAnchor.MiddleCenter).CalcSize(new GUIContent(key)).x + 14f;
+            float total = Mathf.Max(30f, keyWidth) + 12f + textWidth;
+            float x = (W - total) * 0.5f, y = H * 0.5f + 96f;
+            float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 10f);
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, pulse);
+            float kw = HudTheme.KeyChip(x, y, key, tone, 30f);
+            HudTheme.Text(new Rect(x + kw + 12f, y, textWidth + 4f, 30f), text, style);
+            GUI.color = old;
         }
 
         private void DrawSaveNotice()
         {
             if (Time.unscaledTime >= _savedUntil) return;
-            var panel = new Rect(Screen.width - 222f, 30f, 200f, 26f);
-            HudTheme.Panel(panel, 0.6f);
-            HudTheme.Fill(new Rect(panel.x + 10f, panel.y + 9f, 8f, 8f), HudTheme.Good);
-            GUI.Label(new Rect(panel.x + 26f, panel.y, 170f, 26f), "PROGRESSO SALVO",
-                HudTheme.Style(11, HudTheme.Paper, FontStyle.Bold));
+            float alpha = Mathf.Clamp01((_savedUntil - Time.unscaledTime) / 0.5f);
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            HudTheme.Text(new Rect(W - Margin - 260f, Margin - 8f, 260f, 20f), "PROGRESSO SALVO  ●",
+                HudTheme.Style(13, HudTheme.Good, FontStyle.Bold, TextAnchor.MiddleRight));
+            GUI.color = old;
         }
     }
 }
