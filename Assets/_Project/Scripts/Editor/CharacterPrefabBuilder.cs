@@ -330,8 +330,7 @@ namespace Ecos.Editor
                     Limb(root, "upperarm_r", "lowerarm_r", 0.082f, coat, "Manga R");
                     Limb(root, "lowerarm_l", "hand_l", 0.06f, coat, "Manga L2");
                     Limb(root, "lowerarm_r", "hand_r", 0.06f, coat, "Manga R2");
-                    Coat(pelvis, 0.44f, 0.52f, coat);
-                    Cloth(chest, "Sobretudo - peito", Vector3.zero, new Vector3(0.46f, 0.27f, 0.44f), coat);
+                    SkinnedCoat.Build(root, 0.34f, 0.26f, 0.22f, coat);
                     Cloth(neck, "Gola", new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.04f, 0.22f), coat);
                     Box(pelvis, "Coldre", new Vector3(0.22f, -0.04f, 0.02f), new Vector3(0.07f, 0.14f, 0.06f), leather);
                     Hands(root, skin);
@@ -352,21 +351,11 @@ namespace Ecos.Editor
                     Limb(root, "upperarm_r", "lowerarm_r", 0.085f, bossCoat, "Manga R");
                     Limb(root, "lowerarm_l", "hand_l", 0.07f, bossCoat, "Manga L2");
                     Limb(root, "lowerarm_r", "hand_r", 0.07f, bossCoat, "Manga R2");
-                    Coat(pelvis, 0.5f, 0.62f, bossCoat);
-                    Cloth(chest, "Casaco - peito", Vector3.zero, new Vector3(0.5f, 0.28f, 0.48f), bossCoat);
+                    SkinnedCoat.Build(root, 0.40f, 0.30f, 0.26f, bossCoat);
                     Cloth(neck, "Gola alta", new Vector3(0f, 0.05f, 0f), new Vector3(0.26f, 0.06f, 0.26f), bossCoat);
                     Hands(root, bossCoat);
                     break;
             }
-        }
-
-        /// <summary>Sobretudo em dois anéis (cintura e barra) para a saia não virar barril.</summary>
-        private static void Coat(Transform pelvis, float waistRadius, float hemRadius, Material mat)
-        {
-            Cloth(pelvis, "Sobretudo - cintura", new Vector3(0f, -0.02f, 0f),
-                new Vector3(waistRadius, 0.16f, waistRadius), mat);
-            Cloth(pelvis, "Sobretudo - barra", new Vector3(0f, -0.3f, 0f),
-                new Vector3(hemRadius, 0.14f, hemRadius), mat);
         }
 
 

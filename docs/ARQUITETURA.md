@@ -335,3 +335,21 @@ RB**: enquanto defende, o RB não tem outro uso. `Player/GrenadeThrower` reusa `
   primeiros socorros.
 - Um `InputActions` de verdade continua valendo como refactor: quando houver playtest e tempo, ele entra
   por baixo, mantendo estes mesmos mapeamentos.
+
+## 17. O espaço do rig Quaternius (Z-up) — medido, não chutado
+
+`Editor/CoatDiagnostics` (menu **Ecos ▸ Diagnóstico ▸ Personagem**) imprime o espaço do corpo:
+
+```
+[Rig] smr=Mannequin caminho=Gabo_Visual/Mannequin
+[Rig] mesh.bounds=(1.94, 0.37, 1.83) center=(0.00, -0.02, 0.91)
+[Rig] bones=65 bindposes=65 root=root
+[Rig] pelvis: índice=1 mundo=(0.00, 0.92, 0.05) local=(0.00, 0.05, 0.92)
+[Rig] Head:   índice=6 mundo=(0.00, 1.57, -0.01) local=(0.00, -0.01, 1.57)
+[Rig] thigh_l: local=(-0.09, 0.00, 0.93)   thigh_r: local=(0.09, 0.00, 0.93)
+```
+
+Conclusão: no espaço local do `SkinnedMeshRenderer` a **altura corre no Z** e o eixo X está espelhado
+(1,83 de altura no Z, 1,94 de envergadura no X). Qualquer malha gerada por código para esse rig precisa
+usar Z como altura — a primeira versão do sobretudo usou Y e saiu deitada no quadril, o que parecia
+"pesos errados" e era só o espaço.
