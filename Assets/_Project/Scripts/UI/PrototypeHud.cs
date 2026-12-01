@@ -132,6 +132,7 @@ namespace Ecos.UI
             DrawBoss();
             DrawToast();
             DrawCrosshair();
+            DrawLastStand();
             DrawAmmo();
             DrawFirstAid();
             DrawCombatPrompt();

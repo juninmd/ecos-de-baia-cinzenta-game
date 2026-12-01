@@ -20,6 +20,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`) | pronto |
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
+| Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
 | Armas em `ScriptableObject` (3 armas, recuo), decals, IA com NavMesh | — | Etapas 5 e 6 abaixo |
 
@@ -155,3 +156,26 @@ instalado nem copiado. O que entrou daqui:
 - Cores diferentes para coisas diferentes: pista brilha âmbar, item brilha verde, sangramento é vermelho.
 - Avisos transitórios com fundo escuro; interface em tempo real, mesmo com o mundo lento.
 - Números de ajuste em constantes nomeadas, não espalhados.
+
+## 9. Decisão: Último Recurso (last man standing)
+
+**Contexto.** O Capítulo 1 precisa da assinatura do Max Payne 3: o tiro que mataria abre uma última
+chance em câmera lenta. Sem ela, morrer é só recarregar o checkpoint — e o combate perde tensão.
+
+**Decisão.** `Combat/LastStand` no jogador, com as contas em `LastStandMath` (testável):
+`Health.LethalGuard` é consultado **antes** de aplicar um dano que zeraria a vida; devolvendo verdadeiro,
+a vida fica em 1 e a queda começa. O jogador não anda nem golpeia, mas mira e atira; o mundo vai a 22%;
+o HUD mostra quem precisa cair e uma barra de 3,2 s em **tempo real**.
+
+**Trocas.**
+- O guarda mora em `Health`, não num `Modifier`: `Modifier` transforma dano, e cortar o dano para 1
+  deixaria a vida cheia de efeitos (sangramento, tremor) por um golpe que não aconteceu.
+- Nenhum `GameState` novo: o jogo continua `Exploring` para o jogador poder atirar. Quem trava o
+  movimento é `PlayerController.Downed`, separado de `MovementLocked` para o corpo a corpo não
+  sobrescrever a trava a cada quadro.
+- A janela corre em tempo real (`unscaledDeltaTime`): encolher junto com a câmera lenta daria 1 s de
+  chance a quem já está no chão.
+- Uma queda por vida: depois de levantar, o próximo tiro fatal mata. Com 2 analgésicos no bolso ainda
+  dá para cair, levantar e cair de novo — cada queda gasta um.
+- A câmera desce (`CameraTargetRig.Downed`) e olha quem atirou (`FocusTarget`); é a leitura que diz
+  "você está no chão" sem texto.

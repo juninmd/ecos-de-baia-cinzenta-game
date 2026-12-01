@@ -30,12 +30,25 @@ namespace Ecos.CameraRig
         [SerializeField] private float shoulderShift = 0.2f;
         [SerializeField] private float zoomSharpness = 12f;
 
+        [Header("Queda (Último Recurso)")]
+        [Tooltip("Quanto o ponto de vista desce quando o Gabo está no chão.")]
+        [SerializeField] private float downedDrop = 0.52f;
+        [SerializeField] private float downedSharpness = 6f;
+
         private CinemachineThirdPersonFollow _exploreFollow;
         private CinemachineThirdPersonFollow _combatFollow;
         private Vector3 _exploreShoulder, _combatShoulder;
         private float _exploreArm, _combatArm, _exploreDistance, _combatDistance, _exploreFov, _combatFov;
         private float _yaw;
         private float _pitch = 6f;
+        private Vector3 _targetHome;
+        private float _downedBlend;
+
+        /// <summary>No chão: o ponto de vista desce até quase o asfalto.</summary>
+        public bool Downed { get; set; }
+
+        /// <summary>Olhar preso neste alvo (quem derrubou o Gabo), ignorando o mouse.</summary>
+        public Transform FocusTarget { get; set; }
 
         public void Configure(Transform target, CinemachineCamera explore, CinemachineCamera combat,
             LockOnTargeting lockOnTargeting, Pistol pistolComponent)
@@ -49,7 +62,11 @@ namespace Ecos.CameraRig
 
         private void Start()
         {
-            if (cameraTarget != null) _yaw = cameraTarget.eulerAngles.y;
+            if (cameraTarget != null)
+            {
+                _yaw = cameraTarget.eulerAngles.y;
+                _targetHome = cameraTarget.localPosition;
+            }
             if (pistol == null) pistol = GetComponent<Pistol>();
             CacheCamera(exploreCamera, out _exploreFollow, out _exploreShoulder, out _exploreArm,
                 out _exploreDistance, out _exploreFov);
@@ -75,16 +92,11 @@ namespace Ecos.CameraRig
             Combatant locked = lockOn != null ? lockOn.Current : null;
             bool aiming = pistol != null && pistol.Aiming;
 
-            if (locked != null)
-            {
-                Vector3 to = locked.AimPoint - cameraTarget.position;
-                Quaternion goal = Quaternion.LookRotation(to);
-                Vector3 e = goal.eulerAngles;
-                float t = 1f - Mathf.Exp(-lockOnTurnSpeed * Time.unscaledDeltaTime);
-                _yaw = Mathf.LerpAngle(_yaw, e.y, t);
-                _pitch = Mathf.LerpAngle(_pitch, Mathf.Clamp(NormalizePitch(e.x), -10f, 25f), t);
-            }
-            else if (canLook)
+            if (FocusTarget != null)
+                AimAt(FocusTarget.position + Vector3.up * 0.9f, lockOnTurnSpeed * 1.6f);
+            else if (locked != null)
+                AimAt(locked.AimPoint, lockOnTurnSpeed);
+            else if (canLook && !Downed)
             {
                 // Tempo real: no bullet time a câmera continua respondendo na velocidade normal.
                 Vector2 look = GameInput.Look();
@@ -94,8 +106,27 @@ namespace Ecos.CameraRig
             }
 
             cameraTarget.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            UpdateCameraPriority(locked != null || EnemyNearby());
+            UpdateDownedPose();
+            UpdateCameraPriority(locked != null || FocusTarget != null || EnemyNearby());
             UpdateAimPose(aiming);
+        }
+
+        /// <summary>Gira o alvo da câmera para um ponto, com a suavidade de quem olha.</summary>
+        private void AimAt(Vector3 point, float speed)
+        {
+            Vector3 to = point - cameraTarget.position;
+            if (to.sqrMagnitude < 0.0001f) return;
+            Vector3 e = Quaternion.LookRotation(to).eulerAngles;
+            float t = 1f - Mathf.Exp(-speed * Time.unscaledDeltaTime);
+            _yaw = Mathf.LerpAngle(_yaw, e.y, t);
+            _pitch = Mathf.LerpAngle(_pitch, Mathf.Clamp(NormalizePitch(e.x), -10f, 25f), t);
+        }
+
+        private void UpdateDownedPose()
+        {
+            float goal = Downed ? 1f : 0f;
+            _downedBlend = Mathf.MoveTowards(_downedBlend, goal, Time.unscaledDeltaTime * downedSharpness);
+            cameraTarget.localPosition = _targetHome - Vector3.up * (downedDrop * _downedBlend);
         }
 
         /// <summary>Aproxima a câmera do ombro e estreita o campo de visão ao mirar.</summary>

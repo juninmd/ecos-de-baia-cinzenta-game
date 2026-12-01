@@ -17,14 +17,15 @@ namespace Ecos.Core
         private float _hitStopScale = 1f, _hitStopUntil;
         private float _slowScale = 1f, _slowStart, _slowUntil;
         private float _slowTarget = 1f;
+        private float _cinematicScale = 1f;
 
         public bool Paused => _paused;
         public bool InFocus => _focusScale < 1f;
         public float FocusScale => _focusScale;
         public bool InHitStop => _hitStopScale < 1f;
 
-        /// <summary>Verdadeiro durante a câmera lenta do golpe final.</summary>
-        public bool InSlowMotion => _slowScale < 1f;
+        /// <summary>Verdadeiro durante a câmera lenta do golpe final ou de uma queda.</summary>
+        public bool InSlowMotion => _slowScale < 1f || _cinematicScale < 1f;
 
         private void Awake()
         {
@@ -62,6 +63,23 @@ namespace Ecos.Core
             Apply();
         }
 
+        /// <summary>
+        /// Câmera lenta que fica ligada até ser limpa (queda do Último Recurso, tensão de duelo).
+        /// Ao contrário de <see cref="SlowMotion"/>, não tem relógio próprio: quem manda é o chamador.
+        /// </summary>
+        public void SetCinematicSlow(float scale)
+        {
+            _cinematicScale = Mathf.Clamp(scale, 0.05f, 1f);
+            Apply();
+        }
+
+        public void ClearCinematicSlow()
+        {
+            if (_cinematicScale >= 1f) return;
+            _cinematicScale = 1f;
+            Apply();
+        }
+
         /// <summary>Câmera lenta que volta suave ao normal no fim (golpe final).</summary>
         public void SlowMotion(float scale, float realSeconds)
         {
@@ -88,7 +106,7 @@ namespace Ecos.Core
 
         private void Apply()
         {
-            float scale = TimeMath.EffectiveScale(_paused, _focusScale, _hitStopScale * _slowScale);
+            float scale = TimeMath.EffectiveScale(_paused, _focusScale, _hitStopScale * _slowScale * _cinematicScale);
             Time.timeScale = scale;
             Time.fixedDeltaTime = TimeMath.FixedDelta(_baseFixedDelta, scale);
         }

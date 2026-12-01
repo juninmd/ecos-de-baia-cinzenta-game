@@ -52,6 +52,17 @@ namespace Ecos.Items
 
         private void Use(FirstAidItem item) => Report(item, Rules.Use(item, _health.Pool));
 
+        /// <summary>
+        /// Gasta um analgésico sem passar pelo <see cref="FirstAid.Use"/>: quem chama já sabe
+        /// quanto vai devolver de vida (o Último Recurso).
+        /// </summary>
+        public bool SpendPainkiller()
+        {
+            bool spent = Rules.TrySpendPainkiller();
+            if (spent) Report(FirstAidItem.Painkiller, FirstAidResult.Used);
+            return spent;
+        }
+
         /// <summary>Guarda itens pegos no cenário; devolve quantos couberam.</summary>
         public int Collect(FirstAidItem item, int amount)
         {

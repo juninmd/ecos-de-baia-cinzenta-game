@@ -69,7 +69,7 @@ namespace Ecos.Combat
 
         private void Update()
         {
-            bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead;
+            bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead && !_mover.Downed;
             bool aiming = (_pistol != null && _pistol.Aiming) || GameInput.AimHeld();
             Blocking = canAct && !_busy && !aiming && GameInput.BlockHeld();
             _anim.Bool("Block", Blocking);

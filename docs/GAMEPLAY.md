@@ -1,0 +1,97 @@
+# Jogabilidade nível AAA no Capítulo 1 — régua, referências e mecânicas
+
+Este documento é a bússola do combate. Ele diz o que "AAA" significa **neste** projeto, de onde vem
+cada mecânica e como conferir que ela funciona. Arte não entra na conta: o repositório é público e só
+usa asset CC0 (Quaternius, Poly Haven, ambientCG, Kenney), então o que se compara aqui é **jogabilidade,
+resposta ao comando, leitura da luta e fluxo do capítulo** — não fidelidade visual.
+
+## 1. A régua
+
+O Capítulo 1 é a vitrine: em ~12 minutos ele precisa mostrar **toda** mecânica do jogo, na ordem em que
+o jogador aprende, sem tutorial escrito na tela. A régua de aceite, medida no controle:
+
+| Critério | O que se sente quando está certo | Como conferir |
+| --- | --- | --- |
+| Resposta | O tiro sai no mesmo quadro do clique; o corpo reage no mesmo quadro do impacto | tour de prints + olho no Play |
+| Leitura | Dá para dizer quem vai atacar, quem está morto e para onde ir sem ler texto | jogar sem HUD |
+| Ritmo | Toda luta tem 20–40 s de pressão e um respiro; nunca duas ondas iguais | cronômetro no Play |
+| Consequência | Errar custa vida, e vida custa analgésico; o último recurso dá uma segunda chance real | morrer de propósito |
+| Espetáculo | Cair em câmera lenta, matar em pleno mergulho e levantar do chão parece cinema | Prints/ |
+
+Nada aqui depende de arte nova. Depende de números, estados e retorno (som, tremor, partícula, HUD).
+
+## 2. Referências (e o que foi copiado de cada uma)
+
+| Fonte | O que interessa | Onde entra |
+| --- | --- | --- |
+| **Max Payne 3** (Remedy/Rockstar, 2012) | shootdodge (mergulho com mira livre no ar), bullet time com medidor, **Last Man Standing** (queda em câmera lenta + matar quem atirou para gastar analgésico), combate de cobertura com tiro às cegas, câmera lenta no último inimigo do grupo, transição corte→jogo sem corte | `Combat/LastStand`, `Combat/MeleeCombat.Dodge`, `Combat/Cover`, `Characters/CharacterPhysicsRig` (golpe final) |
+| **Max Payne 1/2** | narração noir, analgésico como recurso escasso, tiroteio em corredor | `Items/FirstAid`, `Dialogue`, `Chapter/Cap01Director` |
+| **Sifu / Sekiro** | aviso de golpe com janela de contra-ataque, postura e cambaleio | `Combat/EnemyBrain`, `Combat/Combatant.IsTelegraphing` |
+| **Resident Evil 4 Remake** | mira sobre o ombro, disparo com dispersão, recuo por arma | `Camera/CameraTargetRig`, `Combat/Weapons` |
+| **The Last of Us Part II** | IA que flanqueia e procura cobertura, leitura de "estou cercado" | `Combat/EnemySquad`, `Combat/Cover` |
+| **Doom Eternal** | fluxo: cada morte devolve recurso, o jogador nunca para | `Combat/FocusAbility`, `Items/Pickup` |
+
+Links usados na pesquisa (GameSpot, Fandom, reviews da época):
+
+- GameSpot, *Max Payne 3 — Bullet Time Design & Technology* — <https://www.youtube.com/watch?v=xBiNWVhnxTg>
+- Max Payne Wiki, *Bullet Time* (inclui Last Man Standing) — <https://maxpayne.fandom.com/wiki/Bullet_Time>
+- GameFAQs, *Why does shootdodge also decrease bullet time?* — <https://gamefaqs.gamespot.com/boards/958969-max-payne-3/62981413>
+- Rotorob, *Max Payne 3 review* (detalha o "downed" e a leitura de combate) — <https://rotorob.com/2012/05/24/video-game-review-max-payne-3/>
+
+O que **não** foi copiado: arte, som e texto. Só as regras de design, reescritas para o Gabo.
+
+## 3. Mecânicas e números
+
+Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeField]`, nunca soltos.
+
+### 3.1 Bullet time (`FocusAbility` + `TimeController`)
+- Medidor de 5 s; recarrega 0,18/s e +0,6 por golpe acertado.
+- Mundo a 30% da velocidade; **câmera e mira continuam em tempo real** (é o que separa o bullet time
+  de "jogo travado").
+- Pausa vence tudo; hit-stop e câmera lenta cinemática multiplicam.
+
+### 3.2 Shootdodge (`MeleeCombat.Dodge` + `PlayerController.LaunchDive`)
+- Esquivar **mirando** vira mergulho: 1,2× a distância, 3,4 m/s para cima, gravidade reduzida no ar.
+- Invencibilidade só durante o voo; no chão o Gabo fica exposto.
+- A mira acompanha a câmera no ar (360°), como no Max Payne 3.
+
+### 3.3 Último recurso (`Combat/LastStand`)
+- Gatilho: dano que zeraria a vida, **com** analgésico no bolso e uma vez por queda.
+- Janela: **3,2 s de tempo real** (não encolhe com a câmera lenta) para matar quem deu o tiro fatal.
+- Sucesso: gasta 1 analgésico, volta com **35%** da vida e 1,4 s de invulnerabilidade.
+- Falha: morte normal. O jogo nunca "perdoa" duas vezes seguidas.
+- Durante a queda o Gabo não anda nem golpeia, mas mira e atira.
+
+### 3.4 Armas (`Combat/Weapons`, etapa 5)
+- Três armas com `WeaponData` (ScriptableObject): pistola .45, escopeta de cano curto, submetralhadora.
+- Recuo por tiro, dispersão que abre e fecha, recarregar cancela ao trocar de arma, munição reserva.
+- Escopeta: 8 bagos, queda de dano por distância. Submetralhadora: automática, recuo em leque.
+
+### 3.5 Inimigos armados (`Combat/EnemySquad`, etapa 6)
+- Cobertura, tiro em rajada com aviso, flanqueio quando o Gabo se esconde, recuo quando o grupo cai.
+- O capanga **não** atira no primeiro segundo: ele se apresenta, se posiciona e só então atira.
+- O último de cada grupo morre em câmera lenta (regra já existente em `CharacterPhysicsRig`).
+
+## 4. Fluxo do Capítulo 1
+
+Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não por texto.
+
+| # | Trecho | Ensina / testa | Como o nível ensina |
+| --- | --- | --- | --- |
+| 1 | Chegada na chuva | andar, câmera, examinar | rua estreita, pista brilhando, Silva olhando |
+| 2 | Cena do crime | investigação, dossiê, diálogo | três pistas em três direções diferentes |
+| 3 | Emboscada no beco | luta corpo a corpo, contra-ataque | dois capangas desarmados, corredor sem saída |
+| 4 | Galpão (cobertura) | tiro, cobertura, bullet time, shootdodge | caixas na altura do peito, capangas armados em cima |
+| 5 | O Vigia | chefe, golpe forte, analgésico | arena aberta, chefe com aviso vermelho |
+
+## 5. Status
+
+| Item | Estado |
+| --- | --- |
+| Último recurso | ✅ implementado (`LastStand` + HUD + câmera) |
+| Shootdodge 2.0 (no chão, 360°, levantar) | 🚧 em andamento |
+| Armas em `ScriptableObject` | 🚧 em andamento |
+| Inimigos armados com cobertura | 🚧 em andamento |
+| Arenas que ensinam sem texto | 🚧 em andamento |
+
+A tabela é atualizada no mesmo PR que muda a mecânica — se ela mente, o PR está errado.

@@ -60,6 +60,12 @@ namespace Ecos.Player
         /// <summary>A mira deixa o Gabo virado para onde a câmera aponta, andando de lado.</summary>
         public bool AimMode { get; set; }
 
+        /// <summary>
+        /// No chão (Último Recurso): não anda, não gira e não golpeia, mas continua mirando e atirando.
+        /// Separado de <see cref="MovementLocked"/> para o combate corpo a corpo não sobrescrever.
+        /// </summary>
+        public bool Downed { get; set; }
+
         /// <summary>Avisa quando o personagem toca o chão (som de impacto, poeira).</summary>
         public event Action<float> Landed;
 
@@ -119,7 +125,7 @@ namespace Ecos.Player
         private void Update()
         {
             ResolveCamera();
-            bool canMove = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !MovementLocked;
+            bool canMove = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !MovementLocked && !Downed;
             Vector2 input = canMove ? GameInput.Move() : Vector2.zero;
 
             if (canMove && GameInput.JumpPressed()) RequestJump();

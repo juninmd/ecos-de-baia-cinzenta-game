@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v5";
+        private const string SceneMarker = "_Capitulo01_v6";
 
         static PrototypeSceneBuilder()
         {
@@ -124,6 +124,7 @@ namespace Ecos.Editor
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), lockOn,
                 player.GetComponent<Interactor>(), player.GetComponent<Pistol>());
             hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
+            hud.ConfigureLastStand(player.GetComponent<LastStand>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(
@@ -249,6 +250,7 @@ namespace Ecos.Editor
             player.AddComponent<Pistol>();
             player.AddComponent<Interactor>();
             player.AddComponent<FirstAidKit>();
+            player.AddComponent<LastStand>();
 
             camTarget = new GameObject("Alvo da Câmera").transform;
             camTarget.SetParent(player.transform, false);

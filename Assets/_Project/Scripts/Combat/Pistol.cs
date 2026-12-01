@@ -47,6 +47,12 @@ namespace Ecos.Combat
         public bool ForceAim { get; set; }
         public bool ForceFireRequested { get; set; }
 
+        /// <summary>
+        /// Mira presa por outro sistema (Último Recurso): o Gabo no chão continua apontando e
+        /// atirando sem o jogador precisar segurar o botão direito.
+        /// </summary>
+        public bool AimLocked { get; set; }
+
         /// <summary>Material do traçante criado pelo gerador de cena (fica no build).</summary>
         public void Configure(Material tracer) => tracerMaterial = tracer;
 
@@ -67,7 +73,7 @@ namespace Ecos.Combat
         private void Update()
         {
             bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead;
-            Aiming = canAct && (ForceAim || GameInput.AimHeld());
+            Aiming = canAct && (ForceAim || AimLocked || GameInput.AimHeld());
             _mover.AimMode = Aiming;
             _anim.Bool("Aim", Aiming);
 
