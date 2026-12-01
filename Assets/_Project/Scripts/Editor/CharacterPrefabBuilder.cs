@@ -82,11 +82,11 @@ namespace Ecos.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(PlayerPrefab)!);
             Directory.CreateDirectory(MatDir);
             SavePrefab(model, controller, PlayerPrefab,
-                Mat("Gabo_Sobretudo", new Color(0.11f, 0.11f, 0.12f), 0.12f), Look.Player, true);
+                Mat("Pele", new Color(0.46f, 0.36f, 0.30f), 0.18f), Look.Player, true);
             SavePrefab(model, controller, EnemyPrefab,
-                Mat("Capanga_Roupa", new Color(0.18f, 0.11f, 0.11f), 0.14f), Look.Enemy);
+                Mat("Pele", new Color(0.42f, 0.33f, 0.28f), 0.18f), Look.Enemy);
             SavePrefab(model, controller, BossPrefab,
-                Mat("Chefe_Roupa", new Color(0.16f, 0.08f, 0.09f), 0.18f), Look.Boss);
+                Mat("Pele", new Color(0.40f, 0.31f, 0.27f), 0.18f), Look.Boss);
 
             AssetDatabase.SaveAssets();
             Debug.Log("[Ecos] Personagens gerados: Gabo_Visual, Capanga_Visual, Chefe_Visual e Humanoid_Base.controller.");
@@ -300,8 +300,8 @@ namespace Ecos.Editor
         // ---------- Roupa e equipamento (silhueta) ----------
 
         /// <summary>
-        /// Veste o manequim com primitivas presas aos ossos: sobretudo, gola, coldre, colete, touca,
-        /// casaco do chefe. Cor e silhueta é o que se lê a 10 m de distância — sem arte nova.
+        /// Veste o manequim com peças presas aos ossos: mangas, calças, botas, luvas, sobretudo e gola.
+        /// Silhueta vestida (não manequim nu) sem asset novo — as peças seguem o osso e o eixo do mundo.
         /// </summary>
         private static void AddGear(GameObject root, Look look)
         {
@@ -311,32 +311,114 @@ namespace Ecos.Editor
             var head = Bone(root, "Head");
 
             var coat = Mat("Gabo_Sobretudo", new Color(0.11f, 0.11f, 0.12f), 0.12f);
+            var trousers = Mat("Calca", new Color(0.10f, 0.11f, 0.14f), 0.10f);
+            var boots = Mat("Bota", new Color(0.06f, 0.06f, 0.07f), 0.25f);
+            var skin = Mat("Luva", new Color(0.10f, 0.08f, 0.07f), 0.2f);
             var leather = Mat("Coldre_Couro", new Color(0.13f, 0.10f, 0.08f), 0.3f);
             var vest = Mat("Capanga_Colete", new Color(0.14f, 0.12f, 0.10f), 0.22f);
+            var shirt = Mat("Capanga_Camisa", new Color(0.20f, 0.19f, 0.18f), 0.12f);
             var beanie = Mat("Capanga_Touca", new Color(0.10f, 0.11f, 0.13f), 0.15f);
             var bossCoat = Mat("Chefe_Casaco", new Color(0.15f, 0.05f, 0.06f), 0.18f);
+
+            // Pernas e botas para todos: o que mais denunciava o manequim era a perna nua.
+            Legs(root, trousers, boots);
 
             switch (look)
             {
                 case Look.Player:
-                    Cloth(pelvis, "Sobretudo", new Vector3(0f, -0.12f, 0f), new Vector3(0.42f, 0.25f, 0.42f), coat);
-                    Cloth(chest, "Sobretudo - peito", Vector3.zero, new Vector3(0.38f, 0.2f, 0.38f), coat);
+                    Limb(root, "upperarm_l", "lowerarm_l", 0.082f, coat, "Manga L");
+                    Limb(root, "upperarm_r", "lowerarm_r", 0.082f, coat, "Manga R");
+                    Limb(root, "lowerarm_l", "hand_l", 0.06f, coat, "Manga L2");
+                    Limb(root, "lowerarm_r", "hand_r", 0.06f, coat, "Manga R2");
+                    Coat(pelvis, 0.44f, 0.52f, coat);          // barra larga
+                    Cloth(chest, "Sobretudo - peito", Vector3.zero, new Vector3(0.46f, 0.27f, 0.44f), coat);
                     Cloth(neck, "Gola", new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.04f, 0.22f), coat);
                     Box(pelvis, "Coldre", new Vector3(0.22f, -0.04f, 0.02f), new Vector3(0.07f, 0.14f, 0.06f), leather);
+                    Hands(root, skin);
                     break;
 
                 case Look.Enemy:
-                    Cloth(chest, "Colete", Vector3.zero, new Vector3(0.4f, 0.2f, 0.4f), vest);
+                    Limb(root, "upperarm_l", "lowerarm_l", 0.07f, shirt, "Manga L");
+                    Limb(root, "upperarm_r", "lowerarm_r", 0.07f, shirt, "Manga R");
+                    Limb(root, "lowerarm_l", "hand_l", 0.055f, shirt, "Manga L2");
+                    Limb(root, "lowerarm_r", "hand_r", 0.055f, shirt, "Manga R2");
+                    Cloth(chest, "Colete", Vector3.zero, new Vector3(0.44f, 0.25f, 0.42f), vest);
                     if (head != null) Sphere(head, "Touca", new Vector3(0f, 0.05f, 0f), new Vector3(0.24f, 0.16f, 0.24f), beanie);
                     Box(pelvis, "Bolsa", new Vector3(-0.22f, -0.06f, 0.05f), new Vector3(0.12f, 0.14f, 0.12f), leather);
                     break;
 
                 case Look.Boss:
-                    Cloth(pelvis, "Casaco", new Vector3(0f, -0.1f, 0f), new Vector3(0.48f, 0.3f, 0.48f), bossCoat);
-                    Cloth(chest, "Casaco - peito", Vector3.zero, new Vector3(0.44f, 0.22f, 0.44f), bossCoat);
+                    Limb(root, "upperarm_l", "lowerarm_l", 0.085f, bossCoat, "Manga L");
+                    Limb(root, "upperarm_r", "lowerarm_r", 0.085f, bossCoat, "Manga R");
+                    Limb(root, "lowerarm_l", "hand_l", 0.07f, bossCoat, "Manga L2");
+                    Limb(root, "lowerarm_r", "hand_r", 0.07f, bossCoat, "Manga R2");
+                    Coat(pelvis, 0.5f, 0.62f, bossCoat);
+                    Cloth(chest, "Casaco - peito", Vector3.zero, new Vector3(0.5f, 0.28f, 0.48f), bossCoat);
                     Cloth(neck, "Gola alta", new Vector3(0f, 0.05f, 0f), new Vector3(0.26f, 0.06f, 0.26f), bossCoat);
+                    Hands(root, bossCoat);
                     break;
             }
+        }
+
+        /// <summary>Sobretudo em dois anéis (cintura e barra) para a saia não virar barril.</summary>
+        private static void Coat(Transform pelvis, float waistRadius, float hemRadius, Material mat)
+        {
+            Cloth(pelvis, "Sobretudo - cintura", new Vector3(0f, -0.02f, 0f),
+                new Vector3(waistRadius, 0.16f, waistRadius), mat);
+            Cloth(pelvis, "Sobretudo - barra", new Vector3(0f, -0.3f, 0f),
+                new Vector3(hemRadius, 0.14f, hemRadius), mat);
+        }
+
+        private static void Legs(GameObject root, Material trousers, Material boots)
+        {
+            Limb(root, "thigh_l", "calf_l", 0.085f, trousers, "Calça L");
+            Limb(root, "thigh_r", "calf_r", 0.085f, trousers, "Calça R");
+            Limb(root, "calf_l", "foot_l", 0.07f, trousers, "Calça L2");
+            Limb(root, "calf_r", "foot_r", 0.07f, trousers, "Calça R2");
+            Boot(root, "foot_l", "Bota L", boots);
+            Boot(root, "foot_r", "Bota R", boots);
+        }
+
+        private static void Boot(GameObject root, string boneName, string name, Material mat)
+        {
+            var foot = Bone(root, boneName);
+            if (foot == null) return;
+            var go = Part(foot, PrimitiveType.Cube, name, new Vector3(0f, -0.02f, 0.05f),
+                new Vector3(0.13f, 0.1f, 0.26f), mat);
+            if (go != null) go.transform.rotation = Quaternion.identity;
+        }
+
+        private static void Hands(GameObject root, Material mat)
+        {
+            var left = Bone(root, "hand_l");
+            var right = Bone(root, "hand_r");
+            if (left != null) Sphere(left, "Luva L", Vector3.zero, new Vector3(0.1f, 0.11f, 0.1f), mat);
+            if (right != null) Sphere(right, "Luva R", Vector3.zero, new Vector3(0.1f, 0.11f, 0.1f), mat);
+        }
+
+        /// <summary>
+        /// Peça de membro: cilindro do osso pai até o filho, esticado no comprimento real e girado
+        /// pelo eixo do osso. É o que dá braço/perna vestidos em vez de manequim de plástico.
+        /// </summary>
+        private static GameObject Limb(GameObject root, string fromName, string toName, float radius, Material mat, string name)
+        {
+            var from = Bone(root, fromName);
+            var to = Bone(root, toName);
+            if (from == null || to == null) return null;
+
+            Vector3 direction = to.position - from.position;
+            float length = direction.magnitude;
+            if (length < 0.01f) return null;
+
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(from, true);
+            go.transform.position = from.position + direction * 0.5f;
+            go.transform.rotation = Quaternion.FromToRotation(Vector3.up, direction.normalized);
+            go.transform.localScale = new Vector3(radius * 2f, length * 0.5f, radius * 2f);
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
         }
 
         private static Transform Bone(GameObject root, string name) =>

@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v17";
+        private const string SceneMarker = "_Capitulo01_v18";
 
         static PrototypeSceneBuilder()
         {
