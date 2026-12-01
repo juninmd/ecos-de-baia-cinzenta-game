@@ -330,7 +330,7 @@ namespace Ecos.Editor
                     Limb(root, "upperarm_r", "lowerarm_r", 0.082f, coat, "Manga R");
                     Limb(root, "lowerarm_l", "hand_l", 0.06f, coat, "Manga L2");
                     Limb(root, "lowerarm_r", "hand_r", 0.06f, coat, "Manga R2");
-                    Coat(pelvis, 0.44f, 0.52f, coat);          // barra larga
+                    Coat(pelvis, 0.44f, 0.52f, coat);
                     Cloth(chest, "Sobretudo - peito", Vector3.zero, new Vector3(0.46f, 0.27f, 0.44f), coat);
                     Cloth(neck, "Gola", new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.04f, 0.22f), coat);
                     Box(pelvis, "Coldre", new Vector3(0.22f, -0.04f, 0.02f), new Vector3(0.07f, 0.14f, 0.06f), leather);
@@ -342,7 +342,7 @@ namespace Ecos.Editor
                     Limb(root, "upperarm_r", "lowerarm_r", 0.07f, shirt, "Manga R");
                     Limb(root, "lowerarm_l", "hand_l", 0.055f, shirt, "Manga L2");
                     Limb(root, "lowerarm_r", "hand_r", 0.055f, shirt, "Manga R2");
-                    Cloth(chest, "Colete", Vector3.zero, new Vector3(0.44f, 0.25f, 0.42f), vest);
+                    Cloth(chest, "Colete", Vector3.zero, new Vector3(0.4f, 0.2f, 0.4f), vest);
                     if (head != null) Sphere(head, "Touca", new Vector3(0f, 0.05f, 0f), new Vector3(0.24f, 0.16f, 0.24f), beanie);
                     Box(pelvis, "Bolsa", new Vector3(-0.22f, -0.06f, 0.05f), new Vector3(0.12f, 0.14f, 0.12f), leather);
                     break;
@@ -368,6 +368,7 @@ namespace Ecos.Editor
             Cloth(pelvis, "Sobretudo - barra", new Vector3(0f, -0.3f, 0f),
                 new Vector3(hemRadius, 0.14f, hemRadius), mat);
         }
+
 
         private static void Legs(GameObject root, Material trousers, Material boots)
         {
