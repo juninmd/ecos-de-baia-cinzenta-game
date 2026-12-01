@@ -65,9 +65,10 @@ até o galpão → **tiroteio de cobertura** com três capangas armados (caixote
 das Lentes (cutscene + chefe; a pista das lentes revela a fraqueza dele) → pendrive na cabine telefônica →
 cutscene final.
 
-O capítulo é a vitrine das mecânicas: investigação, luta, tiro com três armas, cobertura, bullet time,
-shootdodge, primeiro recurso (analgésico/curativo), último recurso e chefe. Os números e o porquê de cada
-uma estão em [docs/GAMEPLAY.md](docs/GAMEPLAY.md).
+O capítulo é a vitrine das mecânicas: investigação, luta, tiro com três armas, cobertura (com granada
+forçando a sair dela), bullet time com áudio grave, shootdodge, primeiro recurso (analgésico/curativo),
+último recurso e chefe com fase de tiro. Os números e o porquê de cada uma estão em
+[docs/GAMEPLAY.md](docs/GAMEPLAY.md).
 
 **Prints automáticos:** menu **Ecos ▸ Build ▸ Windows + prints automáticos** compila e roda um tour que joga o
 capítulo sozinho e salva os prints em `Prints/`. No jogo já compilado: `EcosDeBaiaCinzenta.exe -ecosTour Prints`.

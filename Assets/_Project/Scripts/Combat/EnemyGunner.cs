@@ -1,6 +1,7 @@
 using System.Collections;
 using Ecos.Audio;
 using Ecos.Core;
+using Ecos.Player;
 using UnityEngine;
 
 namespace Ecos.Combat
@@ -31,9 +32,20 @@ namespace Ecos.Combat
         [SerializeField] private float coverHoldSeconds = 1.1f;
         [SerializeField] private float peekSeconds = 2.6f;
 
+        [Header("Granada")]
+        [Tooltip("Granada é o que tira o jogador de trás do caixote: ele não pode ficar parado.")]
+        [SerializeField] private bool throwsGrenades = true;
+        [SerializeField] private float grenadeCooldown = 8f;
+        [SerializeField] private float grenadeFlight = 1.1f;
+        [SerializeField] private float grenadeFuse = 2.4f;
+        [SerializeField] private float grenadeMinRange = 5f;
+        [SerializeField] private float grenadeMaxRange = 18f;
+
         private float _nextShotAt;
         private float _nextFlipAt;
         private float _strafeSign = 1f;
+        private float _lastSeenAt;
+        private float _nextGrenadeAt;
         private CoverSpot _cover;
         private float _hideUntil;
         private float _peekUntil;
@@ -45,6 +57,7 @@ namespace Ecos.Combat
             base.Awake();
             _nextShotAt = Time.time + Random.Range(0.6f, 1.6f);
             _nextFlipAt = Time.time + Random.Range(1.2f, 2.4f);
+            _nextGrenadeAt = Time.time + Random.Range(4f, 7f);
         }
 
         protected override void OnDamaged(DamageInfo info, float dealt)
@@ -146,7 +159,14 @@ namespace Ecos.Combat
             }
 
             bool seeing = HasLineOfSight();
+            if (seeing) _lastSeenAt = Time.time;
             bool myTurn = AttackCoordinator.TryAcquire(this);
+
+            if (ShouldThrowGrenade(dist, seeing))
+            {
+                ThrowGrenade();
+                return;
+            }
 
             if (myTurn && seeing && dist <= shootRange && Time.time >= _nextShotAt)
             {
@@ -185,6 +205,30 @@ namespace Ecos.Combat
             Current = State.Wait;
             float pace = myTurn ? 0.4f : 0.75f;
             return side * (_strafeSign * moveSpeed * pace);
+        }
+
+        /// <summary>O jogador se escondeu atrás de cobertura e não está mais exposto? Granada nele.</summary>
+        private bool ShouldThrowGrenade(float dist, bool seeing)
+        {
+            if (!throwsGrenades || Time.time < _nextGrenadeAt) return false;
+            if (dist < grenadeMinRange || dist > grenadeMaxRange) return false;
+
+            var coverPlayer = Player != null ? Player.GetComponentInParent<PlayerCover>() : null;
+            bool hiding = coverPlayer != null && coverPlayer.InCover;
+            bool lostSight = !seeing && Time.time - _lastSeenAt > 1.5f;
+            return hiding || lostSight;
+        }
+
+        /// <summary>Arremessa a granada no pé do jogador e larga a vez para trocar de posição.</summary>
+        private void ThrowGrenade()
+        {
+            Current = State.Attack;
+            Anim.Trigger("Heavy");
+            SfxBank.Swing();
+            Vector3 from = transform.position + Vector3.up * 1.5f + transform.forward * 0.4f;
+            Grenade.ThrowAt(from, Player.position, grenadeFlight, grenadeFuse, gameObject, Team.Enemy);
+            _nextGrenadeAt = Time.time + grenadeCooldown + Random.Range(0f, 2f);
+            ReleaseToken();
         }
 
         private void FlipStrafe()

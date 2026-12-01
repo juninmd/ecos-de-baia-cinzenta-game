@@ -2,7 +2,6 @@ using Ecos.CameraRig;
 using Ecos.Combat;
 using Ecos.Core;
 using UnityEngine;
-
 namespace Ecos.Player
 {
     /// <summary>
@@ -64,6 +63,10 @@ namespace Ecos.Player
             if (GameInput.CoverPressed() || GameInput.JumpPressed()) { Exit(); return; }
             if (!WallStillThere()) { Exit(); return; }
 
+            // Granada no colo: o corpo sai da cobertura antes de estourar (pressão não respeita caixote).
+            var grenade = Grenade.Nearest(transform.position, 6f);
+            if (grenade != null && GrenadeMath.ForcesOut(grenade.TimeLeft)) { Exit(); return; }
+
             Vector2 input = GameInput.Move();
             if (input.y < -0.6f) { Exit(); return; } // puxar para trás sai da cobertura
 
@@ -106,6 +109,17 @@ namespace Ecos.Player
         }
 
         private void OnDisable() => Exit();
+
+        private void OnEnable() => Grenade.Exploded += OnExplosion;
+
+        private void OnDestroy() => Grenade.Exploded -= OnExplosion;
+
+        /// <summary>O estouro perto arranca o Gabo da cobertura, mesmo que ele não tenha saído a tempo.</summary>
+        private void OnExplosion(Vector3 at, float radius)
+        {
+            if (!InCover) return;
+            if (Vector3.Distance(transform.position, at) <= radius) Exit();
+        }
 
         /// <summary>
         /// Procura obstáculo à frente na altura do tronco. SphereCast pega caixa, barreira e parede;

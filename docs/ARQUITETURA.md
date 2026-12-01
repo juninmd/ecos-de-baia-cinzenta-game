@@ -293,3 +293,23 @@ fase 2 é sempre uma rajada, usando `Combat/Ballistics` (a mesma bala física do
   Último Recurso, sem blend nem tranco.
 - `Ballistics` foi extraído para o chefe e o capanga usarem a mesma linha de tiro, o mesmo erro e o
   mesmo traçante: uma regra, dois cérebros.
+
+## 15. Decisão: granada e áudio no bullet time
+
+**Contexto.** A cobertura do jogador virou o lugar seguro do capítulo: dava para ficar atrás do caixote
+o resto da luta. E a etapa 8 do roadmap (áudio no bullet time) seguia em aberto.
+
+**Decisão.** `Combat/Grenade` + `GrenadeMath`: o capanga joga granada quando o jogador está em cobertura
+ou fora de vista; o estouro é pressão (dano em esfera, **sem** linha de visão) e a cobertura expulsa o
+Gabo 0,8 s antes. `Fx/SlowMotionAudio` + `AudioPitchMath`: `AudioListener.pitch` acompanha a
+velocidade do mundo, de 1,0 a 0,55.
+
+**Trocas.**
+- O dano da granada ignorar parede é a decisão central: com `Linecast`, o caixote viraria invulnerabilidade
+  e a mecânica não faria nada. A pressão atrás do obstáculo é o que existe no gênero.
+- A expulsão da cobertura é automática aos 0,8 s: sem isso, o jogador toma um dano que não tinha como
+  evitar (a leitura "saia" já apareceu no HUD 1,2 s antes).
+- Áudio sem mixer: `AudioListener.pitch` é uma linha e vale para tudo; um mixer com snapshot seria mais
+  caro e exigiria asset novo. Se um dia houver mixer, `AudioPitchMath` continua sendo a regra.
+- A granada é criada em código (`Grenade.ThrowAt`), sem prefab: o repositório não guarda asset de gameplay
+  por mecânica, e o gerador de cena continua sendo a fonte da verdade.

@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v12";
+        private const string SceneMarker = "_Capitulo01_v13";
 
         static PrototypeSceneBuilder()
         {
@@ -128,8 +128,8 @@ namespace Ecos.Editor
             hud.ConfigureCover(player.GetComponent<PlayerCover>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<Tracers>().Configure(tracerMat);
-            systems.AddComponent<TutorialHints>();
-            systems.AddComponent<HintDirector>().Configure(
+            systems.AddComponent<SlowMotionAudio>();
+            systems.AddComponent<TutorialHints>();            systems.AddComponent<HintDirector>().Configure(
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), player.GetComponent<PlayerCover>());
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(

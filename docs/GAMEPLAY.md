@@ -99,6 +99,18 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - A rajada usa o mesmo erro dos capangas (`EnemyAim`) e a mesma bala física (`Ballistics`): dá para ler o aviso, mergulhar ou se esconder atrás de cobertura.
 - Depois disso ele alterna rajada, investida vermelha (só esquivando) e combo de corpo a corpo.
 
+### 3.9 Granada (`Combat/Grenade` + `GrenadeMath`)
+- O capanga joga granada quando o jogador **fica em cobertura** ou some da linha de tiro por mais de 1,5 s.
+- Pavio de **2,4 s**: o corpo pisca mais rápido, o HUD mostra a seta de onde veio e a contagem.
+- O estouro é **pressão**: ignora parede, então esconder-se atrás do caixote não salva — 55 de dano no centro, 12 na borda.
+- A cobertura **expulsa** o jogador: a menos de 0,8 s do estouro o Gabo sai sozinho do encosto (e o estouro também arranca).
+- Arremesso com balística real (`GrenadeMath.Velocity`): dá para ver a granada voando e cair no pé.
+
+### 3.10 Áudio no bullet time (`Fx/SlowMotionAudio`)
+- O mundo desacelera e **o áudio desce de tom** (`AudioListener.pitch`), de 1,0 até 0,55 conforme o tempo.
+- Volta suave (7 unidades de tom por segundo real); pausa não muda o tom.
+- Sem asset de mixer: o efeito vale para todas as fontes, inclusive o som posicional dos capangas.
+
 ## 4. Fluxo do Capítulo 1
 
 Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não por texto.
@@ -108,7 +120,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | 1 | Chegada na chuva | andar, câmera, examinar | rua estreita, pista brilhando, Silva olhando |
 | 2 | Cena do crime | investigação, dossiê, diálogo | três pistas em três direções diferentes |
 | 3 | Emboscada no beco | luta corpo a corpo, contra-ataque | dois capangas desarmados, corredor sem saída |
-| 4 | Galpão (cobertura) | tiro, cobertura, bullet time, shootdodge | caixas na altura do peito; 3 capangas armados em dois turnos; o chefe só entra quando o galpão cai |
+| 4 | Galpão (cobertura) | tiro, cobertura, bullet time, shootdodge, granada | caixas na altura do peito; 3 capangas armados em dois turnos; granada pune quem fica parado; o chefe só entra quando o galpão cai |
 | 5 | O Vigia | chefe, golpe forte, analgésico, cobertura | arena aberta; fase 2 do chefe abre com rajada, então cobertura e esquiva voltam a valer |
 
 ## 5. Status
@@ -121,6 +133,8 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | Inimigos armados com cobertura | ✅ implementado (`EnemyGunner` + `EnemyAim`; cobertura por geometria) |
 | Arenas que ensinam sem texto | ✅ implementado (2ª onda no galpão, cobertura e dicas de uma vez) |
 | Cobertura contextual do jogador | ✅ implementado (`PlayerCover` + `CoverMath`, tiro às cegas) |
+| Granada que tira o jogador da cobertura | ✅ implementado (`Grenade` + `GrenadeMath`, aviso no HUD) |
+| Áudio grave no bullet time | ✅ implementado (`SlowMotionAudio` + `AudioPitchMath`) |
 | Chefe com fase de tiro | ✅ implementado (`BossBrain.GunBurst`, primeira ação da fase 2) |
 
 A tabela é atualizada no mesmo PR que muda a mecânica — se ela mente, o PR está errado.
