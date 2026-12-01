@@ -72,9 +72,12 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - Escopeta: 8 bagos de 15, queda de dano de 6 m a 20 m (até 25%). Submetralhadora: automática, 780 tiros/min.
 - Caixas de munição no cenário repõem uma arma específica (E).
 
-### 3.5 Inimigos armados (`Combat/EnemySquad`, etapa 6)
-- Cobertura, tiro em rajada com aviso, flanqueio quando o Gabo se esconde, recuo quando o grupo cai.
-- O capanga **não** atira no primeiro segundo: ele se apresenta, se posiciona e só então atira.
+### 3.5 Inimigos armados (`Combat/EnemyGunner`)
+- Mantém ~8,5 m, atira rajadas de 3 tiros (6 de dano cada, 0,14 s entre eles) com **aviso amarelo** antes.
+- O primeiro tiro da rajada erra mais; cada tiro seguinte aperta o grupo; longe abre.
+- Perdeu a linha de tiro? Contorna em diagonal para reaparecer de outro ângulo.
+- Pressionado de perto, recua atirando; cercado, anda de lado em vez de ficar parado.
+- A bala é `Linecast`: caixa, coluna e parede param o tiro — cobertura funciona.
 - O último de cada grupo morre em câmera lenta (regra já existente em `CharacterPhysicsRig`).
 
 ## 4. Fluxo do Capítulo 1
@@ -96,7 +99,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | Último recurso | ✅ implementado (`LastStand` + HUD + câmera) |
 | Shootdodge 2.0 (no chão, 360°, levantar) | ✅ implementado (`DiveMath` + `PlayerController.StartDive`) |
 | Armas em `ScriptableObject` | ✅ implementado (`Arsenal` + `WeaponData` + `WeaponStats`) |
-| Inimigos armados com cobertura | 🚧 em andamento |
+| Inimigos armados com cobertura | ✅ implementado (`EnemyGunner` + `EnemyAim`; cobertura por geometria) |
 | Arenas que ensinam sem texto | 🚧 em andamento |
 
 A tabela é atualizada no mesmo PR que muda a mecânica — se ela mente, o PR está errado.

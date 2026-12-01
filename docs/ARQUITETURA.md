@@ -22,7 +22,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
-| Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. Decals e IA com NavMesh seguem pendentes | seção 11 |
+| Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. `Combat/EnemyGunner`: capanga armado com rajada e flanco. Decals e NavMesh ainda pendentes | seções 11 e 12 |
 
 Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
 duplicar daria dois donos para a mesma regra.
@@ -69,7 +69,7 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | --- | --- |
 | Starter Assets (Third Person) | não: `PlayerController` próprio já cobre pulo, esquiva, mira e lock-on |
 | ProBuilder | não: a cena é gerada por código, sem edição manual para versionar |
-| AI Navigation | entra na Etapa 6 (hoje os inimigos andam com `CharacterController`, sem NavMesh) |
+| AI Navigation | ainda não: os inimigos andam com `CharacterController` e desvio por `Steer`. NavMesh entra quando a geometria do capítulo fechar (seção 12) |
 | Ink / Yarn Spinner | não: as falas ficam no próprio objeto da cena, escritas pelo gerador (`PrototypeSceneBuilder.Dialogue`) |
 | Mixamo, Asset Store, Unity Particle Pack | proibidos aqui (licença não permite redistribuir em repositório público). Em uso: Quaternius (personagem e animações Humanoid), Poly Haven (props), ambientCG (materiais), Kenney (som) |
 
@@ -81,8 +81,8 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | 2 | Pistola + raycast + ragdoll | atirar em capanga e em caixote; o corpo cai com física | feito |
 | 3 | Bullet time + cura | Tab desacelera o mundo; C cura aos poucos; o golpe forte do chefe faz sangrar e B estanca | feito |
 | 4 | `IInteractable` + pistas + itens | E examina, fala com o Silva e pega analgésico e curativo | feito |
-| 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | a fazer |
-| 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | a fazer |
+| 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | feito (decals pendentes) |
+| 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | feito sem NavMesh (seção 12) |
 | 7 | Diálogo com retrato e caixa de texto | E no Silva e nas pistas abre a conversa; E avança | feito (retrato provisório) |
 | 8 | AudioMixer com pitch no bullet time | o som fica grave junto com a câmera lenta | a fazer |
 
@@ -223,3 +223,26 @@ tiro, alcance, queda de dano, dispersão, recuo, pente e reserva inicial. As con
   memória: nada quebra.
 - A troca é por teclas 1-3 e roda do mouse. Gamepad ainda não troca arma (o direcional já é item e
   interação); fica para quando houver um `InputActions` próprio.
+
+## 12. Decisão: capanga armado
+
+**Contexto.** Todos os inimigos eram lutadores de mão. Com três armas na mão do jogador, o tiroteio
+não existia: nada obrigava a usar cobertura, bullet time ou shootdodge.
+
+**Decisão.** `Combat/EnemyGunner : EnemyBrain` mantém distância (`preferredRange`), atira rajadas com
+aviso amarelo, anda de lado e contorna quando perde a linha de tiro. A mira é `Combat/EnemyAim`
+(puro, testado): o primeiro tiro de cada rajada erra mais, cada tiro seguinte fecha, e a distância
+abre o grupo.
+
+**Trocas.**
+- Herda de `EnemyBrain` em vez de duplicar: o capanga armado continua usando o mesmo cambaleio,
+  a mesma morte, o mesmo ragdoll e a mesma vez do `AttackCoordinator`. O que muda é o `Update`
+  (distância e flanco) e o ataque (rajada em vez de soco).
+- `EnemyBrain._routine` virou `Routine` protegido: a subclasse precisa que `Interrupt` consiga parar
+  a rajada quando o capanga leva um tiro.
+- O tiro é `Linecast` de verdade: caixa, coluna e parede **param** a bala. É isso que faz cobertura
+  valer. O erro é aplicado no ponto mirado (círculo de `EnemyAim.MissRadius`), não no dano.
+- O traçante (`Fx/Tracers`, 24 `LineRenderer` reaproveitados) existe para o jogador ver de onde vem
+  o tiro: sem ele, levar dano de um capanga fora do enquadramento parece injusto.
+- Sem NavMesh ainda: o flanco é `Steer` (desvio de parede + separação). Quando o capítulo tiver
+  geometria fechada de verdade, o NavMesh entra por baixo, sem mudar as regras.
