@@ -25,31 +25,44 @@ Controles (teclado / controle):
 
 | Ação | Teclado e mouse | Controle |
 | --- | --- | --- |
-| Andar / correr | WASD / Shift | Analógico esq. / L3 |
+| Andar / correr | WASD / Ctrl | Analógico esq. / L3 |
 | Câmera | Mouse | Analógico dir. |
-| Examinar | E | A |
-| Dossiê | Tab | Select |
-| Golpe leve (combo de 3) | Clique esquerdo | X |
+| Pular | Espaço | A |
+| Esquivar / **mergulhar mirando** (shootdodge) | Shift | B |
+| Mirar | Botão direito | LT |
+| Atirar / golpe leve (combo de 3) | Clique esquerdo | X |
 | Golpe forte | F | RB |
-| Contra-ataque (inimigo com aviso amarelo) | Clique direito | Y |
+| Contra-ataque (inimigo com aviso amarelo) | V | Y |
 | Defender (segurar) | Q | LB |
-| Esquivar (obrigatório no aviso vermelho) | Espaço | B |
+| Trocar de arma (pistola / escopeta / SMG) | 1 / 2 / 3 ou roda do mouse | — |
+| Recarregar | R | Direcional ↓ |
 | Travar alvo | Botão do meio | R3 |
-| Foco — câmera lenta (segurar) | V | LT |
+| Bullet time (liga/desliga) | Tab | RT |
+| Examinar / conversar | E | Direcional ↑ (A avança a fala) |
+| Dossiê | I | Select |
 | Analgésico (cura aos poucos) | C | Direcional ← |
 | Curativo (estanca o sangramento) | B | Direcional → |
 | Pausa | Esc | Start |
 | Voltar ao checkpoint (após cair) | R | A |
 | Pular cutscene | Enter | Start |
 
+**Último recurso:** quando um tiro levaria a vida a zero e há analgésico no bolso, o tempo cai e o Gabo
+fica no chão com 3,2 s para derrubar quem atirou. Acertando ele gasta o analgésico e levanta com 35% da
+vida; errando, morre.
+
 > A cena `Cap01_AChuva.unity` é gerada pelo código. Ao abrir o projeto, se ela estiver desatualizada, o editor gera de novo sozinho; o menu **Ecos ▸ Criar cena protótipo** faz o mesmo na mão.
 
 ### POC do Capítulo 1 · Olhos de Vidro
 
 Chegada na Vila da Ferrugem (cutscene) → examine o corpo, o transmissor e fale com o Silva (cada exame é uma
-conversa; **E** avança) →
-emboscada (cutscene) → derrube os capangas → siga o sinal até o galpão → o Vigia das Lentes (cutscene + chefe;
-a pista das lentes revela a fraqueza dele) → pendrive na cabine telefônica → cutscene final.
+conversa; **E** avança) → emboscada (cutscene): dois capangas de mão e um **armado** no beco → siga o sinal
+até o galpão → **tiroteio de cobertura** com três capangas armados (caixotes e barreiras param bala) → o Vigia
+das Lentes (cutscene + chefe; a pista das lentes revela a fraqueza dele) → pendrive na cabine telefônica →
+cutscene final.
+
+O capítulo é a vitrine das mecânicas: investigação, luta, tiro com três armas, cobertura, bullet time,
+shootdodge, primeiro recurso (analgésico/curativo), último recurso e chefe. Os números e o porquê de cada
+uma estão em [docs/GAMEPLAY.md](docs/GAMEPLAY.md).
 
 **Prints automáticos:** menu **Ecos ▸ Build ▸ Windows + prints automáticos** compila e roda um tour que joga o
 capítulo sozinho e salva os prints em `Prints/`. No jogo já compilado: `EcosDeBaiaCinzenta.exe -ecosTour Prints`.

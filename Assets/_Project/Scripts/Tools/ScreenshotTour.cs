@@ -164,6 +164,32 @@ namespace Ecos.Tools
                 yield return Shot("foco");
                 focus.ForceHeld = false;
             }
+            // Escopeta: troca de arma e o disparo de 8 bagos.
+            var arsenal = _player.GetComponent<Arsenal>();
+            if (arsenal != null && arsenal.Loadout.Count > 1)
+            {
+                arsenal.SelectSlot(1);
+                yield return Wait(0.35f);
+                yield return Shot("escopeta");
+                arsenal.SelectSlot(0);
+                yield return Wait(0.25f);
+            }
+
+            // Último recurso: leva um tiro fatal de um capanga e responde a tempo.
+            var attacker = Combatant.All.FirstOrDefault(c => c.Alive && !c.IsBoss);
+            if (attacker != null && _playerHealth != null)
+            {
+                _playerHealth.Modifier = null;
+                _playerHealth.Pool.Set(6f);
+                _playerHealth.TakeDamage(new DamageInfo(40f, AttackKind.Ranged, attacker.gameObject, attacker.transform.forward));
+                yield return Wait(0.7f);
+                yield return Shot("ultimo_recurso");
+                attacker.Health.TakeDamage(new DamageInfo(999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+                yield return Wait(1.1f);
+                yield return Shot("ultimo_recurso_salvo");
+                _playerHealth.Modifier = _ => 0f;
+            }
+
             foreach (var c in Combatant.All.ToArray())
                 if (c.Alive && !c.IsBoss) c.Health.TakeDamage(new DamageInfo(999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
             yield return Wait(1.5f);
