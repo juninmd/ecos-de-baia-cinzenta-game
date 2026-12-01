@@ -17,7 +17,8 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Conversa com NPC e exame de pista (retrato + caixa de texto) | `Dialogue/DialogueRunner` + `DialogueCursor` (regras), caixa em `UI/PrototypeHud.Dialogue` | pronto; o retrato é um bloco com a inicial até haver arte |
 | HUD que orienta | `UI/PrototypeHud.Guidance`: marcador do objetivo com distância, lista de pistas da cena, aviso de contra-ataque / esquiva, aviso de progresso salvo | pronto |
 | Coletar itens | `Items/Pickup` (analgésico e curativo) | pronto; munição pendente |
-| Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`) | pronto |
+| Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`, uma câmera só que afasta em combate) + `LookMath` (giro igual em qualquer FPS) | pronto |
+| Controle estilo Max Payne (recuar/andar de lado encarando a câmera) | `Player/PlayerController` + `LocomotionMath`; opções em `Core/GameSettings` (pausa) | pronto |
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |

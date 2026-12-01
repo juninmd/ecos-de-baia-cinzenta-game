@@ -78,7 +78,9 @@ namespace Ecos.Combat
 
             if (Time.time > _comboExpires) _comboStep = 0;
 
-            if (GameInput.DodgePressed() && Time.time >= _nextDodge) StartCoroutine(Dodge());
+            // Mirando, Shift mergulha na hora (shootdodge); sem mirar, o toque rápido rola e segurar corre.
+            bool dodge = aiming ? GameInput.EvadePressedNow() : GameInput.DodgePressed();
+            if (dodge && Time.time >= _nextDodge) StartCoroutine(Dodge());
             else if (GameInput.CounterPressed() && TryFindTelegraphing(out var attacker)) StartCoroutine(Counter(attacker));
             else if (Blocking) return;
             else if (aiming) return; // o botão esquerdo agora é tiro, não soco

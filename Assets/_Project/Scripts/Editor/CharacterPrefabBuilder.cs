@@ -11,7 +11,7 @@ namespace Ecos.Editor
     /// Monta, a partir do manequim Quaternius (UAL), os prefabs visuais usados pela cena:
     ///   Prefabs/Gabo_Visual.prefab e Prefabs/Capanga_Visual.prefab
     /// e o Animator Controller compartilhado (Humanoid), com os parâmetros que o código espera:
-    ///   Speed (float), Block (bool), Aim (bool), triggers Attack, Heavy, Counter, Dodge,
+    ///   Speed (float), LocoDir (float, -1 recua), Block (bool), Aim (bool), triggers Attack, Heavy, Counter, Dodge,
     ///   Jump, Land, Hit, Telegraph, Die, Shoot, Reload.
     /// Pivô nos pés (a cena posiciona em y = -1 dentro do CharacterController).
     /// Roda sozinho ao abrir o projeto se os prefabs faltarem; também pelo menu
@@ -50,7 +50,7 @@ namespace Ecos.Editor
         {
             var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (ac == null || ac.layers.Length == 0 || !ac.layers[0].iKPass) return false;
-            foreach (var name in new[] { "Knockback", "Aim", "Jump", "Land", "Shoot", "Reload" })
+            foreach (var name in new[] { "Knockback", "Aim", "Jump", "Land", "Shoot", "Reload", "LocoDir" })
                 if (!ac.parameters.Any(p => p.name == name)) return false;
             return true;
         }
@@ -97,6 +97,9 @@ namespace Ecos.Editor
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ac.AddParameter("Block", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Aim", AnimatorControllerParameterType.Bool);
+            // Sentido da locomoção: 1 = frente, -1 = recuando (o mesmo andar tocado ao contrário).
+            ac.AddParameter(new AnimatorControllerParameter
+                { name = "LocoDir", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Jump", "Land", "Hit", "Knockback", "Telegraph", "Die", "Shoot", "Reload" })
                 ac.AddParameter(t, AnimatorControllerParameterType.Trigger);
 
@@ -111,6 +114,8 @@ namespace Ecos.Editor
             AddMotion(tree, clips, "Walk_Loop", 2.5f);
             AddMotion(tree, clips, "Jog_Fwd_Loop", 3.75f);
             AddMotion(tree, clips, "Sprint_Loop", 5f);
+            loco.speedParameterActive = true;
+            loco.speedParameter = "LocoDir";
             sm.defaultState = loco;
 
             // Mira da pistola: entra e sai pelo bool Aim; os tiros voltam para cá.
