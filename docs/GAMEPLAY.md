@@ -117,6 +117,13 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - Mesmo estouro de pressão do inimigo (`Grenade`): ignora parede, então tira o capanga de trás do caixote.
 - HUD mostra "G · GRANADA ×N" com barra de recarga.
 
+### 3.12 Apresentação (o que dá para fazer sem arte nova)
+- **Buracos de bala**: pool de 64 discos escuros no ponto do impacto, alinhados pela normal (`Fx/BulletHoles`).
+- **Faísca no cano**: esfera emissiva de 2 quadros no muzzle, maior na escopeta (`Arsenal.Flash`).
+- **Estouro de granada**: luz + bola de fogo emissiva que cresce + faíscas (`Fx/BlastFlash`).
+- **Som posicional**: tiro de capanga/chefe sai de um pool de 8 fontes 3D no cano (`SfxBank.GunshotAt`), não mais no centro da tela.
+- **Áudio no tempo**: todo o áudio desce de tom junto com o bullet time (`Fx/SlowMotionAudio`).
+
 ## 4. Fluxo do Capítulo 1
 
 Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não por texto.

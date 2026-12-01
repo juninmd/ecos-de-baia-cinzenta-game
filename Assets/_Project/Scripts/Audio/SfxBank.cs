@@ -64,6 +64,45 @@ namespace Ecos.Audio
         public static void Dodged() => Play(Instance != null ? Instance.dodge : null, 0.4f);
         public static void Ui() => Play(Instance != null ? Instance.ui : null, 0.5f, 0.04f);
         public static void Gunshot() => Play(Instance != null ? Instance.weapons : null, 0.8f, 0.05f);
+
+        private const int Voices = 8;
+        private static AudioSource[] _voices;
+        private static int _voice;
+
+        /// <summary>
+        /// Tiro posicional (capanga/chefe): a fonte fica no cano com atenuação 3D, então dá para ouvir
+        /// de onde vem o tiro. O tom acompanha o bullet time, como o resto do áudio.
+        /// </summary>
+        public static void GunshotAt(Vector3 position)
+        {
+            if (Instance == null || Instance.weapons == null || Instance.weapons.Length == 0) return;
+            EnsureVoices();
+            var source = _voices[_voice];
+            _voice = (_voice + 1) % Voices;
+            source.transform.position = position;
+            source.clip = Instance.weapons[Random.Range(0, Instance.weapons.Length)];
+            source.pitch = Random.Range(0.94f, 1.06f) * SlowMotionAudio.Multiplier;
+            source.Play();
+        }
+
+        private static void EnsureVoices()
+        {
+            if (_voices != null) return;
+            _voices = new AudioSource[Voices];
+            for (int i = 0; i < Voices; i++)
+            {
+                var go = new GameObject($"Tiro 3D {i}");
+                go.transform.SetParent(Instance.transform, false);
+                var source = go.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 1f;
+                source.minDistance = 4f;
+                source.maxDistance = 45f;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.volume = 0.85f;
+                _voices[i] = source;
+            }
+        }
         public static void Reload() => Play(Instance != null ? Instance.reload : null, 0.45f, 0.04f);
 
         private static AudioClip _boom;

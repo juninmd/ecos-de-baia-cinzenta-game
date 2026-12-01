@@ -73,6 +73,8 @@ forçando a sair dela), bullet time com áudio grave, shootdodge, primeiro recur
 
 **Prints automáticos:** menu **Ecos ▸ Build ▸ Windows + prints automáticos** compila e roda um tour que joga o
 capítulo sozinho e salva os prints em `Prints/`. No jogo já compilado: `EcosDeBaiaCinzenta.exe -ecosTour Prints`.
+Com `-ecosVideo` o tour também salva um quadro a cada 0,34 s em `Prints/video/` (o ambiente de build não tem
+desktop para capturar a janela); o clipe de referência está em `docs/prints/playtest_tour.mp4`.
 No CI, o job *Prints automáticos* publica os prints como artefato `prints-cap01`.
 
 ## Estrutura

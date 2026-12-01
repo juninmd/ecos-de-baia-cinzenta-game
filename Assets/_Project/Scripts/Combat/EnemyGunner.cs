@@ -263,7 +263,7 @@ namespace Ecos.Combat
             Vector3 chest = Player.position + Vector3.up * 0.9f;
             float radius = EnemyAim.MissRadius(FlatDistance(), index, baseSpreadDegrees, tightenPerShot, minSpreadDegrees);
             Vector3 aim = Ballistics.Scatter(origin, chest, radius);
-            SfxBank.Gunshot();
+            SfxBank.GunshotAt(origin);
             Ballistics.Shot(origin, aim, burstDamage, gameObject, Team.Enemy);
         }
 

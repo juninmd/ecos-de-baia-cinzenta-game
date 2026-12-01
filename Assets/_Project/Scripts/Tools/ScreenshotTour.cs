@@ -27,6 +27,8 @@ namespace Ecos.Tools
         private PlayerController _player;
         private Health _playerHealth;
         private static bool _allowQuit;
+        private bool _recording;
+        private int _videoFrame;
 
         private void Start()
         {
@@ -45,8 +47,29 @@ namespace Ecos.Tools
                 return false;
             };
             Application.quitting += () => Debug.LogWarning("[Tour] quitting");
+            // -ecosVideo: grava um quadro a cada 0,34 s (o ambiente de build não tem desktop para
+            // capturar a janela; o próprio jogo salva os quadros e o ffmpeg monta o vídeo).
+            if (Array.IndexOf(args, "-ecosVideo") >= 0)
+            {
+                _recording = true;
+                StartCoroutine(VideoLoop());
+            }
             StartCoroutine(Tour());
             StartCoroutine(Failsafe());
+        }
+
+        private IEnumerator VideoLoop()
+        {
+            string dir = Path.Combine(_dir, "video");
+            Directory.CreateDirectory(dir);
+            Debug.Log($"[Tour] vídeo em {dir}");
+            while (_recording)
+            {
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"f{_videoFrame:00000}.png"));
+                _videoFrame++;
+                yield return new WaitForSecondsRealtime(0.34f);
+            }
+            Debug.Log($"[Tour] {_videoFrame} quadros de vídeo em {dir}");
         }
 
         private IEnumerator Failsafe()
@@ -278,6 +301,8 @@ namespace Ecos.Tools
             yield return Shot("fim");
 
             Debug.Log($"[Tour] {_count} prints em {_dir}");
+            _recording = false;
+            yield return null;
             Quit(0);
         }
 

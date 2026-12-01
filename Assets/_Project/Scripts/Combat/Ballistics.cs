@@ -43,6 +43,7 @@ namespace Ecos.Combat
                 if (hit.collider.GetComponentInParent<Health>() is { } target && target.Team != shooterTeam)
                     target.TakeDamage(new DamageInfo(damage, AttackKind.Ranged, source, direction) { Point = hit.point });
                 Impacts.Play(hit.point, hit.normal);
+                BulletHoles.Place(hit.point, hit.normal);
             }
             Tracers.Draw(origin, end);
             return end;

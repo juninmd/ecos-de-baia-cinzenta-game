@@ -6,6 +6,8 @@ namespace Ecos.Fx
     public class BlastFlash : MonoBehaviour
     {
         private Light _light;
+        private Transform _sphere;
+        private float _sphereRadius = 1f;
         private float _startedAt;
         private float _duration = 0.3f;
         private float _peak = 9f;
@@ -25,6 +27,25 @@ namespace Ecos.Fx
             flash._peak = peak;
             flash._duration = Mathf.Max(0.05f, seconds);
             flash._startedAt = Time.time;
+
+            // Bola de fogo: esfera emissiva que cresce — dá volume ao estouro mesmo sem prefab.
+            var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            var collider = sphere.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            sphere.name = "Bola de fogo";
+            sphere.transform.SetParent(go.transform, false);
+            sphere.transform.localScale = Vector3.one * 0.5f;
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit != null)
+            {
+                var material = new Material(lit) { name = "Explosão (runtime)" };
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_BaseColor", new Color(1f, 0.62f, 0.2f));
+                material.SetColor("_EmissionColor", new Color(5f, 2.2f, 0.6f));
+                sphere.GetComponent<Renderer>().sharedMaterial = material;
+            }
+            flash._sphere = sphere.transform;
+            flash._sphereRadius = Mathf.Max(0.8f, radius * 0.75f);
         }
 
         private void Update()
@@ -32,6 +53,8 @@ namespace Ecos.Fx
             float t = (Time.time - _startedAt) / _duration;
             if (t >= 1f) { Destroy(gameObject); return; }
             _light.intensity = _peak * (1f - t) * (1f - t);
+            if (_sphere != null)
+                _sphere.localScale = Vector3.one * Mathf.Lerp(0.5f, _sphereRadius, Mathf.Sqrt(t));
         }
     }
 }

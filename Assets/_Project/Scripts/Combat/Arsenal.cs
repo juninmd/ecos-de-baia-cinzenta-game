@@ -32,6 +32,7 @@ namespace Ecos.Combat
         private AnimatorBridge _anim;
         private CameraTargetRig _cameraRig;
         private Light _flash;
+        private Transform _flashMesh;
         private LineRenderer _tracer;
         private float _nextShot;
         private float _bloom;
@@ -237,6 +238,7 @@ namespace Ecos.Combat
                     body.AddForceAtPosition(dir * Current.impactForce, hit.point, ForceMode.Impulse);
 
                 Impacts.Play(hit.point, hit.normal);
+                BulletHoles.Place(hit.point, hit.normal);
             }
 
             _bloom = WeaponStats.Bloom(_bloom, Current.spreadPerShot, Current.maxSpreadDegrees, Current.baseSpreadDegrees);
@@ -255,6 +257,24 @@ namespace Ecos.Combat
             _flash.color = new Color(1f, 0.72f, 0.32f);
             _flash.range = 7f;
             _flash.intensity = 0f;
+
+            // Faísca no cano: esfera emissiva que aparece por dois quadros (luz sozinha some no escuro).
+            var meshGo = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            meshGo.name = "Muzzle Flash Mesh";
+            var meshCollider = meshGo.GetComponent<Collider>();
+            if (meshCollider != null) Destroy(meshCollider);
+            meshGo.transform.SetParent(transform, false);
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (lit != null)
+            {
+                var flashMaterial = new Material(lit) { name = "Muzzle Flash (runtime)" };
+                flashMaterial.EnableKeyword("_EMISSION");
+                flashMaterial.SetColor("_BaseColor", new Color(1f, 0.8f, 0.45f));
+                flashMaterial.SetColor("_EmissionColor", new Color(6f, 3.4f, 1.2f));
+                meshGo.GetComponent<Renderer>().sharedMaterial = flashMaterial;
+            }
+            meshGo.SetActive(false);
+            _flashMesh = meshGo.transform;
 
             var tracerGo = new GameObject("Tracer");
             tracerGo.transform.SetParent(transform, false);
@@ -287,6 +307,17 @@ namespace Ecos.Combat
             _flash.transform.position = muzzle;
             _flash.intensity = 7f * (Current != null ? Mathf.Max(0.6f, Current.shake * 120f) : 1f);
             _flashUntil = Time.time + 0.05f;
+
+            if (_flashMesh != null)
+            {
+                _flashMesh.position = muzzle;
+                _flashMesh.rotation = UnityEngine.Random.rotation;
+                float pellets = Current != null ? Mathf.Clamp01(Current.pellets / 8f) : 0f;
+                float size = Mathf.Lerp(0.09f, 0.17f, pellets);
+                _flashMesh.localScale = new Vector3(size, size, size * 1.7f);
+                _flashMesh.gameObject.SetActive(true);
+            }
+
             if (_tracer == null) return;
             _tracer.SetPosition(0, muzzle);
             _tracer.SetPosition(1, hitPoint);
@@ -296,7 +327,9 @@ namespace Ecos.Combat
 
         private void UpdateFlashAndTracer()
         {
-            if (_flash != null && _flash.intensity > 0f && Time.time >= _flashUntil) _flash.intensity = 0f;
+            bool expired = Time.time >= _flashUntil;
+            if (_flash != null && _flash.intensity > 0f && expired) _flash.intensity = 0f;
+            if (_flashMesh != null && expired && _flashMesh.gameObject.activeSelf) _flashMesh.gameObject.SetActive(false);
             if (_tracer != null && _tracer.enabled && Time.time >= _tracerUntil) _tracer.enabled = false;
         }
     }

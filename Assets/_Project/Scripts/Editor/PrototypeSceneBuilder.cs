@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v14";
+        private const string SceneMarker = "_Capitulo01_v15";
 
         static PrototypeSceneBuilder()
         {
@@ -105,7 +105,7 @@ namespace Ecos.Editor
             BuildProps();
 
             var player = BuildPlayer(out var camTarget);
-            var (tracerMat, sparkMat) = BuildFxMaterials();
+            var (tracerMat, sparkMat, holeMat) = BuildFxMaterials();
             player.GetComponent<Arsenal>().Configure(tracerMat);
             var lockOn = player.GetComponent<LockOnTargeting>();
             var cutsceneCam = BuildCameras(player, camTarget, lockOn);
@@ -129,6 +129,7 @@ namespace Ecos.Editor
             hud.ConfigureGrenades(player.GetComponent<GrenadeThrower>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<Tracers>().Configure(tracerMat);
+            systems.AddComponent<BulletHoles>().Configure(holeMat);
             systems.AddComponent<SlowMotionAudio>();
             systems.AddComponent<TutorialHints>();            systems.AddComponent<HintDirector>().Configure(
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), player.GetComponent<PlayerCover>());
@@ -620,9 +621,10 @@ namespace Ecos.Editor
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static (Material tracer, Material spark) BuildFxMaterials() =>
+        private static (Material tracer, Material spark, Material hole) BuildFxMaterials() =>
             (UnlitMat("Traco do tiro", new Color(1f, 0.86f, 0.55f), "Universal Render Pipeline/Unlit"),
-             UnlitMat("Faisca do impacto", new Color(1f, 0.78f, 0.42f), "Universal Render Pipeline/Particles/Unlit"));
+             UnlitMat("Faisca do impacto", new Color(1f, 0.78f, 0.42f), "Universal Render Pipeline/Particles/Unlit"),
+             UnlitMat("Buraco de bala", new Color(0.02f, 0.02f, 0.02f), "Universal Render Pipeline/Unlit"));
 
         /// <summary>Material simples cujo shader fica referenciado pela cena (não é removido no build).</summary>
         private static Material UnlitMat(string name, Color color, string shaderName)

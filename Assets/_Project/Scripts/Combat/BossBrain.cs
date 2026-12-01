@@ -116,7 +116,7 @@ namespace Ecos.Combat
                 if (CanHit(gunRange) && Ballistics.LineOfSight(eye, chest, Team.Player))
                 {
                     Vector3 aim = Ballistics.Scatter(eye, chest, EnemyAim.MissRadius(FlatDistance(), i));
-                    SfxBank.Gunshot();
+                    SfxBank.GunshotAt(eye);
                     Ballistics.Shot(eye, aim, gunDamage, gameObject, Team.Enemy);
                     ShotsFired++;
                     Debug.Log($"[Chefe] tiro {i + 1}/{gunShots} em t={Time.time:0.00}s");
