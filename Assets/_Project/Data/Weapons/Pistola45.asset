@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cddd3366f4af4dfebdde1eee99448789, type: 3}
+  m_Name: Pistola45
+  m_EditorClassIdentifier: EcosDeBaiaCinzenta::Ecos.Combat.WeaponData
+  displayName: Pistola .45
+  shortName: PST
+  damage: 26
+  pellets: 1
+  range: 60
+  roundsPerMinute: 270
+  automatic: 0
+  magazineSize: 12
+  reloadSeconds: 1.35
+  startReserve: 60
+  baseSpreadDegrees: 0.7
+  spreadPerShot: 0.9
+  maxSpreadDegrees: 6
+  spreadRecoveryPerSecond: 8
+  recoilPitch: 1.4
+  recoilYaw: 0.35
+  impactForce: 5
+  shake: 0.045
+  falloffStart: 25
+  falloffEnd: 55
+  falloffFloor: 0.72

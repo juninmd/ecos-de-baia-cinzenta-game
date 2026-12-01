@@ -18,16 +18,16 @@ namespace Ecos.Editor
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.16f, 0.18f, 0.23f);
+            RenderSettings.ambientLight = new Color(0.2f, 0.22f, 0.27f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.08f, 0.1f, 0.14f);
-            RenderSettings.fogDensity = 0.038f;
+            RenderSettings.fogDensity = 0.032f;
 
             var moon = new GameObject("Luz da Lua").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = new Color(0.5f, 0.6f, 0.8f);
-            moon.intensity = 0.6f;
+            moon.intensity = 0.78f;
             moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
 
@@ -39,6 +39,14 @@ namespace Ecos.Editor
             PointLight("Luz da cabine", PayphonePos + new Vector3(0.7f, 2.3f, 0f), new Color(0.75f, 0.9f, 1f), 2f, 5f);
             PointLight("Luz do galpão (fundo)", new Vector3(0f, 4.4f, 43f), new Color(1f, 0.6f, 0.32f), 3.4f, 12f);
             PointLight("Luz do galpão (porta)", new Vector3(0f, 3.6f, 30f), new Color(0.9f, 0.5f, 0.28f), 2.2f, 9f);
+
+            // Focos: dão volume e separam os personagens do fundo (chave quente + contraluz frio).
+            Spot("Foco da cena do crime", new Vector3(2.5f, 7f, 5f), Quaternion.Euler(70f, 10f, 0f),
+                new Color(1f, 0.82f, 0.6f), 120f, 20f, 55f);
+            Spot("Foco do galpão", new Vector3(0f, 7.4f, 36f), Quaternion.Euler(90f, 0f, 0f),
+                new Color(1f, 0.6f, 0.3f), 240f, 22f, 60f);
+            Spot("Contraluz do beco", new Vector3(0f, 5.2f, 18f), Quaternion.Euler(55f, 180f, 0f),
+                new Color(0.35f, 0.55f, 1f), 90f, 18f, 45f);
 
             Sign("Letreiro COMPRE AETERNA", "COMPRE FELICIDADE\nCOMPRE AETERNA", new Vector3(10.12f, 4.7f, 6f), 90f, new Color(1f, 0.3f, 0.7f));
             Sign("Letreiro penhores", "PENHORES 24H", new Vector3(-10.12f, 4.2f, 20f), -90f, new Color(0.3f, 0.95f, 1f));
@@ -78,6 +86,22 @@ namespace Ecos.Editor
             return l;
         }
 
+        /// <summary>Foco (spot) com sombra macia: separa o personagem do fundo e dá volume à cena.</summary>
+        private static Light Spot(string name, Vector3 pos, Quaternion rotation, Color color,
+            float intensity, float range, float angle)
+        {
+            var l = new GameObject(name).AddComponent<Light>();
+            l.type = LightType.Spot;
+            l.color = color;
+            l.intensity = intensity;
+            l.range = range;
+            l.spotAngle = angle;
+            l.innerSpotAngle = angle * 0.55f;
+            l.shadows = LightShadows.Soft;
+            l.transform.SetPositionAndRotation(pos, rotation);
+            return l;
+        }
+
         /// <summary>Letreiro de neon com o TextMesh embutido (sem pacote de fonte extra).</summary>
         private static void Sign(string name, string text, Vector3 pos, float yaw, Color color, float size = 0.06f)
         {
@@ -107,9 +131,9 @@ namespace Ecos.Editor
             main.prewarm = true;
             main.startLifetime = 0.9f;
             main.startSpeed = new ParticleSystem.MinMaxCurve(16f, 20f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.03f);
-            main.startColor = new Color(0.75f, 0.8f, 0.9f, 0.45f);
-            main.maxParticles = 8000;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.01f, 0.022f);
+            main.startColor = new Color(0.75f, 0.8f, 0.9f, 0.26f);
+            main.maxParticles = 6000;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             var emission = ps.emission;
@@ -140,7 +164,7 @@ namespace Ecos.Editor
             main.startLifetime = 0.35f;
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.03f);
-            main.startColor = new Color(0.7f, 0.8f, 0.9f, 0.35f);
+            main.startColor = new Color(0.7f, 0.8f, 0.9f, 0.22f);
             main.gravityModifier = 1.4f;
             main.maxParticles = 1600;
             main.simulationSpace = ParticleSystemSimulationSpace.World;

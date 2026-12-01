@@ -1,3 +1,4 @@
+using Ecos.Fx;
 using UnityEngine;
 
 namespace Ecos.Audio
@@ -52,7 +53,7 @@ namespace Ecos.Audio
             if (Instance == null || Instance._source == null || set == null || set.Length == 0) return;
             var clip = set[Random.Range(0, set.Length)];
             if (clip == null) return;
-            Instance._source.pitch = Random.Range(1f - pitchJitter, 1f + pitchJitter);
+            Instance._source.pitch = Random.Range(1f - pitchJitter, 1f + pitchJitter) * Ecos.Fx.SlowMotionAudio.Multiplier;
             Instance._source.PlayOneShot(clip, volume);
         }
 
@@ -63,6 +64,80 @@ namespace Ecos.Audio
         public static void Dodged() => Play(Instance != null ? Instance.dodge : null, 0.4f);
         public static void Ui() => Play(Instance != null ? Instance.ui : null, 0.5f, 0.04f);
         public static void Gunshot() => Play(Instance != null ? Instance.weapons : null, 0.8f, 0.05f);
+
+        private const int Voices = 8;
+        private static AudioSource[] _voices;
+        private static int _voice;
+
+        /// <summary>
+        /// Tiro posicional (capanga/chefe): a fonte fica no cano com atenuação 3D, então dá para ouvir
+        /// de onde vem o tiro. O tom acompanha o bullet time, como o resto do áudio.
+        /// </summary>
+        public static void GunshotAt(Vector3 position)
+        {
+            if (Instance == null || Instance.weapons == null || Instance.weapons.Length == 0) return;
+            EnsureVoices();
+            var source = _voices[_voice];
+            _voice = (_voice + 1) % Voices;
+            source.transform.position = position;
+            source.clip = Instance.weapons[Random.Range(0, Instance.weapons.Length)];
+            source.pitch = Random.Range(0.94f, 1.06f) * SlowMotionAudio.Multiplier;
+            source.Play();
+        }
+
+        private static void EnsureVoices()
+        {
+            if (_voices != null) return;
+            _voices = new AudioSource[Voices];
+            for (int i = 0; i < Voices; i++)
+            {
+                var go = new GameObject($"Tiro 3D {i}");
+                go.transform.SetParent(Instance.transform, false);
+                var source = go.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 1f;
+                source.minDistance = 4f;
+                source.maxDistance = 45f;
+                source.rolloffMode = AudioRolloffMode.Linear;
+                source.volume = 0.85f;
+                _voices[i] = source;
+            }
+        }
         public static void Reload() => Play(Instance != null ? Instance.reload : null, 0.45f, 0.04f);
+
+        private static AudioClip _boom;
+
+        /// <summary>
+        /// Estrondo da granada sintetizado em tempo de execução: ruído filtrado com queda de tom e
+        /// envelope curto. Não depende de clip licenciado e o bullet time o deixa mais grave.
+        /// </summary>
+        public static void Explosion()
+        {
+            if (Instance == null || Instance._source == null) return;
+            _boom ??= BuildBoom(1.2f);
+            Instance._source.pitch = Mathf.Max(0.35f, SlowMotionAudio.Multiplier);
+            Instance._source.PlayOneShot(_boom, 0.95f);
+        }
+
+        private static AudioClip BuildBoom(float seconds)
+        {
+            const int rate = 44100;
+            int count = Mathf.CeilToInt(rate * seconds);
+            var data = new float[count];
+            var rng = new System.Random(4711);
+            float low = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)rate;
+                float envelope = Mathf.Exp(-t * 5.5f);
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                low += (noise - low) * 0.06f; // passa-baixa: estrondo, não chiado
+                float body = Mathf.Sin(2f * Mathf.PI * (58f - t * 26f) * t);
+                data[i] = Mathf.Clamp((low * 1.4f + body * 0.45f) * envelope, -1f, 1f);
+            }
+            var clip = AudioClip.Create("Explosao (sintetizada)", count, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
     }
 }

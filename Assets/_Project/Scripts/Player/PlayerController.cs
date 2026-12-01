@@ -37,11 +37,22 @@ namespace Ecos.Player
         [SerializeField] private float jumpBufferTime = 0.14f;
         [SerializeField, Range(0f, 1f)] private float airControl = 0.55f;
 
+        [Header("Mergulho (shootdodge)")]
+        [Tooltip("Quanto o corpo anda no ar, em metros.")]
+        [SerializeField] private float diveDistance = 4.4f;
+        [Tooltip("Altura do ápice do mergulho, em metros.")]
+        [SerializeField] private float diveApex = 0.85f;
+        [Tooltip("Arrasto do ar: maior = freia mais rápido.")]
+        [SerializeField] private float diveDrag = 1.2f;
+        [Tooltip("Tempo deitado antes de levantar sozinho.")]
+        [SerializeField] private float proneSeconds = DiveMath.ProneSeconds;
+
         [SerializeField] private Transform cameraTransform;
 
         private CharacterController _controller;
         private LockOnTargeting _lockOn;
         private AnimatorBridge _anim;
+        private PlayerCover _cover;
         private Transform _visual;
         private Health _health;
         private float _legYaw;
@@ -56,6 +67,9 @@ namespace Ecos.Player
         private bool _grounded;
         private bool _wasGrounded;
         private bool _jumping;
+        private Vector3 _diveDirection;
+        private float _diveSpeed, _diveStart, _proneUntil;
+        private bool _leftGround;
 
         public float CurrentSpeed { get; private set; }
         public bool IsGrounded => _grounded;
@@ -63,11 +77,34 @@ namespace Ecos.Player
         public bool IsJumping => _jumping;
         public float VerticalVelocity => _verticalVelocity;
 
+        /// <summary>No ar num shootdodge: sem controle de direção, com mira livre.</summary>
+        public bool Diving { get; private set; }
+
+        /// <summary>Deitado depois do mergulho: ainda mira e atira, não anda nem golpeia.</summary>
+        public bool Prone { get; private set; }
+
+        public Vector3 DiveDirection => _diveDirection;
+
+        /// <summary>Tempo no ar do último mergulho, em segundos de jogo (a invencibilidade usa isto).</summary>
+        public float LastDiveAirTime { get; private set; }
+
         /// <summary>Quando verdadeiro, o input de andar é ignorado (golpe em andamento, esquiva).</summary>
         public bool MovementLocked { get; set; }
 
         /// <summary>A mira deixa o Gabo virado para onde a câmera aponta, andando de lado.</summary>
         public bool AimMode { get; set; }
+
+        /// <summary>
+        /// No chão (Último Recurso): não anda, não gira e não golpeia, mas continua mirando e atirando.
+        /// Separado de <see cref="MovementLocked"/> para o combate corpo a corpo não sobrescrever.
+        /// </summary>
+        public bool Downed { get; set; }
+
+        /// <summary>
+        /// Na cobertura: o passo normal para, o corpo não gira (quem posiciona é o <see cref="Ecos.Player.PlayerCover"/>)
+        /// e o deslize lateral entra por <see cref="AddMotion"/>.
+        /// </summary>
+        public bool CoverMode { get; set; }
 
         /// <summary>Avisa quando o personagem toca o chão (som de impacto, poeira).</summary>
         public event Action<float> Landed;
@@ -76,6 +113,7 @@ namespace Ecos.Player
         {
             _controller = GetComponent<CharacterController>();
             _lockOn = GetComponent<LockOnTargeting>();
+            _cover = GetComponent<PlayerCover>();
             var animator = GetComponentInChildren<Animator>();
             _anim = new AnimatorBridge(animator);
             _visual = animator != null && animator.transform != transform ? animator.transform : null;
@@ -86,13 +124,31 @@ namespace Ecos.Player
         /// <summary>Deslocamento extra aplicado neste quadro (esquiva, avanço de golpe, empurrão).</summary>
         public void AddMotion(Vector3 worldDelta) => _externalMotion += worldDelta;
 
-        /// <summary>Empurra o personagem para o alto (mergulho do shootdodge).</summary>
-        public void LaunchDive(float duration, float upwardSpeed)
+        /// <summary>
+        /// Começa o shootdodge: um mergulho na direção dada, com ápice e distância fixos, e uma
+        /// janela deitado no fim. Quem chama cuida da invencibilidade e da câmera lenta.
+        /// </summary>
+        public void StartDive(Vector3 worldDirection)
         {
-            _diveUntil = Mathf.Max(_diveUntil, Time.time + Mathf.Max(0f, duration));
-            if (_grounded) _verticalVelocity = Mathf.Max(_verticalVelocity, upwardSpeed);
+            Vector3 dir = Vector3.ProjectOnPlane(worldDirection, Vector3.up);
+            if (dir.sqrMagnitude < 0.0001f) dir = -transform.forward;
+            _diveDirection = dir.normalized;
+
+            float gravityAbs = Mathf.Abs(gravity);
+            float up = DiveMath.UpwardSpeed(diveApex, gravityAbs);
+            float air = DiveMath.AirTime(up, gravityAbs);
+            _diveSpeed = DiveMath.InitialSpeedFor(diveDistance, air, diveDrag);
+            _diveStart = Time.time;
+            LastDiveAirTime = air;
+
+            Diving = true;
+            Prone = false;
+            _leftGround = false;
+            _diveUntil = Time.time + air;
+            _verticalVelocity = Mathf.Max(_verticalVelocity, up);
             _grounded = false;
-            _jumping = true;
+            _jumping = true; // o corte do pulo não vale para o mergulho
+            _anim.Trigger("Dodge");
         }
 
         /// <summary>Pede o pulo (o buffer resolve o timing). Usado pelo tour de prints.</summary>
@@ -119,6 +175,10 @@ namespace Ecos.Player
             _legYaw = 0f;
             _backward = false;
             if (_visual != null) _visual.localRotation = Quaternion.identity;
+            Diving = false;
+            Prone = false;
+            _leftGround = false;
+            _proneUntil = 0f;
             _anim.Trigger("Land"); // se o Animator estava no ar, volta ao chão
         }
 
@@ -134,10 +194,13 @@ namespace Ecos.Player
         private void Update()
         {
             ResolveCamera();
-            bool canMove = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !MovementLocked;
+            bool canMove = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove)
+                           && !MovementLocked && !Downed && !Prone && !Diving && !CoverMode;
             Vector2 input = canMove ? GameInput.Move() : Vector2.zero;
 
-            if (canMove && GameInput.JumpPressed()) RequestJump();
+            // Perto de cobertura, o A do controle encosta em vez de pular (o X do teclado não colide).
+            bool jump = canMove && GameInput.JumpPressed() && (_cover == null || !_cover.CoverNearby);
+            if (jump) RequestJump();
 
             if (_jumpBufferLeft > 0f) _jumpBufferLeft -= Time.deltaTime;
             _wasGrounded = _grounded;
@@ -155,13 +218,14 @@ namespace Ecos.Player
 
             Combatant target = _lockOn != null ? _lockOn.Current : null;
             bool cameraStyle = GameSettings.Facing == FacingStyle.Camera;
+            bool canTurn = !MovementLocked && !Prone && !Diving && !CoverMode;
 
             // Para onde o corpo aponta: inimigo travado > mira > câmera (estilo câmera) > direção do passo.
             Vector3 faceDir = target != null ? Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up)
                 : AimMode ? forward
                 : cameraStyle ? (moving ? forward : Vector3.zero)
                 : direction;
-            if (faceDir.sqrMagnitude > 0.001f && !MovementLocked)
+            if (faceDir.sqrMagnitude > 0.001f && canTurn)
             {
                 Quaternion goalRotation = Quaternion.LookRotation(faceDir);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, goalRotation, turnSpeed * Time.deltaTime);
@@ -170,7 +234,7 @@ namespace Ecos.Player
             // Pernas: direção do passo no espaço do corpo. Corpo e passo alinhados = 0 (anda para frente).
             bool strafing = target != null || AimMode || cameraStyle;
             float legGoal = 0f;
-            if (strafing && moving && _grounded && !MovementLocked && !AimMode)
+            if (strafing && moving && _grounded && canTurn && !AimMode)
             {
                 Vector3 local = transform.InverseTransformDirection(direction);
                 legGoal = LocomotionMath.LegYaw(local.x, local.z, _backward, out _backward);
@@ -183,11 +247,26 @@ namespace Ecos.Player
                 : (sprint && input.sqrMagnitude > 0.04f ? sprintSpeed : walkSpeed);
             if (_backward) speed = LocomotionMath.BackwardSpeed(speed, walkSpeed);
 
-            Vector3 goal = direction * speed;
-            float rate = goal.sqrMagnitude > 0.01f ? acceleration : deceleration;
-            if (!_grounded) rate *= airControl;
-            _planarVelocity = Vector3.MoveTowards(_planarVelocity, goal, rate * Time.deltaTime);
-            CurrentSpeed = _planarVelocity.magnitude;
+            if (Diving)
+            {
+                // O corpo segue o impulso do mergulho; o jogador só escolhe para onde olhar.
+                float elapsed = Time.time - _diveStart;
+                _planarVelocity = _diveDirection * DiveMath.DragSpeed(_diveSpeed, diveDrag, elapsed);
+                CurrentSpeed = _planarVelocity.magnitude;
+            }
+            else if (Prone)
+            {
+                _planarVelocity = Vector3.zero;
+                CurrentSpeed = 0f;
+            }
+            else
+            {
+                Vector3 goal = direction * speed;
+                float rate = goal.sqrMagnitude > 0.01f ? acceleration : deceleration;
+                if (!_grounded) rate *= airControl;
+                _planarVelocity = Vector3.MoveTowards(_planarVelocity, goal, rate * Time.deltaTime);
+                CurrentSpeed = _planarVelocity.magnitude;
+            }
             _anim.Float("Speed", CurrentSpeed);
 
             _locoDir = Mathf.MoveTowards(_locoDir, _backward ? -1f : 1f, Time.deltaTime * 8f);
@@ -201,6 +280,25 @@ namespace Ecos.Player
             _grounded = _controller.isGrounded;
             if (!_wasGrounded && _grounded) TouchGround();
             if (_grounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
+
+            if (Diving && !_grounded) _leftGround = true;
+            if (Prone && Time.time >= _proneUntil) StandUp();
+        }
+
+        /// <summary>Fim do mergulho: o corpo fica deitado um instante antes de levantar.</summary>
+        private void EnterProne()
+        {
+            Diving = false;
+            _leftGround = false;
+            if (proneSeconds <= 0f) return;
+            Prone = true;
+            _proneUntil = Time.time + proneSeconds;
+        }
+
+        private void StandUp()
+        {
+            Prone = false;
+            _proneUntil = 0f;
         }
 
         /// <summary>Gira só o modelo (filho) para a direção do passo; o corpo lógico continua encarando a câmera.</summary>
@@ -249,6 +347,7 @@ namespace Ecos.Player
             _anim.Trigger("Land");
             if (hard) CameraShake.Shake(0.035f, 0.14f);
             Landed?.Invoke(Mathf.Max(0f, -_verticalVelocity));
+            if (Diving && _leftGround) EnterProne();
         }
 
         private void ResolveCamera()

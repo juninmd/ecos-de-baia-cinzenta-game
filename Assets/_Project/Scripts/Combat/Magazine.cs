@@ -27,6 +27,9 @@ namespace Ecos.Combat
         public bool Reloading => _reloadLeft > 0f;
         public float ReloadLeft => _reloadLeft;
 
+        /// <summary>Balas que estavam no carregador quando a recarga começou.</summary>
+        public int LoadedAtReloadStart { get; private set; }
+
         public bool TryFire()
         {
             if (Reloading || loaded <= 0) return false;
@@ -37,18 +40,27 @@ namespace Ecos.Combat
         public bool BeginReload()
         {
             if (Reloading || loaded >= size) return false;
+            LoadedAtReloadStart = loaded;
             _reloadLeft = reloadSeconds;
             return true;
         }
 
-        public void Tick(float delta)
+        /// <summary>Avança a recarga. Devolve verdadeiro no quadro em que ela terminou.</summary>
+        public bool Tick(float delta)
         {
-            if (_reloadLeft <= 0f) return;
+            if (_reloadLeft <= 0f) return false;
             _reloadLeft -= Mathf.Max(0f, delta);
-            if (_reloadLeft > 0f) return;
+            if (_reloadLeft > 0f) return false;
             _reloadLeft = 0f;
             loaded = size;
+            return true;
         }
+
+        /// <summary>
+        /// Define as balas no carregador. No jogo quem manda é a reserva da arma: a recarga pode
+        /// ter terminado com menos balas do que caberiam.
+        /// </summary>
+        public void SetLoaded(int rounds) => loaded = Mathf.Clamp(rounds, 0, size);
 
         public void Refill()
         {

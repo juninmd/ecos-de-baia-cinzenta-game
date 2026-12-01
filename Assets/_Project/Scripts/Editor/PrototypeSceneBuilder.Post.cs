@@ -54,6 +54,14 @@ namespace Ecos.Editor
             color.saturation.Override(-32f);
             color.colorFilter.Override(new Color(0.86f, 0.93f, 1f));
 
+            // Grade cinematográfico: sombras frias, altas luzes quentes — o "noir" com contraste de cor.
+            var grade = AddOverride<ShadowsMidtonesHighlights>(p);
+            grade.shadows.Override(new Vector4(0.86f, 0.96f, 1.14f, 0f));
+            grade.highlights.Override(new Vector4(1.10f, 1.02f, 0.90f, 0f));
+
+            var motion = AddOverride<MotionBlur>(p);
+            motion.intensity.Override(0.18f);
+
             var balance = AddOverride<WhiteBalance>(p);
             balance.temperature.Override(-8f);
             balance.tint.Override(6f);

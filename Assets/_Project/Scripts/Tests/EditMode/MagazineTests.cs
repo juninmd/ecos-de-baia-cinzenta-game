@@ -41,5 +41,19 @@ namespace Ecos.Tests
             mag.TryFire();
             Assert.IsTrue(mag.BeginReload());
         }
+
+        [Test]
+        public void Carregador_RecargaSoEncheOQueAReservaTem()
+        {
+            var mag = new Magazine(6, 1f);
+            for (int i = 0; i < 6; i++) mag.TryFire();
+            mag.SetLoaded(2);
+            Assert.IsTrue(mag.BeginReload());
+            Assert.AreEqual(2, mag.LoadedAtReloadStart);
+            Assert.IsTrue(mag.Tick(1f), "Tick avisa que a recarga terminou");
+            // O Arsenal devolve o carregador ao que a reserva permitiu: 2 + 3.
+            mag.SetLoaded(mag.LoadedAtReloadStart + 3);
+            Assert.AreEqual(5, mag.Loaded);
+        }
     }
 }
