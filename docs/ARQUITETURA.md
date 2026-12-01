@@ -9,7 +9,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Pedido | No projeto | Estado |
 | --- | --- | --- |
 | `BulletTimeController` (timeScale + fixedDeltaTime + recurso) | `Core/TimeController` (dono único do `Time.timeScale`, ajusta `fixedDeltaTime`), `Combat/FocusAbility` + `FocusMeter` (barra: recarrega devagar e a cada golpe) | pronto |
-| Shootdodge | `Combat/MeleeCombat.Dodge` + `Player/PlayerController.LaunchDive` (esquiva mirando vira mergulho) | pronto |
+| Shootdodge | `Combat/MeleeCombat.Dodge` + `Player/PlayerController.StartDive` + `Player/DiveMath` (esquiva mirando vira mergulho) | pronto (seção 10) |
 | Efeito do bullet time na tela | `Fx/FocusVolumeDriver` (Volume URP) | pronto; pitch no AudioMixer pendente |
 | `HealthAndHealingSystem` | `Combat/Health` + `HealthPool` (vida de jogador e inimigos), `Items/FirstAid` (regras) + `Items/FirstAidKit` (analgésico, curativo, sangramento) | pronto |
 | `IInteractable` + `PlayerInteractor` | `Investigation/IInteractable` + `Investigation/Interactor` (proximidade, aviso `[E]` no HUD) | pronto |
@@ -179,3 +179,23 @@ o HUD mostra quem precisa cair e uma barra de 3,2 s em **tempo real**.
   dá para cair, levantar e cair de novo — cada queda gasta um.
 - A câmera desce (`CameraTargetRig.Downed`) e olha quem atirou (`FocusTarget`); é a leitura que diz
   "você está no chão" sem texto.
+
+## 10. Decisão: shootdodge de verdade
+
+**Contexto.** A esquiva mirando empurrava o corpo com um laço de `AddMotion` por 0,36 s e chamava
+`LaunchDive`, que só dava um pulinho. Não havia voo com inércia, nem deitar, nem levantar, e a
+invencibilidade cobria também o chão.
+
+**Decisão.** O mergulho virou estado do `PlayerController` (`Diving` → `Prone`), descrito por duas
+grandezas que se sentem no controle: **distância** (4,4 m) e **ápice** (0,85 m). `DiveMath` resolve o
+impulso vertical e a velocidade inicial que, com arrasto, percorre aquela distância no tempo de voo.
+
+**Trocas.**
+- O corpo não é mais empurrado por `AddMotion`: com o `CharacterController`, `AddMotion` atravessa
+  parede e não respeita chão. Agora a velocidade entra no mesmo `Move` do movimento normal.
+- A invencibilidade dura o tempo do voo (`LastDiveAirTime`), não a esquiva toda: deitado, o Gabo leva
+  tiro, e é isso que faz o mergulho ter risco.
+- Deitado ele ainda mira (a câmera continua no tempo real) mas não anda nem golpeia: `Prone` bloqueia
+  o `PlayerController` e o `MeleeCombat` fica `_busy` até levantar.
+- O mergulho em câmera lenta desconta do medidor de Foco (`FocusMeter.Drain`); sem saldo, o mergulho
+  acontece em tempo normal. Assim o bullet time e o shootdodge disputam o mesmo recurso, como no MP3.

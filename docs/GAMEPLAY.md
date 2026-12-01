@@ -50,10 +50,13 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
   de "jogo travado").
 - Pausa vence tudo; hit-stop e câmera lenta cinemática multiplicam.
 
-### 3.2 Shootdodge (`MeleeCombat.Dodge` + `PlayerController.LaunchDive`)
-- Esquivar **mirando** vira mergulho: 1,2× a distância, 3,4 m/s para cima, gravidade reduzida no ar.
-- Invencibilidade só durante o voo; no chão o Gabo fica exposto.
-- A mira acompanha a câmera no ar (360°), como no Max Payne 3.
+### 3.2 Shootdodge (`MeleeCombat.Dodge` + `PlayerController.StartDive`)
+- Esquivar **mirando** vira mergulho: **4,4 m** de distância, ápice de **0,85 m** (~0,56 s no ar), arrasto 1,2.
+- Invencibilidade só durante o voo; deitado no chão o Gabo está exposto.
+- No ar o corpo segue o impulso e a mira continua na câmera (360°), como no Max Payne 3.
+- Pousar custa **0,45 s deitado**; depois ele levanta sozinho, ainda mirando.
+- Mergulhar com Foco no medidor desconta o voo e desacelera o mundo (o resto do medidor continua sendo do bullet time).
+- A câmera abre 7° de campo de visão e inclina 7° para o lado do mergulho.
 
 ### 3.3 Último recurso (`Combat/LastStand`)
 - Gatilho: dano que zeraria a vida, **com** analgésico no bolso e uma vez por queda.
@@ -89,7 +92,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | Item | Estado |
 | --- | --- |
 | Último recurso | ✅ implementado (`LastStand` + HUD + câmera) |
-| Shootdodge 2.0 (no chão, 360°, levantar) | 🚧 em andamento |
+| Shootdodge 2.0 (no chão, 360°, levantar) | ✅ implementado (`DiveMath` + `PlayerController.StartDive`) |
 | Armas em `ScriptableObject` | 🚧 em andamento |
 | Inimigos armados com cobertura | 🚧 em andamento |
 | Arenas que ensinam sem texto | 🚧 em andamento |

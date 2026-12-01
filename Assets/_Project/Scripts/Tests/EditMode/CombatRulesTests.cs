@@ -47,6 +47,16 @@ namespace Ecos.Tests
         }
 
         [Test]
+        public void Foco_DrainDeUmGesto_NaoGastaPelaMetade()
+        {
+            var m = new FocusMeter(5f, 1f, 2f);
+            Assert.IsFalse(m.Drain(3f), "sem saldo para o mergulho inteiro");
+            Assert.AreEqual(2f, m.Current, 1e-4f);
+            Assert.IsTrue(m.Drain(1.5f));
+            Assert.AreEqual(0.5f, m.Current, 1e-4f);
+        }
+
+        [Test]
         public void Coordenador_PermiteNoMaximoDoisAtacantes()
         {
             AttackCoordinator.Clear();
