@@ -80,6 +80,13 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - A bala é `Linecast`: caixa, coluna e parede param o tiro — cobertura funciona.
 - O último de cada grupo morre em câmera lenta (regra já existente em `CharacterPhysicsRig`).
 
+### 3.6 Leitura de combate (HUD)
+- Marcador de acerto no centro quando a bala entra; "RECARREGANDO" enquanto a arma recarrega.
+- Arco vermelho no lado de onde veio o tiro, sumindo em 1,4 s (`UI/DamageDirection`, puro e testado).
+- Barra de vida, analgésicos/curativos, arma + pente + reserva e slots 1-2-3.
+- Vignette vermelho pulsando com vida baixa; dica de uma vez no rodapé quando a mecânica faz falta.
+- Todos os textos do HUD em tempo real (`unscaledTime`): no bullet time a interface não trava.
+
 ## 4. Fluxo do Capítulo 1
 
 Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não por texto.

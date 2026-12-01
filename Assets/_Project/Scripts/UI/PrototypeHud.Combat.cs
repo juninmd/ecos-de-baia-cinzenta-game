@@ -13,6 +13,7 @@ namespace Ecos.UI
 
         private void DrawCrosshair()
         {
+            DrawDamageDirection();
             if (weapons == null || !weapons.Aiming) return;
 
             float cx = Screen.width * 0.5f;
@@ -38,6 +39,22 @@ namespace Ecos.UI
                 GUI.Label(new Rect(cx - 90f, cy + 28f, 180f, 18f), "RECARREGANDO",
                     HudTheme.Style(11, new Color(1f, 0.78f, 0.35f), FontStyle.Bold, TextAnchor.MiddleCenter));
             }
+        }
+
+        /// <summary>Arco vermelho no lado de onde veio o tiro, sumindo em 1,4 s.</summary>
+        private void DrawDamageDirection()
+        {
+            float since = Time.unscaledTime - _hitAt;
+            if (_hitAt <= 0f || since > 1.4f) return;
+
+            float alpha = 1f - Mathf.Clamp01(since / 1.4f);
+            var color = new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, 0.85f * alpha);
+            var center = new Vector3(Screen.width * 0.5f, Screen.height * 0.5f, 0f);
+            var old = GUI.matrix;
+            GUIUtility.RotateAroundPivot(_hitFromAngle, center);
+            HudTheme.Fill(new Rect(center.x - 30f, center.y - 112f, 60f, 5f), color);
+            HudTheme.Fill(new Rect(center.x - 2f, center.y - 112f, 4f, 16f), color);
+            GUI.matrix = old;
         }
 
         private void DrawAmmo()
@@ -71,7 +88,7 @@ namespace Ecos.UI
                     1f - Mathf.Clamp01(mag.ReloadLeft / Mathf.Max(0.05f, weapon.reloadSeconds)), HudTheme.Accent, 0);
             else
                 GUI.Label(new Rect(panel.x + 12f, panel.y + 54f, 168f, 14f),
-                    weapon.automatic ? "[1-3] TROCAR · SEGURE PARA ATIRAR" : "[1-3] TROCAR · CLIQUE ATIRAR", _tiny);
+                    weapon.automatic ? "1-3 TROCAR · SEGURE PARA ATIRAR" : "1-3 TROCAR · CLIQUE ATIRAR", _tiny);
         }
 
         private void DrawLockOn()

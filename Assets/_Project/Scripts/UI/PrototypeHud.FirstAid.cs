@@ -33,15 +33,15 @@ namespace Ecos.UI
             if (firstAid == null) return;
             var rules = firstAid.Rules;
 
-            // Empilhado acima do painel de munição: ao lado dele bateria na barra do chefe em telas estreitas.
-            var panel = new Rect(Screen.width - 238f, Screen.height - 170f, 216f, 62f);
+            // Empilhado acima do painel de munição, alinhado à direita com ele.
+            var panel = new Rect(Screen.width - 214f, Screen.height - 186f, 192f, 62f);
             HudTheme.Panel(panel, 0.62f);
             HudTheme.AccentTick(panel, rules.Bleeding ? HudTheme.Danger : HudTheme.Good);
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 7f, 196f, 14f), "PRIMEIROS SOCORROS", _tiny);
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 22f, 196f, 26f),
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 7f, 176f, 14f), "PRIMEIROS SOCORROS", _tiny);
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 22f, 176f, 26f),
                 $"{rules.Painkillers:00} · {rules.Bandages:00}",
                 HudTheme.Style(20, HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleLeft));
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 47f, 200f, 12f), "[C] ANALGÉSICO · [B] CURATIVO", _tiny);
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 47f, 176f, 12f), "C  ANALGÉSICO  ·  B  CURATIVO", _tiny);
 
             if (_aidNotice != null && Time.unscaledTime < _aidNoticeUntil)
             {
