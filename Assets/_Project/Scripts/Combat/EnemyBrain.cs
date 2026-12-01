@@ -35,7 +35,8 @@ namespace Ecos.Combat
         private MaterialPropertyBlock _mpb;
         private float _nextAttack;
         private float _vertical;
-        private Coroutine _routine;
+        /// <summary>Corrotina em andamento (ataque, cambaleio): o subclasse usa a mesma para poder ser interrompida.</summary>
+        protected Coroutine Routine;
 
         public State Current { get; protected set; } = State.Idle;
 
@@ -92,7 +93,7 @@ namespace Ecos.Combat
             }
 
             if (dist > attackRange) { Current = State.Chase; Move(Steer(ToPlayer().normalized * moveSpeed)); return; }
-            if (Time.time >= _nextAttack) _routine = StartCoroutine(AttackRoutine());
+            if (Time.time >= _nextAttack) Routine = StartCoroutine(AttackRoutine());
         }
 
         /// <summary>Escolhe e executa um ataque. Chefes sobrescrevem.</summary>
@@ -128,7 +129,7 @@ namespace Ecos.Combat
             _nextAttack = Time.time + cooldown;
             ReleaseToken();
             Current = State.Chase;
-            _routine = null;
+            Routine = null;
             yield break;
         }
 
@@ -152,11 +153,11 @@ namespace Ecos.Combat
         protected void Interrupt(float time)
         {
             if (Current == State.Dead) return;
-            if (_routine != null) StopCoroutine(_routine);
+            if (Routine != null) StopCoroutine(Routine);
             Combatant.IsTelegraphing = false;
             Combatant.IsDangerous = false;
             ClearTint();
-            _routine = StartCoroutine(StaggerRoutine(time));
+            Routine = StartCoroutine(StaggerRoutine(time));
         }
 
         private IEnumerator StaggerRoutine(float time)
@@ -165,12 +166,12 @@ namespace Ecos.Combat
             ReleaseToken();
             yield return new WaitForSeconds(time);
             Current = State.Chase;
-            _routine = null;
+            Routine = null;
         }
 
         protected virtual void OnDied()
         {
-            if (_routine != null) StopCoroutine(_routine);
+            if (Routine != null) StopCoroutine(Routine);
             Current = State.Dead;
             Combatant.IsTelegraphing = false;
             Combatant.IsDangerous = false;
@@ -246,7 +247,7 @@ namespace Ecos.Combat
             return dir * magnitude + push * (moveSpeed * 0.7f);
         }
 
-        private void ApplyGravity()
+        protected void ApplyGravity()
         {
             if (!Controller.enabled) return;
             if (Controller.isGrounded && _vertical < 0f) _vertical = -2f;

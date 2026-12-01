@@ -37,7 +37,7 @@ namespace Ecos.Combat
         private Health _health;
         private LockOnTargeting _lockOn;
         private FocusAbility _focus;
-        private Pistol _pistol;
+        private Arsenal _weapons;
         private AnimatorBridge _anim;
         private bool _busy;
         private int _comboStep;
@@ -54,7 +54,7 @@ namespace Ecos.Combat
             _health = GetComponent<Health>();
             _lockOn = GetComponent<LockOnTargeting>();
             _focus = GetComponent<FocusAbility>();
-            _pistol = GetComponent<Pistol>();
+            _weapons = GetComponent<Arsenal>();
             _anim = new AnimatorBridge(GetComponentInChildren<Animator>());
             _health.Modifier = ModifyIncoming;
         }
@@ -69,8 +69,8 @@ namespace Ecos.Combat
 
         private void Update()
         {
-            bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead;
-            bool aiming = (_pistol != null && _pistol.Aiming) || GameInput.AimHeld();
+            bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead && !_mover.Downed;
+            bool aiming = (_weapons != null && _weapons.Aiming) || GameInput.AimHeld();
             Blocking = canAct && !_busy && !aiming && GameInput.BlockHeld();
             _anim.Bool("Block", Blocking);
             _mover.MovementLocked = _busy || Blocking;
@@ -165,13 +165,11 @@ namespace Ecos.Combat
         private IEnumerator Dodge(Vector3? forcedDirection = null)
         {
             _busy = true;
-            bool dive = _pistol != null && _pistol.Aiming;
-            float duration = dive ? dodgeDuration * 1.2f : dodgeDuration;
-            float distance = dive ? dodgeDistance * 1.35f : dodgeDistance;
-            _nextDodge = Time.time + duration + dodgeCooldown;
-            _anim.Trigger("Dodge");
+            bool dive = _weapons != null && _weapons.Aiming;
+            _nextDodge = dive
+                ? Time.time + dodgeCooldown + 0.75f
+                : Time.time + dodgeDuration + dodgeCooldown;
             SfxBank.Dodged();
-            _health.SetInvulnerable(duration);
 
             Vector2 input = GameInput.Move();
             Transform cam = Camera.main != null ? Camera.main.transform : transform;
@@ -180,13 +178,26 @@ namespace Ecos.Combat
             dir = Vector3.ProjectOnPlane(dir, Vector3.up);
             if (dir.sqrMagnitude < 0.01f) dir = -transform.forward; // sem direção: pula para trás
             dir.Normalize();
-            _mover.FaceInstant(transform.position + dir);
-            if (dive) _mover.LaunchDive(duration, 3.4f); // shootdodge: mergulho mantendo a mira
 
-            for (float t = 0f; t < duration; t += Time.deltaTime)
+            if (dive)
             {
-                _mover.AddMotion(dir * (distance * Time.deltaTime / duration));
-                yield return null;
+                // Shootdodge: invulnerável só no voo; no chão o corpo fica exposto.
+                _mover.StartDive(dir);
+                _health.SetInvulnerable(_mover.LastDiveAirTime);
+                // Mergulhar em câmera lenta custa Foco; sem medidor, o mergulho continua normal.
+                _focus?.DiveBurst(_mover.LastDiveAirTime);
+                while (_mover.Diving || _mover.Prone) yield return null;
+            }
+            else
+            {
+                _anim.Trigger("Dodge");
+                _health.SetInvulnerable(dodgeDuration);
+                _mover.FaceInstant(transform.position + dir);
+                for (float t = 0f; t < dodgeDuration; t += Time.deltaTime)
+                {
+                    _mover.AddMotion(dir * (dodgeDistance * Time.deltaTime / dodgeDuration));
+                    yield return null;
+                }
             }
             _busy = false;
         }

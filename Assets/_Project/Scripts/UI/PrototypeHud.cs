@@ -22,7 +22,7 @@ namespace Ecos.UI
         [SerializeField] private FocusAbility focus;
         [SerializeField] private LockOnTargeting lockOn;
         [SerializeField] private Interactor interactor;
-        [SerializeField] private Pistol pistol;
+        [SerializeField] private Arsenal weapons;
 
         private bool _showCaseFile;
         private bool _showHelp = true;
@@ -38,6 +38,8 @@ namespace Ecos.UI
         private float _vitalsSeenAt;      // última vez que vida/Foco importaram
         private float _damagedAt = -10f;
         private float _letterbox;         // faixas de cinema no bullet time
+        private float _hitFromAngle;
+        private float _hitAt;
 
         private static float W => HudTheme.W;
         private static float H => HudTheme.H;
@@ -49,13 +51,13 @@ namespace Ecos.UI
         public bool ShowCaseFile { get => _showCaseFile; set => _showCaseFile = value; }
 
         public void Configure(Health health, FocusAbility focusAbility, LockOnTargeting lockOnTargeting,
-            Interactor interactorComponent, Pistol pistolComponent)
+            Interactor interactorComponent, Arsenal arsenal)
         {
             playerHealth = health;
             focus = focusAbility;
             lockOn = lockOnTargeting;
             interactor = interactorComponent;
-            pistol = pistolComponent;
+            weapons = arsenal;
         }
 
         private void Start()
@@ -64,7 +66,7 @@ namespace Ecos.UI
             _helpUntil = _startedAt + 22f;
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded += OnClue;
             if (playerHealth != null) playerHealth.Damaged += OnPlayerDamaged;
-            if (pistol != null) pistol.Shot += OnShot;
+            if (weapons != null) weapons.Shot += OnShot;
             if (firstAid != null) firstAid.Changed += OnFirstAid;
             if (CheckpointManager.Instance != null) CheckpointManager.Instance.Recorded += OnCheckpoint;
         }
@@ -73,7 +75,7 @@ namespace Ecos.UI
         {
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded -= OnClue;
             if (playerHealth != null) playerHealth.Damaged -= OnPlayerDamaged;
-            if (pistol != null) pistol.Shot -= OnShot;
+            if (weapons != null) weapons.Shot -= OnShot;
             if (firstAid != null) firstAid.Changed -= OnFirstAid;
             if (CheckpointManager.Instance != null) CheckpointManager.Instance.Recorded -= OnCheckpoint;
         }
@@ -92,6 +94,12 @@ namespace Ecos.UI
             _damagedAt = Time.unscaledTime;
             CameraShake.Shake(0.045f + Mathf.Clamp01(dealt / 40f) * 0.07f, 0.18f);
             SfxBank.HitTaken();
+
+            if (info.Source == null || playerHealth == null) return;
+            Vector3 to = info.Source.transform.position - playerHealth.transform.position;
+            Transform view = Camera.main != null ? Camera.main.transform : playerHealth.transform;
+            _hitFromAngle = DamageDirection.ScreenAngle(view.forward, to);
+            _hitAt = Time.unscaledTime;
         }
 
         private void Update()
@@ -176,8 +184,10 @@ namespace Ecos.UI
             DrawBoss();
             DrawToast();
             DrawCrosshair();
+            DrawLastStand();
             DrawAmmo();
             DrawCombatPrompt();
+            DrawHints();
             if (_showCaseFile) DrawCaseFile();
             else if (_showHelp) DrawHelp();
         }
@@ -250,7 +260,7 @@ namespace Ecos.UI
             HudTheme.Line(new Rect(x, bottom - 3f, width, 3f), focusValue,
                 focusOn ? HudTheme.Focus : new Color(HudTheme.Focus.r, HudTheme.Focus.g, HudTheme.Focus.b, 0.6f));
             HudTheme.Text(new Rect(x, bottom - 22f, 200f, 16f), HudTheme.Spaced("TEMPO"), _tiny);
-            HudTheme.Text(new Rect(x + width - 200f, bottom - 22f, 200f, 16f), "CAPS", HudTheme.Style(11, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
+            HudTheme.Text(new Rect(x + width - 200f, bottom - 22f, 200f, 16f), "TAB", HudTheme.Style(11, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
             bottom -= 34f;
 
             // Vida.
@@ -267,7 +277,7 @@ namespace Ecos.UI
                 if (rules.Bleeding)
                 {
                     float p = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
-                    HudTheme.Text(r, $"● SANGRANDO — [B] CURATIVO", HudTheme.Style(13, new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, p), FontStyle.Bold));
+                    HudTheme.Text(r, $"● SANGRANDO — B CURATIVO", HudTheme.Style(13, new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, p), FontStyle.Bold));
                 }
                 else if (rules.PendingHeal > 0f)
                     HudTheme.Text(r, "● ANALGÉSICO AGINDO", HudTheme.Style(13, HudTheme.Good, FontStyle.Bold));
@@ -342,7 +352,8 @@ namespace Ecos.UI
             var keys = new (string key, string label)[]
             {
                 ("WASD", "andar"), ("SHIFT", "toque esquiva · segure corre"), ("ESPAÇO", "pular"),
-                ("E", "examinar"), ("I", "dossiê"), ("ESC", "pausa e controles"),
+                ("DIR", "mirar · clique atira"), ("1-3", "armas"), ("TAB", "tempo"),
+                ("E", "examinar"), ("ESC", "pausa e controles"),
             };
             var label = HudTheme.Style(14, HudTheme.Paper);
             float total = 0f;

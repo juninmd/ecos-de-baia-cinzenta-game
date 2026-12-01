@@ -40,5 +40,16 @@ namespace Ecos.Combat
         }
 
         public void Add(float seconds) => current = Mathf.Min(capacity, current + Mathf.Max(0f, seconds));
+
+        /// <summary>
+        /// Gasta um bloco de uma vez (mergulho em câmera lenta). Sem saldo, não gasta nada:
+        /// quem chama decide se ainda dá o golpe.
+        /// </summary>
+        public bool Drain(float seconds)
+        {
+            if (seconds <= 0f || current < seconds) return false;
+            current -= seconds;
+            return true;
+        }
     }
 }

@@ -16,10 +16,22 @@ namespace Ecos.Combat
 
         private FocusMeter _meter;
         private bool _wanted;
+        private float _burstUntil;
 
         public FocusMeter Meter => _meter ??= new FocusMeter(capacitySeconds, 1f, capacitySeconds);
         public bool Active => Meter.Active;
         public float SlowScale => slowScale;
+
+        /// <summary>
+        /// Câmera lenta de um gesto só (mergulho): desconta do medidor e vale por
+        /// <paramref name="seconds"/> de tempo real. Devolve falso se não havia saldo.
+        /// </summary>
+        public bool DiveBurst(float seconds)
+        {
+            if (seconds <= 0f || !Meter.Drain(seconds)) return false;
+            _burstUntil = Mathf.Max(_burstUntil, Time.unscaledTime + seconds);
+            return true;
+        }
 
         /// <summary>Simula o botão segurado (usado pelo tour de prints).</summary>
         public bool ForceHeld { get; set; }
@@ -42,7 +54,7 @@ namespace Ecos.Combat
             if (!active && canUse) Meter.Add(regenPerSecond * Time.unscaledDeltaTime);
 
             var tc = TimeController.Instance;
-            if (tc != null && !tc.Paused) tc.SetFocus(active ? slowScale : 1f);
+            if (tc != null && !tc.Paused) tc.SetFocus(active || Time.unscaledTime < _burstUntil ? slowScale : 1f);
         }
 
         private void OnDisable()

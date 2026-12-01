@@ -73,6 +73,16 @@ namespace Ecos.Items
         }
 
         /// <summary>
+        /// Gasta um analgésico sem o efeito gradual: o Último Recurso devolve a vida de uma vez.
+        /// </summary>
+        public bool TrySpendPainkiller()
+        {
+            if (Painkillers <= 0) return false;
+            Painkillers--;
+            return true;
+        }
+
+        /// <summary>
         /// Abre sangramento o golpe que não dá para defender (forte, imbloqueável) ou o que
         /// tira muita vida de uma vez. Golpe leve, defendido ou não, só machuca.
         /// </summary>

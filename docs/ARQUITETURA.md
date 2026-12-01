@@ -9,7 +9,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Pedido | No projeto | Estado |
 | --- | --- | --- |
 | `BulletTimeController` (timeScale + fixedDeltaTime + recurso) | `Core/TimeController` (dono único do `Time.timeScale`, ajusta `fixedDeltaTime`), `Combat/FocusAbility` + `FocusMeter` (barra: recarrega devagar e a cada golpe) | pronto |
-| Shootdodge | `Combat/MeleeCombat.Dodge` + `Player/PlayerController.LaunchDive` (esquiva mirando vira mergulho) | pronto |
+| Shootdodge | `Combat/MeleeCombat.Dodge` + `Player/PlayerController.StartDive` + `Player/DiveMath` (esquiva mirando vira mergulho) | pronto (seção 10) |
 | Efeito do bullet time na tela | `Fx/FocusVolumeDriver` (Volume URP) | pronto; pitch no AudioMixer pendente |
 | `HealthAndHealingSystem` | `Combat/Health` + `HealthPool` (vida de jogador e inimigos), `Items/FirstAid` (regras) + `Items/FirstAidKit` (analgésico, curativo, sangramento) | pronto |
 | `IInteractable` + `PlayerInteractor` | `Investigation/IInteractable` + `Investigation/Interactor` (proximidade, aviso `[E]` no HUD) | pronto |
@@ -21,8 +21,9 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Controle estilo Max Payne (recuar/andar de lado encarando a câmera) | `Player/PlayerController` + `LocomotionMath`; opções em `Core/GameSettings` (pausa) | pronto |
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
+| Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
-| Armas em `ScriptableObject` (3 armas, recuo), decals, IA com NavMesh | — | Etapas 5 e 6 abaixo |
+| Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. `Combat/EnemyGunner`: capanga armado com rajada e flanco. Decals e NavMesh ainda pendentes | seções 11 e 12 |
 
 Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
 duplicar daria dois donos para a mesma regra.
@@ -69,7 +70,7 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | --- | --- |
 | Starter Assets (Third Person) | não: `PlayerController` próprio já cobre pulo, esquiva, mira e lock-on |
 | ProBuilder | não: a cena é gerada por código, sem edição manual para versionar |
-| AI Navigation | entra na Etapa 6 (hoje os inimigos andam com `CharacterController`, sem NavMesh) |
+| AI Navigation | ainda não: os inimigos andam com `CharacterController` e desvio por `Steer`. NavMesh entra quando a geometria do capítulo fechar (seção 12) |
 | Ink / Yarn Spinner | não: as falas ficam no próprio objeto da cena, escritas pelo gerador (`PrototypeSceneBuilder.Dialogue`) |
 | Mixamo, Asset Store, Unity Particle Pack | proibidos aqui (licença não permite redistribuir em repositório público). Em uso: Quaternius (personagem e animações Humanoid), Poly Haven (props), ambientCG (materiais), Kenney (som) |
 
@@ -81,8 +82,8 @@ Pacotes do pedido que ficaram de fora, e por quê:
 | 2 | Pistola + raycast + ragdoll | atirar em capanga e em caixote; o corpo cai com física | feito |
 | 3 | Bullet time + cura | Tab desacelera o mundo; C cura aos poucos; o golpe forte do chefe faz sangrar e B estanca | feito |
 | 4 | `IInteractable` + pistas + itens | E examina, fala com o Silva e pega analgésico e curativo | feito |
-| 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | a fazer |
-| 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | a fazer |
+| 5 | Armas em `ScriptableObject` (escopeta, submetralhadora), reserva de munição, recuo, decals | trocar de arma; munição acaba e é coletada | feito (decals pendentes) |
+| 6 | IA com NavMesh: patrulha, visão e tiro | inimigo contorna obstáculo e perde o jogador de vista | feito sem NavMesh (seção 12) |
 | 7 | Diálogo com retrato e caixa de texto | E no Silva e nas pistas abre a conversa; E avança | feito (retrato provisório) |
 | 8 | AudioMixer com pitch no bullet time | o som fica grave junto com a câmera lenta | a fazer |
 
@@ -156,3 +157,117 @@ instalado nem copiado. O que entrou daqui:
 - Cores diferentes para coisas diferentes: pista brilha âmbar, item brilha verde, sangramento é vermelho.
 - Avisos transitórios com fundo escuro; interface em tempo real, mesmo com o mundo lento.
 - Números de ajuste em constantes nomeadas, não espalhados.
+
+## 9. Decisão: Último Recurso (last man standing)
+
+**Contexto.** O Capítulo 1 precisa da assinatura do Max Payne 3: o tiro que mataria abre uma última
+chance em câmera lenta. Sem ela, morrer é só recarregar o checkpoint — e o combate perde tensão.
+
+**Decisão.** `Combat/LastStand` no jogador, com as contas em `LastStandMath` (testável):
+`Health.LethalGuard` é consultado **antes** de aplicar um dano que zeraria a vida; devolvendo verdadeiro,
+a vida fica em 1 e a queda começa. O jogador não anda nem golpeia, mas mira e atira; o mundo vai a 22%;
+o HUD mostra quem precisa cair e uma barra de 3,2 s em **tempo real**.
+
+**Trocas.**
+- O guarda mora em `Health`, não num `Modifier`: `Modifier` transforma dano, e cortar o dano para 1
+  deixaria a vida cheia de efeitos (sangramento, tremor) por um golpe que não aconteceu.
+- Nenhum `GameState` novo: o jogo continua `Exploring` para o jogador poder atirar. Quem trava o
+  movimento é `PlayerController.Downed`, separado de `MovementLocked` para o corpo a corpo não
+  sobrescrever a trava a cada quadro.
+- A janela corre em tempo real (`unscaledDeltaTime`): encolher junto com a câmera lenta daria 1 s de
+  chance a quem já está no chão.
+- Uma queda por vida: depois de levantar, o próximo tiro fatal mata. Com 2 analgésicos no bolso ainda
+  dá para cair, levantar e cair de novo — cada queda gasta um.
+- A câmera desce (`CameraTargetRig.Downed`) e olha quem atirou (`FocusTarget`); é a leitura que diz
+  "você está no chão" sem texto.
+
+## 10. Decisão: shootdodge de verdade
+
+**Contexto.** A esquiva mirando empurrava o corpo com um laço de `AddMotion` por 0,36 s e chamava
+`LaunchDive`, que só dava um pulinho. Não havia voo com inércia, nem deitar, nem levantar, e a
+invencibilidade cobria também o chão.
+
+**Decisão.** O mergulho virou estado do `PlayerController` (`Diving` → `Prone`), descrito por duas
+grandezas que se sentem no controle: **distância** (4,4 m) e **ápice** (0,85 m). `DiveMath` resolve o
+impulso vertical e a velocidade inicial que, com arrasto, percorre aquela distância no tempo de voo.
+
+**Trocas.**
+- O corpo não é mais empurrado por `AddMotion`: com o `CharacterController`, `AddMotion` atravessa
+  parede e não respeita chão. Agora a velocidade entra no mesmo `Move` do movimento normal.
+- A invencibilidade dura o tempo do voo (`LastDiveAirTime`), não a esquiva toda: deitado, o Gabo leva
+  tiro, e é isso que faz o mergulho ter risco.
+- Deitado ele ainda mira (a câmera continua no tempo real) mas não anda nem golpeia: `Prone` bloqueia
+  o `PlayerController` e o `MeleeCombat` fica `_busy` até levantar.
+- O mergulho em câmera lenta desconta do medidor de Foco (`FocusMeter.Drain`); sem saldo, o mergulho
+  acontece em tempo normal. Assim o bullet time e o shootdodge disputam o mesmo recurso, como no MP3.
+
+## 11. Decisão: arsenal em `ScriptableObject`
+
+**Contexto.** A etapa 5 pedia escopeta e submetralhadora, mas `Pistol` era dona de tudo: números
+`[SerializeField]`, um carregador e um disparo. Duplicar a classe para cada arma daria três cópias da
+mesma regra de raycast.
+
+**Decisão.** `Combat/Arsenal` substitui `Pistol` como **dona do disparo** e carrega uma lista de
+`WeaponData` (assets gerados pelo `PrototypeSceneBuilder` em `Data/Weapons`): dano, cadência, bagos por
+tiro, alcance, queda de dano, dispersão, recuo, pente e reserva inicial. As contas ficam em
+`WeaponStats` (sem `MonoBehaviour`), testadas no EditMode.
+
+**Trocas.**
+- Uma classe para as três armas: a diferença vira dado. Escopeta = 8 bagos, cone de 3,4°, queda forte;
+  submetralhadora = automática, 780 tiros/min, dispersão que abre.
+- Cada arma tem o **seu** carregador (`Magazine[]`): trocar de arma guarda o pente pela metade em vez
+  de recarregar. A recarga só enche o que a reserva tem (`Magazine.LoadedAtReloadStart` + `SetLoaded`).
+- Dispersão é acumulada e recuperada com o tempo (`WeaponStats.Bloom/Recover`), então rajada longa
+  abre o cone e punir o gatilho travado.
+- O recuo empurra o `CameraTargetRig` (`AddRecoil`): a mira sobe e volta com o mouse, sem travar a câmera.
+- Sem `loadout` na cena (prefab solto, teste, tour antigo), o arsenal cria uma pistola padrão em
+  memória: nada quebra.
+- A troca é por teclas 1-3 e roda do mouse. Gamepad ainda não troca arma (o direcional já é item e
+  interação); fica para quando houver um `InputActions` próprio.
+
+## 12. Decisão: capanga armado
+
+**Contexto.** Todos os inimigos eram lutadores de mão. Com três armas na mão do jogador, o tiroteio
+não existia: nada obrigava a usar cobertura, bullet time ou shootdodge.
+
+**Decisão.** `Combat/EnemyGunner : EnemyBrain` mantém distância (`preferredRange`), atira rajadas com
+aviso amarelo, anda de lado e contorna quando perde a linha de tiro. A mira é `Combat/EnemyAim`
+(puro, testado): o primeiro tiro de cada rajada erra mais, cada tiro seguinte fecha, e a distância
+abre o grupo.
+
+**Trocas.**
+- Herda de `EnemyBrain` em vez de duplicar: o capanga armado continua usando o mesmo cambaleio,
+  a mesma morte, o mesmo ragdoll e a mesma vez do `AttackCoordinator`. O que muda é o `Update`
+  (distância e flanco) e o ataque (rajada em vez de soco).
+- `EnemyBrain._routine` virou `Routine` protegido: a subclasse precisa que `Interrupt` consiga parar
+  a rajada quando o capanga leva um tiro.
+- O tiro é `Linecast` de verdade: caixa, coluna e parede **param** a bala. É isso que faz cobertura
+  valer. O erro é aplicado no ponto mirado (círculo de `EnemyAim.MissRadius`), não no dano.
+- O traçante (`Fx/Tracers`, 24 `LineRenderer` reaproveitados) existe para o jogador ver de onde vem
+  o tiro: sem ele, levar dano de um capanga fora do enquadramento parece injusto.
+- Sem NavMesh ainda: o flanco é `Steer` (desvio de parede + separação). Quando o capítulo tiver
+  geometria fechada de verdade, o NavMesh entra por baixo, sem mudar as regras.
+
+## 13. Decisão: o galpão em duas ondas, cobertura e dicas de uma vez
+
+**Contexto.** O capítulo testava tudo, mas em pedaços: a emboscada era corpo a corpo, o galpão era só
+o chefe. Faltava o miolo do Max Payne 3 — o tiroteio de cobertura, que é onde o bullet time, o
+shootdodge e as três armas fazem sentido juntos.
+
+**Decisão.** O gatilho da arena agora abre a **segunda onda** (três capangas armados, z 33–45) e o
+chefe só entra quando ela cai (`Cap01Director.Stage.WarehouseFight` → `BeginBoss`). O galpão ganhou
+pontos de **cobertura** (`Combat/CoverSpot`) atrás dos caixotes e barreiras que já existiam, e o beco
+ganhou dois caixotes novos. Dicas de uma vez só (`UI/TutorialHints` + `Chapter/HintDirector`) aparecem
+na primeira vez que cada mecânica é necessária.
+
+**Trocas.**
+- O chefe deixa de ser a primeira coisa que o jogador vê ao entrar no galpão: primeiro ele aprende a
+  se esconder de bala, depois enfrenta o corpo a corpo.
+- `CoverSpot` é um marcador de cena, não uma busca de cobertura em runtime: o gerador sabe onde estão
+  os obstáculos, então o ponto é exato e não custa física por quadro. Um capanga por ponto.
+- O capanga esconde → espia → atira → esconde (`EnemyGunner.CoverHiding`). Sem NavMesh, o caminho até
+  o ponto pode travar; por isso ele desiste depois de 3,5 s e volta para o flanco normal.
+- As dicas não são um menu: são uma linha no rodapé, com fade, disparada por estado (levou tiro de
+  longe, viu aviso de golpe, medidor cheio, vida baixa). Uma vez por partida, `HintMath` decide.
+- O tour de prints passou a limpar a onda antes da cutscene do chefe; sem isso ele esperaria uma
+  cutscene que não vem.

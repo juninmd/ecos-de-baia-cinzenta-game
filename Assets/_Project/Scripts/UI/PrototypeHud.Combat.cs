@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Ecos.UI
 {
-    /// <summary>Combate no HUD: mira, munição, "hit marker", alvo travado e barra do chefe.</summary>
+    /// <summary>Combate no HUD: mira, munição, "hit marker", direção do tiro, alvo travado e barra do chefe.</summary>
     public partial class PrototypeHud
     {
         private float _lastShotAt = -10f;
@@ -16,7 +16,8 @@ namespace Ecos.UI
 
         private void DrawCrosshair()
         {
-            if (pistol == null || !pistol.Aiming) return;
+            DrawDamageDirection();
+            if (weapons == null || !weapons.Aiming) return;
 
             float cx = W * 0.5f;
             float cy = H * 0.5f;
@@ -36,42 +37,80 @@ namespace Ecos.UI
                 HudTheme.Border(x, c);
             }
 
-            if (pistol.Reloading)
+            if (weapons.Reloading)
             {
                 HudTheme.Text(new Rect(cx - 120f, cy + 30f, 240f, 20f), HudTheme.Spaced("RECARREGANDO"),
                     HudTheme.Style(12, HudTheme.Accent, FontStyle.Bold, TextAnchor.MiddleCenter));
             }
         }
 
-        /// <summary>Canto inferior direito: munição só aparece mirando, recarregando ou logo depois do tiro.</summary>
+        /// <summary>Arco vermelho no lado de onde veio o tiro, sumindo em 1,4 s.</summary>
+        private void DrawDamageDirection()
+        {
+            float since = Time.unscaledTime - _hitAt;
+            if (_hitAt <= 0f || since > 1.4f) return;
+
+            float alpha = 1f - Mathf.Clamp01(since / 1.4f);
+            var color = new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, 0.85f * alpha);
+            var center = new Vector3(W * 0.5f, H * 0.5f, 0f);
+            var old = GUI.matrix;
+            GUIUtility.RotateAroundPivot(_hitFromAngle, center);
+            HudTheme.Fill(new Rect(center.x - 30f, center.y - 118f, 60f, 5f), color);
+            HudTheme.Fill(new Rect(center.x - 2f, center.y - 118f, 4f, 16f), color);
+            GUI.matrix = old;
+        }
+
+        /// <summary>
+        /// Canto inferior direito: arma, pente, reserva e slots. Aparece mirando, recarregando
+        /// ou logo depois do tiro — como no Max Payne 3, o número não fica na cara o tempo todo.
+        /// </summary>
         private void DrawAmmo()
         {
-            if (pistol == null) return;
-            var mag = pistol.Magazine;
+            if (weapons == null || weapons.Current == null) return;
+            var weapon = weapons.Current;
+            var mag = weapons.Magazine;
+            if (mag == null) return;
+
             float since = Time.unscaledTime - _lastShotAt;
-            bool show = pistol.Aiming || mag.Reloading || since < 3f || mag.Loaded == 0;
+            bool show = weapons.Aiming || mag.Reloading || since < 3f || mag.Loaded == 0;
             if (!show) return;
-            float alpha = pistol.Aiming || mag.Reloading ? 1f : Mathf.Clamp01((3f - since) / 0.6f);
+            float alpha = weapons.Aiming || mag.Reloading ? 1f : Mathf.Clamp01((3f - since) / 0.6f);
             if (mag.Loaded == 0) alpha = 1f;
 
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha);
             float right = W - Margin, bottom = H - Margin;
-            HudTheme.Fill(new Rect(right - 220f, bottom - 92f, 220f + Margin, 92f + Margin), new Color(0f, 0f, 0f, 0.18f));
+            HudTheme.Fill(new Rect(right - 220f, bottom - 108f, 220f + Margin, 108f + Margin), new Color(0f, 0f, 0f, 0.18f));
 
             Color numberColor = mag.Loaded == 0 ? HudTheme.Danger : HudTheme.Paper;
             HudTheme.Text(new Rect(right - 200f, bottom - 72f, 130f, 56f), $"{mag.Loaded:00}",
                 HudTheme.Style(52, numberColor, FontStyle.Bold, TextAnchor.LowerRight));
             HudTheme.Text(new Rect(right - 66f, bottom - 58f, 66f, 30f), $"/ {mag.Size:00}",
                 HudTheme.Style(18, HudTheme.Dim, FontStyle.Bold, TextAnchor.LowerRight));
-            HudTheme.Text(new Rect(right - 220f, bottom - 92f, 220f, 16f), HudTheme.Spaced("PISTOLA .45"),
+            HudTheme.Text(new Rect(right - 220f, bottom - 64f, 100f, 22f), $"×{weapons.Reserve:000}",
+                HudTheme.Style(15, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleLeft));
+            HudTheme.Text(new Rect(right - 220f, bottom - 92f, 220f, 16f), HudTheme.Spaced(weapon.displayName.ToUpperInvariant()),
                 HudTheme.Style(12, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
 
+            // Slots 1..3 acima do nome; o ativo fica aceso.
+            for (int i = 0; i < weapons.Loadout.Count && i < 3; i++)
+            {
+                bool active = i == weapons.Slot;
+                var chip = new Rect(right - 70f + i * 16f, bottom - 108f, 14f, 14f);
+                HudTheme.Fill(chip, active ? HudTheme.Accent : new Color(1f, 1f, 1f, 0.08f));
+                HudTheme.Text(chip, $"{i + 1}", HudTheme.Style(9, active ? HudTheme.Ink : HudTheme.Dim,
+                    FontStyle.Bold, TextAnchor.MiddleCenter));
+            }
+
             if (mag.Reloading)
-                HudTheme.Line(new Rect(right - 200f, bottom - 6f, 200f, 3f), 1f - Mathf.Clamp01(mag.ReloadLeft / 1.35f), HudTheme.Accent);
+                HudTheme.Line(new Rect(right - 200f, bottom - 6f, 200f, 3f),
+                    1f - Mathf.Clamp01(mag.ReloadLeft / Mathf.Max(0.05f, weapon.reloadSeconds)), HudTheme.Accent);
             else if (mag.Loaded == 0)
-                HudTheme.Text(new Rect(right - 220f, bottom - 14f, 220f, 18f), "[R] RECARREGAR",
+                HudTheme.Text(new Rect(right - 220f, bottom - 14f, 220f, 18f), "R  RECARREGAR",
                     HudTheme.Style(13, HudTheme.Danger, FontStyle.Bold, TextAnchor.MiddleRight));
+            else if (weapons.Aiming)
+                HudTheme.Text(new Rect(right - 260f, bottom - 14f, 260f, 18f), "1-3  TROCAR DE ARMA",
+                    HudTheme.Style(12, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
             GUI.color = old;
         }
 
