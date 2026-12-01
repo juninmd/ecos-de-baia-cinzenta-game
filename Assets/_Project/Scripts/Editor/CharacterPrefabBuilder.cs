@@ -28,6 +28,10 @@ namespace Ecos.Editor
         private const string MatDir = "Assets/_Project/Materials/Characters";
         public const string PlayerPrefab = "Assets/_Project/Prefabs/Gabo_Visual.prefab";
         public const string EnemyPrefab = "Assets/_Project/Prefabs/Capanga_Visual.prefab";
+        public const string BossPrefab = "Assets/_Project/Prefabs/Chefe_Visual.prefab";
+
+        /// <summary>Camada de roupa/equipamento por personagem: silhueta e cor, não só o manequim.</summary>
+        private enum Look { Player, Enemy, Boss }
 
         static CharacterPrefabBuilder()
         {
@@ -41,7 +45,7 @@ namespace Ecos.Editor
         /// <summary>Cria os prefabs se ainda não existirem. Seguro chamar várias vezes (ex.: antes de montar a cena).</summary>
         public static bool EnsureCharacterPrefabs()
         {
-            if (File.Exists(PlayerPrefab) && File.Exists(EnemyPrefab) && ControllerUpToDate()) return true;
+            if (File.Exists(PlayerPrefab) && File.Exists(EnemyPrefab) && File.Exists(BossPrefab) && ControllerUpToDate()) return true;
             return Build();
         }
 
@@ -78,12 +82,14 @@ namespace Ecos.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(PlayerPrefab)!);
             Directory.CreateDirectory(MatDir);
             SavePrefab(model, controller, PlayerPrefab,
-                Mat("Gabo_Sobretudo", new Color(0.17f, 0.16f, 0.15f), 0.28f), true);
+                Mat("Gabo_Sobretudo", new Color(0.11f, 0.11f, 0.12f), 0.12f), Look.Player, true);
             SavePrefab(model, controller, EnemyPrefab,
-                Mat("Capanga_Roupa", new Color(0.22f, 0.12f, 0.12f), 0.25f), false);
+                Mat("Capanga_Roupa", new Color(0.18f, 0.11f, 0.11f), 0.14f), Look.Enemy);
+            SavePrefab(model, controller, BossPrefab,
+                Mat("Chefe_Roupa", new Color(0.16f, 0.08f, 0.09f), 0.18f), Look.Boss);
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[Ecos] Personagens gerados: Gabo_Visual, Capanga_Visual e Humanoid_Base.controller.");
+            Debug.Log("[Ecos] Personagens gerados: Gabo_Visual, Capanga_Visual, Chefe_Visual e Humanoid_Base.controller.");
             return true;
         }
 
@@ -268,7 +274,8 @@ namespace Ecos.Editor
 
         // ---------- Prefabs ----------
 
-        private static void SavePrefab(GameObject model, RuntimeAnimatorController controller, string path, Material mat, bool fedora = false)
+        private static void SavePrefab(GameObject model, RuntimeAnimatorController controller, string path,
+            Material mat, Look look, bool fedora = false)
         {
             var go = (GameObject)Object.Instantiate(model);
             go.name = Path.GetFileNameWithoutExtension(path);
@@ -284,9 +291,84 @@ namespace Ecos.Editor
                 r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
             foreach (var col in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
             if (fedora) AddFedora(go);
+            AddGear(go, look);
 
             PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
+        }
+
+        // ---------- Roupa e equipamento (silhueta) ----------
+
+        /// <summary>
+        /// Veste o manequim com primitivas presas aos ossos: sobretudo, gola, coldre, colete, touca,
+        /// casaco do chefe. Cor e silhueta é o que se lê a 10 m de distância — sem arte nova.
+        /// </summary>
+        private static void AddGear(GameObject root, Look look)
+        {
+            var pelvis = Bone(root, "pelvis");
+            var chest = Bone(root, "spine_03") ?? Bone(root, "spine_02");
+            var neck = Bone(root, "neck_01");
+            var head = Bone(root, "Head");
+
+            var coat = Mat("Gabo_Sobretudo", new Color(0.11f, 0.11f, 0.12f), 0.12f);
+            var leather = Mat("Coldre_Couro", new Color(0.13f, 0.10f, 0.08f), 0.3f);
+            var vest = Mat("Capanga_Colete", new Color(0.14f, 0.12f, 0.10f), 0.22f);
+            var beanie = Mat("Capanga_Touca", new Color(0.10f, 0.11f, 0.13f), 0.15f);
+            var bossCoat = Mat("Chefe_Casaco", new Color(0.15f, 0.05f, 0.06f), 0.18f);
+
+            switch (look)
+            {
+                case Look.Player:
+                    Cloth(pelvis, "Sobretudo", new Vector3(0f, -0.12f, 0f), new Vector3(0.42f, 0.25f, 0.42f), coat);
+                    Cloth(chest, "Sobretudo - peito", Vector3.zero, new Vector3(0.38f, 0.2f, 0.38f), coat);
+                    Cloth(neck, "Gola", new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.04f, 0.22f), coat);
+                    Box(pelvis, "Coldre", new Vector3(0.22f, -0.04f, 0.02f), new Vector3(0.07f, 0.14f, 0.06f), leather);
+                    break;
+
+                case Look.Enemy:
+                    Cloth(chest, "Colete", Vector3.zero, new Vector3(0.4f, 0.2f, 0.4f), vest);
+                    if (head != null) Sphere(head, "Touca", new Vector3(0f, 0.05f, 0f), new Vector3(0.24f, 0.16f, 0.24f), beanie);
+                    Box(pelvis, "Bolsa", new Vector3(-0.22f, -0.06f, 0.05f), new Vector3(0.12f, 0.14f, 0.12f), leather);
+                    break;
+
+                case Look.Boss:
+                    Cloth(pelvis, "Casaco", new Vector3(0f, -0.1f, 0f), new Vector3(0.48f, 0.3f, 0.48f), bossCoat);
+                    Cloth(chest, "Casaco - peito", Vector3.zero, new Vector3(0.44f, 0.22f, 0.44f), bossCoat);
+                    Cloth(neck, "Gola alta", new Vector3(0f, 0.05f, 0f), new Vector3(0.26f, 0.06f, 0.26f), bossCoat);
+                    break;
+            }
+        }
+
+        private static Transform Bone(GameObject root, string name) =>
+            root.GetComponentsInChildren<Transform>(true)
+                .FirstOrDefault(t => t.name.Equals(name, System.StringComparison.OrdinalIgnoreCase));
+
+        private static GameObject Cloth(Transform bone, string name, Vector3 offset, Vector3 scale, Material mat) =>
+            Part(bone, PrimitiveType.Cylinder, name, offset, scale, mat);
+
+        private static GameObject Sphere(Transform bone, string name, Vector3 offset, Vector3 scale, Material mat) =>
+            Part(bone, PrimitiveType.Sphere, name, offset, scale, mat);
+
+        private static GameObject Box(Transform bone, string name, Vector3 offset, Vector3 scale, Material mat) =>
+            Part(bone, PrimitiveType.Cube, name, offset, scale, mat);
+
+        /// <summary>
+        /// Parte presa ao osso mas com eixo do mundo: o prefab é instanciado na origem sem rotação,
+        /// então "rotation = identity" põe o cilindro em pé mesmo com o osso torto no bind pose.
+        /// </summary>
+        private static GameObject Part(Transform bone, PrimitiveType type, string name,
+            Vector3 offset, Vector3 scale, Material mat)
+        {
+            if (bone == null) return null;
+            var go = GameObject.CreatePrimitive(type);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(bone, true);
+            go.transform.position = bone.position + offset;
+            go.transform.rotation = Quaternion.identity;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = mat;
+            return go;
         }
 
         private static void AddFedora(GameObject root)
@@ -301,7 +383,7 @@ namespace Ecos.Editor
             var brim = HatPart(PrimitiveType.Cylinder, "Fedora - aba", head, felt,
                 new Vector3(0f, 0.10f, 0f), new Vector3(0.42f, 0.006f, 0.42f));
             HatPart(PrimitiveType.Cylinder, "Fedora - copa", head, felt,
-                new Vector3(0f, 0.155f, 0f), new Vector3(0.24f, 0.055f, 0.24f));
+                new Vector3(0f, 0.15f, 0f), new Vector3(0.2f, 0.045f, 0.2f));
             HatPart(PrimitiveType.Cylinder, "Fedora - fita", head, band,
                 new Vector3(0f, 0.112f, 0f), new Vector3(0.245f, 0.012f, 0.245f));
             brim.transform.localRotation = Quaternion.identity;

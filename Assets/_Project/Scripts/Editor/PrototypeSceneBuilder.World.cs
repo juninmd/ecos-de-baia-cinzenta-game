@@ -40,6 +40,14 @@ namespace Ecos.Editor
             PointLight("Luz do galpão (fundo)", new Vector3(0f, 4.4f, 43f), new Color(1f, 0.6f, 0.32f), 3.4f, 12f);
             PointLight("Luz do galpão (porta)", new Vector3(0f, 3.6f, 30f), new Color(0.9f, 0.5f, 0.28f), 2.2f, 9f);
 
+            // Focos: dão volume e separam os personagens do fundo (chave quente + contraluz frio).
+            Spot("Foco da cena do crime", new Vector3(2.5f, 7f, 5f), Quaternion.Euler(70f, 10f, 0f),
+                new Color(1f, 0.82f, 0.6f), 120f, 20f, 55f);
+            Spot("Foco do galpão", new Vector3(0f, 7.4f, 36f), Quaternion.Euler(90f, 0f, 0f),
+                new Color(1f, 0.6f, 0.3f), 240f, 22f, 60f);
+            Spot("Contraluz do beco", new Vector3(0f, 5.2f, 18f), Quaternion.Euler(55f, 180f, 0f),
+                new Color(0.35f, 0.55f, 1f), 90f, 18f, 45f);
+
             Sign("Letreiro COMPRE AETERNA", "COMPRE FELICIDADE\nCOMPRE AETERNA", new Vector3(10.12f, 4.7f, 6f), 90f, new Color(1f, 0.3f, 0.7f));
             Sign("Letreiro penhores", "PENHORES 24H", new Vector3(-10.12f, 4.2f, 20f), -90f, new Color(0.3f, 0.95f, 1f));
             Block("Fundo do letreiro do galpão", new Vector3(0f, 4.55f, 27.62f), new Vector3(3.8f, 0.95f, 0.06f),
@@ -75,6 +83,22 @@ namespace Ecos.Editor
             l.range = range;
             l.shadows = LightShadows.None;
             l.transform.position = pos;
+            return l;
+        }
+
+        /// <summary>Foco (spot) com sombra macia: separa o personagem do fundo e dá volume à cena.</summary>
+        private static Light Spot(string name, Vector3 pos, Quaternion rotation, Color color,
+            float intensity, float range, float angle)
+        {
+            var l = new GameObject(name).AddComponent<Light>();
+            l.type = LightType.Spot;
+            l.color = color;
+            l.intensity = intensity;
+            l.range = range;
+            l.spotAngle = angle;
+            l.innerSpotAngle = angle * 0.55f;
+            l.shadows = LightShadows.Soft;
+            l.transform.SetPositionAndRotation(pos, rotation);
             return l;
         }
 

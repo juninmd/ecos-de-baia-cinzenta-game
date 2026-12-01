@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v15";
+        private const string SceneMarker = "_Capitulo01_v17";
 
         static PrototypeSceneBuilder()
         {
@@ -57,6 +57,7 @@ namespace Ecos.Editor
         /// <summary>Se a tarefa de assets criar este prefab (modelo animado do Gabo), ele substitui a cápsula.</summary>
         public const string PlayerVisualPrefab = Root + "/Prefabs/Gabo_Visual.prefab";
         public const string EnemyVisualPrefab = Root + "/Prefabs/Capanga_Visual.prefab";
+        public const string BossVisualPrefab = Root + "/Prefabs/Chefe_Visual.prefab";
 
         // Pontos-chave do roteiro (mundo). O Gabo entra pelo sul (z negativo) e avança para o norte.
         private static readonly Vector3 GaboStart = new(0f, 1f, -9f);
@@ -404,7 +405,7 @@ namespace Ecos.Editor
             if (boss) go.transform.localScale = Vector3.one * 1.3f;
 
             var color = boss ? new Color(0.35f, 0.1f, 0.15f) : new Color(0.25f, 0.28f, 0.32f);
-            AttachVisual(go, EnemyVisualPrefab, Mat(boss ? "Chefe" : "Capanga", color, 0.2f), "Untagged", -1f);
+            AttachVisual(go, boss ? BossVisualPrefab : EnemyVisualPrefab, Mat(boss ? "Chefe" : "Capanga", color, 0.2f), "Untagged", -1f);
 
             go.AddComponent<Health>().Configure(Team.Enemy, hp);
             go.AddComponent<Combatant>().Configure(name, boss);
