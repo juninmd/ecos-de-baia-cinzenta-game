@@ -22,7 +22,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
-| Armas em `ScriptableObject` (3 armas, recuo), decals, IA com NavMesh | — | Etapas 5 e 6 abaixo |
+| Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. Decals e IA com NavMesh seguem pendentes | seção 11 |
 
 Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
 duplicar daria dois donos para a mesma regra.
@@ -199,3 +199,27 @@ impulso vertical e a velocidade inicial que, com arrasto, percorre aquela distâ
   o `PlayerController` e o `MeleeCombat` fica `_busy` até levantar.
 - O mergulho em câmera lenta desconta do medidor de Foco (`FocusMeter.Drain`); sem saldo, o mergulho
   acontece em tempo normal. Assim o bullet time e o shootdodge disputam o mesmo recurso, como no MP3.
+
+## 11. Decisão: arsenal em `ScriptableObject`
+
+**Contexto.** A etapa 5 pedia escopeta e submetralhadora, mas `Pistol` era dona de tudo: números
+`[SerializeField]`, um carregador e um disparo. Duplicar a classe para cada arma daria três cópias da
+mesma regra de raycast.
+
+**Decisão.** `Combat/Arsenal` substitui `Pistol` como **dona do disparo** e carrega uma lista de
+`WeaponData` (assets gerados pelo `PrototypeSceneBuilder` em `Data/Weapons`): dano, cadência, bagos por
+tiro, alcance, queda de dano, dispersão, recuo, pente e reserva inicial. As contas ficam em
+`WeaponStats` (sem `MonoBehaviour`), testadas no EditMode.
+
+**Trocas.**
+- Uma classe para as três armas: a diferença vira dado. Escopeta = 8 bagos, cone de 3,4°, queda forte;
+  submetralhadora = automática, 780 tiros/min, dispersão que abre.
+- Cada arma tem o **seu** carregador (`Magazine[]`): trocar de arma guarda o pente pela metade em vez
+  de recarregar. A recarga só enche o que a reserva tem (`Magazine.LoadedAtReloadStart` + `SetLoaded`).
+- Dispersão é acumulada e recuperada com o tempo (`WeaponStats.Bloom/Recover`), então rajada longa
+  abre o cone e punir o gatilho travado.
+- O recuo empurra o `CameraTargetRig` (`AddRecoil`): a mira sobe e volta com o mouse, sem travar a câmera.
+- Sem `loadout` na cena (prefab solto, teste, tour antigo), o arsenal cria uma pistola padrão em
+  memória: nada quebra.
+- A troca é por teclas 1-3 e roda do mouse. Gamepad ainda não troca arma (o direcional já é item e
+  interação); fica para quando houver um `InputActions` próprio.

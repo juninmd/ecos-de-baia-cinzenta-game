@@ -37,7 +37,7 @@ namespace Ecos.Combat
         private Health _health;
         private LockOnTargeting _lockOn;
         private FocusAbility _focus;
-        private Pistol _pistol;
+        private Arsenal _weapons;
         private AnimatorBridge _anim;
         private bool _busy;
         private int _comboStep;
@@ -54,7 +54,7 @@ namespace Ecos.Combat
             _health = GetComponent<Health>();
             _lockOn = GetComponent<LockOnTargeting>();
             _focus = GetComponent<FocusAbility>();
-            _pistol = GetComponent<Pistol>();
+            _weapons = GetComponent<Arsenal>();
             _anim = new AnimatorBridge(GetComponentInChildren<Animator>());
             _health.Modifier = ModifyIncoming;
         }
@@ -70,7 +70,7 @@ namespace Ecos.Combat
         private void Update()
         {
             bool canAct = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove) && !_health.IsDead && !_mover.Downed;
-            bool aiming = (_pistol != null && _pistol.Aiming) || GameInput.AimHeld();
+            bool aiming = (_weapons != null && _weapons.Aiming) || GameInput.AimHeld();
             Blocking = canAct && !_busy && !aiming && GameInput.BlockHeld();
             _anim.Bool("Block", Blocking);
             _mover.MovementLocked = _busy || Blocking;
@@ -163,7 +163,7 @@ namespace Ecos.Combat
         private IEnumerator Dodge(Vector3? forcedDirection = null)
         {
             _busy = true;
-            bool dive = _pistol != null && _pistol.Aiming;
+            bool dive = _weapons != null && _weapons.Aiming;
             _nextDodge = dive
                 ? Time.time + dodgeCooldown + 0.75f
                 : Time.time + dodgeDuration + dodgeCooldown;

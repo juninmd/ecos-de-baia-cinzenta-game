@@ -141,7 +141,7 @@ namespace Ecos.Tools
             yield return Until(() => Combatant.All.Count(c => c.Alive && !c.IsBoss && Vector3.Distance(c.transform.position, _player.transform.position) < 3.5f) >= 2, 8f);
             yield return Wait(0.6f);
             yield return Shot("luta");
-            var pistol = _player.GetComponent<Pistol>();
+            var pistol = _player.GetComponent<Arsenal>();
             if (pistol != null)
             {
                 pistol.ForceAim = true;

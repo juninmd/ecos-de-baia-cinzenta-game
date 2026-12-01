@@ -11,7 +11,7 @@ namespace Ecos.Tools
         private IEnumerator ShotMechanics()
         {
             var melee = _player.GetComponent<MeleeCombat>();
-            var pistol = _player.GetComponent<Pistol>();
+            var pistol = _player.GetComponent<Arsenal>();
             var focus = _player.GetComponent<FocusAbility>();
 
             _player.Teleport(new Vector3(0f, 1f, 2.5f), Quaternion.identity);

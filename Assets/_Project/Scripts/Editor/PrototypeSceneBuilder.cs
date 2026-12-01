@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v6";
+        private const string SceneMarker = "_Capitulo01_v7";
 
         static PrototypeSceneBuilder()
         {
@@ -106,7 +106,7 @@ namespace Ecos.Editor
 
             var player = BuildPlayer(out var camTarget);
             var (tracerMat, sparkMat) = BuildFxMaterials();
-            player.GetComponent<Pistol>().Configure(tracerMat);
+            player.GetComponent<Arsenal>().Configure(tracerMat);
             var lockOn = player.GetComponent<LockOnTargeting>();
             var cutsceneCam = BuildCameras(player, camTarget, lockOn);
             BuildPostProcessing(player.GetComponent<FocusAbility>());
@@ -122,7 +122,7 @@ namespace Ecos.Editor
             var hud = systems.AddComponent<PrototypeHud>();
             hud.Configure(
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), lockOn,
-                player.GetComponent<Interactor>(), player.GetComponent<Pistol>());
+                player.GetComponent<Interactor>(), player.GetComponent<Arsenal>());
             hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
             hud.ConfigureLastStand(player.GetComponent<LastStand>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
@@ -162,6 +162,12 @@ namespace Ecos.Editor
             CreatePickup(FirstAidItem.Bandage, 1, new Vector3(5.5f, 0f, 15.5f));
             CreatePickup(FirstAidItem.Painkiller, 2, new Vector3(-5f, 0f, 27.5f));
             CreatePickup(FirstAidItem.Bandage, 1, new Vector3(6.5f, 0f, 38.5f));
+
+            // Munição: uma caixa por arma, onde a luta pede aquela arma.
+            CreateAmmo("Munição da escopeta (beco)", new Vector3(3.6f, 0f, 16f), 1, 10);
+            CreateAmmo("Munição da submetralhadora (beco)", new Vector3(-3.4f, 0f, 18.5f), 2, 45);
+            CreateAmmo("Munição da pistola (galpão)", new Vector3(4.2f, 0f, 34.5f), 0, 24);
+            CreateAmmo("Munição da escopeta (galpão)", new Vector3(-4.4f, 0f, 40.5f), 1, 10);
 
             // Ação: barreira, checkpoints, capangas, gatilho da arena e o chefe
             var barrier = BuildBarrier();
@@ -247,7 +253,8 @@ namespace Ecos.Editor
                     "Audio/SFX/Footsteps/metal_steps_16.ogg", "Audio/SFX/Footsteps/metal_steps_20.ogg",
                     "Audio/SFX/Footsteps/metal_steps_24.ogg"));
             player.AddComponent<MeleeCombat>();
-            player.AddComponent<Pistol>();
+            player.AddComponent<Arsenal>();
+            SetLoadout(player.GetComponent<Arsenal>(), EnsureWeaponData());
             player.AddComponent<Interactor>();
             player.AddComponent<FirstAidKit>();
             player.AddComponent<LastStand>();
@@ -339,7 +346,7 @@ namespace Ecos.Editor
 
             var explore = VirtualCamera("CM Explorar", camTarget, 50f, 4.3f, 0.85f, 10);
             var combat = VirtualCamera("CM Combate", camTarget, 47f, 5.1f, 0.65f, 5);
-            player.AddComponent<CameraTargetRig>().Configure(camTarget, explore, combat, lockOn, player.GetComponent<Pistol>());
+            player.AddComponent<CameraTargetRig>().Configure(camTarget, explore, combat, lockOn, player.GetComponent<Arsenal>());
 
             var cutscene = new GameObject("CM Cutscene").AddComponent<CinemachineCamera>();
             cutscene.Priority = -1;
@@ -501,6 +508,78 @@ namespace Ecos.Editor
             string parent = Path.GetDirectoryName(path)!.Replace('\\', '/');
             EnsureFolder(parent);
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
+        }
+
+        /// <summary>As três armas do capítulo, em assets ajustáveis sem recompilar.</summary>
+        private static WeaponData[] EnsureWeaponData()
+        {
+            var pistol = WeaponAsset("Pistola45", w =>
+            {
+                w.displayName = "Pistola .45";
+                w.shortName = "PST";
+                w.damage = 26f; w.pellets = 1; w.range = 60f; w.roundsPerMinute = 270f;
+                w.automatic = false; w.magazineSize = 12; w.reloadSeconds = 1.35f; w.startReserve = 60;
+                w.baseSpreadDegrees = 0.7f; w.spreadPerShot = 0.9f; w.maxSpreadDegrees = 6f;
+                w.spreadRecoveryPerSecond = 8f; w.recoilPitch = 1.4f; w.recoilYaw = 0.35f;
+                w.impactForce = 5f; w.shake = 0.045f;
+                w.falloffStart = 25f; w.falloffEnd = 55f; w.falloffFloor = 0.72f;
+            });
+
+            var shotgun = WeaponAsset("Escopeta", w =>
+            {
+                w.displayName = "Escopeta curta";
+                w.shortName = "ESC";
+                w.damage = 15f; w.pellets = 8; w.range = 26f; w.roundsPerMinute = 68f;
+                w.automatic = false; w.magazineSize = 6; w.reloadSeconds = 2.4f; w.startReserve = 18;
+                w.baseSpreadDegrees = 3.4f; w.spreadPerShot = 1.8f; w.maxSpreadDegrees = 9f;
+                w.spreadRecoveryPerSecond = 5f; w.recoilPitch = 4.4f; w.recoilYaw = 1.1f;
+                w.impactForce = 14f; w.shake = 0.09f;
+                w.falloffStart = 6f; w.falloffEnd = 20f; w.falloffFloor = 0.25f;
+            });
+
+            var smg = WeaponAsset("Submetralhadora", w =>
+            {
+                w.displayName = "Submetralhadora";
+                w.shortName = "SMG";
+                w.damage = 15f; w.pellets = 1; w.range = 45f; w.roundsPerMinute = 780f;
+                w.automatic = true; w.magazineSize = 30; w.reloadSeconds = 1.9f; w.startReserve = 90;
+                w.baseSpreadDegrees = 1.4f; w.spreadPerShot = 0.5f; w.maxSpreadDegrees = 7f;
+                w.spreadRecoveryPerSecond = 9f; w.recoilPitch = 0.85f; w.recoilYaw = 0.45f;
+                w.impactForce = 3f; w.shake = 0.035f;
+                w.falloffStart = 10f; w.falloffEnd = 34f; w.falloffFloor = 0.45f;
+            });
+
+            AssetDatabase.SaveAssets();
+            return new[] { pistol, shotgun, smg };
+        }
+
+        /// <summary>Cria ou reescreve o asset da arma (o gerador é a fonte da verdade).</summary>
+        private static WeaponData WeaponAsset(string file, System.Action<WeaponData> setup)
+        {
+            string dir = Root + "/Data/Weapons";
+            EnsureFolder(dir);
+            string path = $"{dir}/{file}.asset";
+            var data = AssetDatabase.LoadAssetAtPath<WeaponData>(path);
+            if (data == null)
+            {
+                data = ScriptableObject.CreateInstance<WeaponData>();
+                AssetDatabase.CreateAsset(data, path);
+            }
+            setup(data);
+            EditorUtility.SetDirty(data);
+            return data;
+        }
+
+        /// <summary>Grava o arsenal no componente do jogador (array serializado na cena).</summary>
+        private static void SetLoadout(Arsenal arsenal, WeaponData[] loadout)
+        {
+            var so = new SerializedObject(arsenal);
+            var prop = so.FindProperty("loadout");
+            if (prop == null) return;
+            prop.arraySize = loadout.Length;
+            for (int i = 0; i < loadout.Length; i++)
+                prop.GetArrayElementAtIndex(i).objectReferenceValue = loadout[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static (Material tracer, Material spark) BuildFxMaterials() =>

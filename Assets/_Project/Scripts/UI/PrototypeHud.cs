@@ -19,7 +19,7 @@ namespace Ecos.UI
         [SerializeField] private FocusAbility focus;
         [SerializeField] private LockOnTargeting lockOn;
         [SerializeField] private Interactor interactor;
-        [SerializeField] private Pistol pistol;
+        [SerializeField] private Arsenal weapons;
 
         private bool _showCaseFile;
         private bool _showHelp = true;
@@ -37,13 +37,13 @@ namespace Ecos.UI
         public bool ShowCaseFile { get => _showCaseFile; set => _showCaseFile = value; }
 
         public void Configure(Health health, FocusAbility focusAbility, LockOnTargeting lockOnTargeting,
-            Interactor interactorComponent, Pistol pistolComponent)
+            Interactor interactorComponent, Arsenal arsenal)
         {
             playerHealth = health;
             focus = focusAbility;
             lockOn = lockOnTargeting;
             interactor = interactorComponent;
-            pistol = pistolComponent;
+            weapons = arsenal;
         }
 
         private void Start()
@@ -52,7 +52,7 @@ namespace Ecos.UI
             _helpUntil = _startedAt + 24f;
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded += OnClue;
             if (playerHealth != null) playerHealth.Damaged += OnPlayerDamaged;
-            if (pistol != null) pistol.Shot += OnShot;
+            if (weapons != null) weapons.Shot += OnShot;
             if (firstAid != null) firstAid.Changed += OnFirstAid;
             if (CheckpointManager.Instance != null) CheckpointManager.Instance.Recorded += OnCheckpoint;
         }
@@ -61,7 +61,7 @@ namespace Ecos.UI
         {
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded -= OnClue;
             if (playerHealth != null) playerHealth.Damaged -= OnPlayerDamaged;
-            if (pistol != null) pistol.Shot -= OnShot;
+            if (weapons != null) weapons.Shot -= OnShot;
             if (firstAid != null) firstAid.Changed -= OnFirstAid;
             if (CheckpointManager.Instance != null) CheckpointManager.Instance.Recorded -= OnCheckpoint;
         }

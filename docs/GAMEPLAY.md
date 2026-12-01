@@ -65,10 +65,12 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - Falha: morte normal. O jogo nunca "perdoa" duas vezes seguidas.
 - Durante a queda o Gabo não anda nem golpeia, mas mira e atira.
 
-### 3.4 Armas (`Combat/Weapons`, etapa 5)
-- Três armas com `WeaponData` (ScriptableObject): pistola .45, escopeta de cano curto, submetralhadora.
-- Recuo por tiro, dispersão que abre e fecha, recarregar cancela ao trocar de arma, munição reserva.
-- Escopeta: 8 bagos, queda de dano por distância. Submetralhadora: automática, recuo em leque.
+### 3.4 Armas (`Combat/Arsenal` + `WeaponData`)
+- Três armas em asset: pistola .45, escopeta curta e submetralhadora (troca em 1/2/3 ou roda do mouse).
+- Cada arma tem pente e **reserva próprios**; a recarga só enche o que a reserva tem, e trocar guarda o pente.
+- Dispersão abre por tiro e fecha com o tempo; recuo empurra a câmera para cima e volta com o mouse.
+- Escopeta: 8 bagos de 15, queda de dano de 6 m a 20 m (até 25%). Submetralhadora: automática, 780 tiros/min.
+- Caixas de munição no cenário repõem uma arma específica (E).
 
 ### 3.5 Inimigos armados (`Combat/EnemySquad`, etapa 6)
 - Cobertura, tiro em rajada com aviso, flanqueio quando o Gabo se esconde, recuo quando o grupo cai.
@@ -93,7 +95,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | --- | --- |
 | Último recurso | ✅ implementado (`LastStand` + HUD + câmera) |
 | Shootdodge 2.0 (no chão, 360°, levantar) | ✅ implementado (`DiveMath` + `PlayerController.StartDive`) |
-| Armas em `ScriptableObject` | 🚧 em andamento |
+| Armas em `ScriptableObject` | ✅ implementado (`Arsenal` + `WeaponData` + `WeaponStats`) |
 | Inimigos armados com cobertura | 🚧 em andamento |
 | Arenas que ensinam sem texto | 🚧 em andamento |
 
