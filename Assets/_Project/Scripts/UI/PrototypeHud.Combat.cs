@@ -13,7 +13,7 @@ namespace Ecos.UI
 
         private void DrawCrosshair()
         {
-            if (pistol == null || !pistol.Aiming) return;
+            if (weapons == null || !weapons.Aiming) return;
 
             float cx = Screen.width * 0.5f;
             float cy = Screen.height * 0.5f;
@@ -33,7 +33,7 @@ namespace Ecos.UI
                 HudTheme.Border(x, c);
             }
 
-            if (pistol.Reloading)
+            if (weapons.Reloading)
             {
                 GUI.Label(new Rect(cx - 90f, cy + 28f, 180f, 18f), "RECARREGANDO",
                     HudTheme.Style(11, new Color(1f, 0.78f, 0.35f), FontStyle.Bold, TextAnchor.MiddleCenter));
@@ -42,23 +42,36 @@ namespace Ecos.UI
 
         private void DrawAmmo()
         {
-            if (pistol == null) return;
+            if (weapons == null || weapons.Current == null) return;
+            var weapon = weapons.Current;
+            var mag = weapons.Magazine;
+            if (mag == null) return;
 
-            var panel = new Rect(Screen.width - 194f, Screen.height - 100f, 172f, 62f);
+            var panel = new Rect(Screen.width - 214f, Screen.height - 112f, 192f, 76f);
             HudTheme.Panel(panel, 0.62f);
             HudTheme.AccentTick(panel, HudTheme.Accent);
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 7f, 120f, 14f), "PISTOLA .45", _tiny);
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 7f, 130f, 14f), weapon.displayName.ToUpperInvariant(), _tiny);
 
-            var mag = pistol.Magazine;
-            GUI.Label(new Rect(panel.x + 12f, panel.y + 22f, 150f, 26f), $"{mag.Loaded:00} / {mag.Size:00}",
-                HudTheme.Style(20, mag.Loaded == 0 ? HudTheme.Danger : HudTheme.Paper, FontStyle.Bold, TextAnchor.MiddleLeft));
+            // Slots 1..3 na direita do nome; o ativo fica aceso.
+            for (int i = 0; i < weapons.Loadout.Count && i < 3; i++)
+            {
+                bool active = i == weapons.Slot;
+                var chip = new Rect(panel.x + 140f + i * 16f, panel.y + 6f, 14f, 14f);
+                HudTheme.Fill(chip, active ? HudTheme.Accent : new Color(1f, 1f, 1f, 0.08f));
+                GUI.Label(chip, $"{i + 1}", HudTheme.Style(9, active ? HudTheme.Ink : HudTheme.Dim,
+                    FontStyle.Bold, TextAnchor.MiddleCenter));
+            }
+
+            GUI.Label(new Rect(panel.x + 12f, panel.y + 22f, 120f, 26f), $"{mag.Loaded:00} / {mag.Size:00}",
+                HudTheme.Style(20, mag.Loaded == 0 ? HudTheme.Danger : HudTheme.Paper, FontStyle.Bold));
+            GUI.Label(new Rect(panel.x + 120f, panel.y + 30f, 60f, 16f), $"×{weapons.Reserve:000}", _numeric);
 
             if (mag.Reloading)
-                HudTheme.Bar(new Rect(panel.x + 12f, panel.y + 51f, 148f, 4f),
-                    1f - Mathf.Clamp01(mag.ReloadLeft / 1.35f), HudTheme.Accent, 0);
+                HudTheme.Bar(new Rect(panel.x + 12f, panel.y + 58f, 168f, 4f),
+                    1f - Mathf.Clamp01(mag.ReloadLeft / Mathf.Max(0.05f, weapon.reloadSeconds)), HudTheme.Accent, 0);
             else
-                GUI.Label(new Rect(panel.x + 12f, panel.y + 47f, 150f, 12f),
-                    pistol.Aiming ? "[R] RECARREGAR · CLIQUE ATIRAR" : "[DIR] MIRAR", _tiny);
+                GUI.Label(new Rect(panel.x + 12f, panel.y + 54f, 168f, 14f),
+                    weapon.automatic ? "[1-3] TROCAR · SEGURE PARA ATIRAR" : "[1-3] TROCAR · CLIQUE ATIRAR", _tiny);
         }
 
         private void DrawLockOn()

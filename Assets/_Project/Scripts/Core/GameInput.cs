@@ -70,6 +70,28 @@ namespace Ecos.Core
         public static bool LightAttackPressed() =>
             MouseBtn(m => m.leftButton, false) || Pad(g => g.buttonWest, false);
 
+        /// <summary>Segurar o botão de ataque (submetralhadora automática).</summary>
+        public static bool LightAttackHeld() =>
+            MouseBtn(m => m.leftButton, true) || Pad(g => g.buttonWest, true);
+
+        /// <summary>Escolhe a arma pelo número (1, 2, 3).</summary>
+        public static bool WeaponSlotPressed(int slot)
+        {
+            var kb = Keyboard.current;
+            if (kb == null) return false;
+            return slot switch
+            {
+                0 => kb.digit1Key.wasPressedThisFrame,
+                1 => kb.digit2Key.wasPressedThisFrame,
+                2 => kb.digit3Key.wasPressedThisFrame,
+                _ => false
+            };
+        }
+
+        /// <summary>Próxima arma: roda do mouse.</summary>
+        public static bool WeaponCyclePressed() =>
+            Mouse.current != null && Mathf.Abs(Mouse.current.scroll.ReadValue().y) > 0.1f;
+
         /// <summary>Golpe forte: F / RB.</summary>
         public static bool HeavyAttackPressed() =>
             Key(k => k.fKey, false) || Pad(g => g.rightShoulder, false);

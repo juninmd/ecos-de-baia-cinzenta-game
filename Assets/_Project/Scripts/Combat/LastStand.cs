@@ -23,7 +23,7 @@ namespace Ecos.Combat
         private Health _health;
         private FirstAidKit _kit;
         private PlayerController _mover;
-        private Pistol _pistol;
+        private Arsenal _weapons;
         private CameraTargetRig _camera;
         private Phase _phase;
         private float _elapsed;
@@ -52,7 +52,7 @@ namespace Ecos.Combat
             _health = GetComponent<Health>();
             _kit = GetComponent<FirstAidKit>();
             _mover = GetComponent<PlayerController>();
-            _pistol = GetComponent<Pistol>();
+            _weapons = GetComponent<Arsenal>();
             _camera = GetComponent<CameraTargetRig>();
             _health.LethalGuard = Guard;
         }
@@ -88,7 +88,7 @@ namespace Ecos.Combat
             // O resto da rajada não mata durante a queda: a conta é só com quem deu o tiro fatal.
             _health.SetInvulnerable(LastStandMath.WindowSeconds);
             if (_mover != null) _mover.Downed = true;
-            if (_pistol != null) _pistol.AimLocked = true;
+            if (_weapons != null) _weapons.AimLocked = true;
             if (_camera != null)
             {
                 _camera.Downed = true;
@@ -140,7 +140,7 @@ namespace Ecos.Combat
             _target = null;
             _elapsed = 0f;
             if (_mover != null) _mover.Downed = false;
-            if (_pistol != null) _pistol.AimLocked = false;
+            if (_weapons != null) _weapons.AimLocked = false;
             if (_camera != null)
             {
                 _camera.Downed = false;

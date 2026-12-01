@@ -18,7 +18,7 @@ namespace Ecos.CameraRig
         [SerializeField] private CinemachineCamera exploreCamera;
         [SerializeField] private CinemachineCamera combatCamera;
         [SerializeField] private LockOnTargeting lockOn;
-        [SerializeField] private Pistol pistol;
+        [SerializeField] private Arsenal weapons;
         [SerializeField] private float sensitivity = 2.5f;
         [SerializeField] private Vector2 pitchLimits = new(-35f, 65f);
         [SerializeField] private float combatRadius = 8f;
@@ -62,13 +62,13 @@ namespace Ecos.CameraRig
         public Transform FocusTarget { get; set; }
 
         public void Configure(Transform target, CinemachineCamera explore, CinemachineCamera combat,
-            LockOnTargeting lockOnTargeting, Pistol pistolComponent)
+            LockOnTargeting lockOnTargeting, Arsenal arsenal)
         {
             cameraTarget = target;
             exploreCamera = explore;
             combatCamera = combat;
             lockOn = lockOnTargeting;
-            pistol = pistolComponent;
+            weapons = arsenal;
         }
 
         private void Start()
@@ -79,7 +79,7 @@ namespace Ecos.CameraRig
                 _yaw = cameraTarget.eulerAngles.y;
                 _targetHome = cameraTarget.localPosition;
             }
-            if (pistol == null) pistol = GetComponent<Pistol>();
+            if (weapons == null) weapons = GetComponent<Arsenal>();
             CacheCamera(exploreCamera, out _exploreFollow, out _exploreShoulder, out _exploreArm,
                 out _exploreDistance, out _exploreFov);
             CacheCamera(combatCamera, out _combatFollow, out _combatShoulder, out _combatArm,
@@ -102,7 +102,7 @@ namespace Ecos.CameraRig
 
             bool canLook = GameManager.Instance == null || GameManager.Instance.CanPlayerMove;
             Combatant locked = lockOn != null ? lockOn.Current : null;
-            bool aiming = pistol != null && pistol.Aiming;
+            bool aiming = weapons != null && weapons.Aiming;
 
             if (FocusTarget != null)
                 AimAt(FocusTarget.position + Vector3.up * 0.9f, lockOnTurnSpeed * 1.6f);
@@ -147,6 +147,16 @@ namespace Ecos.CameraRig
             float t = 1f - Mathf.Exp(-speed * Time.unscaledDeltaTime);
             _yaw = Mathf.LerpAngle(_yaw, e.y, t);
             _pitch = Mathf.LerpAngle(_pitch, Mathf.Clamp(NormalizePitch(e.x), -10f, 25f), t);
+        }
+
+        /// <summary>
+        /// Coice do tiro: empurra a mira para cima (pitch negativo) e para o lado. A câmera
+        /// continua respondendo ao mouse por cima do recuo.
+        /// </summary>
+        public void AddRecoil(float pitchKick, float yawKick)
+        {
+            _pitch = Mathf.Clamp(_pitch - pitchKick, pitchLimits.x, pitchLimits.y);
+            _yaw += yawKick;
         }
 
         private void UpdateDownedPose()

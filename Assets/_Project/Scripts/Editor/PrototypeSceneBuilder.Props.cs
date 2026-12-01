@@ -166,6 +166,37 @@ namespace Ecos.Editor
             return go;
         }
 
+        /// <summary>Caixa de munição: caixote pequeno com faixa âmbar, para repor uma arma específica.</summary>
+        private static GameObject CreateAmmo(string name, Vector3 pos, int slot, int rounds)
+        {
+            var go = new GameObject(name);
+            go.transform.position = pos;
+            var trigger = go.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.center = new Vector3(0f, 0.5f, 0f);
+            trigger.size = new Vector3(1.3f, 1.4f, 1.3f);
+            go.AddComponent<AmmoPickup>().Configure(slot, rounds);
+
+            var crate = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            crate.name = "Visual";
+            Object.DestroyImmediate(crate.GetComponent<Collider>());
+            crate.transform.SetParent(go.transform, false);
+            crate.transform.localPosition = new Vector3(0f, 0.16f, 0f);
+            crate.transform.localScale = new Vector3(0.36f, 0.3f, 0.26f);
+            crate.GetComponent<Renderer>().sharedMaterial = Mat("Caixa de munição", new Color(0.17f, 0.2f, 0.16f), 0.3f);
+
+            var band = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            band.name = "Faixa";
+            Object.DestroyImmediate(band.GetComponent<Collider>());
+            band.transform.SetParent(crate.transform, false);
+            band.transform.localScale = new Vector3(1.04f, 0.16f, 1.04f);
+            band.GetComponent<Renderer>().sharedMaterial = Mat("Faixa de munição", new Color(0.92f, 0.66f, 0.2f), 0.4f);
+
+            PointLight("Brilho da munição", pos + Vector3.up * 0.4f, new Color(0.95f, 0.72f, 0.3f), 0.55f, 1.8f)
+                .transform.SetParent(go.transform, true);
+            return go;
+        }
+
         /// <summary>Bloqueios de concreto e fita da polícia fechando o beco até a cena ser investigada.</summary>
         private static GameObject BuildBarrier()
         {
