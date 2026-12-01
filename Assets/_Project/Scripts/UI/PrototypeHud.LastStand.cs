@@ -9,7 +9,7 @@ namespace Ecos.UI
     /// </summary>
     public partial class PrototypeHud
     {
-        private LastStand _lastStand;
+        [SerializeField] private LastStand _lastStand;
 
         /// <summary>Liga o aviso ao componente do jogador (o gerador de cena faz isso).</summary>
         public void ConfigureLastStand(LastStand lastStand) => _lastStand = lastStand;

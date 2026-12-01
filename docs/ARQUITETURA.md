@@ -246,3 +246,27 @@ abre o grupo.
   o tiro: sem ele, levar dano de um capanga fora do enquadramento parece injusto.
 - Sem NavMesh ainda: o flanco é `Steer` (desvio de parede + separação). Quando o capítulo tiver
   geometria fechada de verdade, o NavMesh entra por baixo, sem mudar as regras.
+
+## 13. Decisão: o galpão em duas ondas, cobertura e dicas de uma vez
+
+**Contexto.** O capítulo testava tudo, mas em pedaços: a emboscada era corpo a corpo, o galpão era só
+o chefe. Faltava o miolo do Max Payne 3 — o tiroteio de cobertura, que é onde o bullet time, o
+shootdodge e as três armas fazem sentido juntos.
+
+**Decisão.** O gatilho da arena agora abre a **segunda onda** (três capangas armados, z 33–45) e o
+chefe só entra quando ela cai (`Cap01Director.Stage.WarehouseFight` → `BeginBoss`). O galpão ganhou
+pontos de **cobertura** (`Combat/CoverSpot`) atrás dos caixotes e barreiras que já existiam, e o beco
+ganhou dois caixotes novos. Dicas de uma vez só (`UI/TutorialHints` + `Chapter/HintDirector`) aparecem
+na primeira vez que cada mecânica é necessária.
+
+**Trocas.**
+- O chefe deixa de ser a primeira coisa que o jogador vê ao entrar no galpão: primeiro ele aprende a
+  se esconder de bala, depois enfrenta o corpo a corpo.
+- `CoverSpot` é um marcador de cena, não uma busca de cobertura em runtime: o gerador sabe onde estão
+  os obstáculos, então o ponto é exato e não custa física por quadro. Um capanga por ponto.
+- O capanga esconde → espia → atira → esconde (`EnemyGunner.CoverHiding`). Sem NavMesh, o caminho até
+  o ponto pode travar; por isso ele desiste depois de 3,5 s e volta para o flanco normal.
+- As dicas não são um menu: são uma linha no rodapé, com fade, disparada por estado (levou tiro de
+  longe, viu aviso de golpe, medidor cheio, vida baixa). Uma vez por partida, `HintMath` decide.
+- O tour de prints passou a limpar a onda antes da cutscene do chefe; sem isso ele esperaria uma
+  cutscene que não vem.

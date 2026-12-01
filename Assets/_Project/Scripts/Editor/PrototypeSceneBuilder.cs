@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v8";
+        private const string SceneMarker = "_Capitulo01_v10";
 
         static PrototypeSceneBuilder()
         {
@@ -127,6 +127,9 @@ namespace Ecos.Editor
             hud.ConfigureLastStand(player.GetComponent<LastStand>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<Tracers>().Configure(tracerMat);
+            systems.AddComponent<TutorialHints>();
+            systems.AddComponent<HintDirector>().Configure(
+                player.GetComponent<Health>(), player.GetComponent<FocusAbility>());
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(
                 Clips("Audio/SFX/Foley/knifeSlice.ogg", "Audio/SFX/Foley/knifeSlice2.ogg",
@@ -179,6 +182,14 @@ namespace Ecos.Editor
                 CreateEnemy("Capanga", new Vector3(0f, 1f, 21f), 40f, false),
                 CreateEnemy("Capanga armado", new Vector3(2.5f, 1f, 23.5f), 55f, false, gunner: true),
             };
+            // Segunda onda: o galpão é a aula de cobertura, e o chefe só entra quando ela cai.
+            var warehouse = new[]
+            {
+                CreateEnemy("Capanga armado", new Vector3(-5.4f, 1f, 34.5f), 55f, false, gunner: true),
+                CreateEnemy("Capanga armado", new Vector3(5.2f, 1f, 36.8f), 55f, false, gunner: true),
+                CreateEnemy("Capanga armado", new Vector3(-1.4f, 1f, 43.2f), 55f, false, gunner: true),
+            };
+            CreateCoverSpots();
             CreateCheckpoint("arena", new Vector3(0f, 1f, 28.5f));
             var arena = CreateTrigger("Gatilho - arena", new Vector3(0f, 1.5f, 30.5f), new Vector3(20.4f, 3f, 2f)); // largura do galpão: não dá para contornar
             var boss = CreateEnemy("O Vigia das Lentes", BossPos, 220f, true);
@@ -195,7 +206,7 @@ namespace Ecos.Editor
             boss.SetActive(false);
             pendrive.SetActive(false);
             new GameObject(SceneMarker).AddComponent<Cap01Director>()
-                .Configure(intro, ambush, bossCut, ending, pendrive, gang, boss, barrier, arena);
+                .Configure(intro, ambush, bossCut, ending, pendrive, gang, boss, barrier, arena, warehouse);
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -427,6 +438,27 @@ namespace Ecos.Editor
             box.isTrigger = true;
             box.size = new Vector3(16f, 3f, 1f);
             go.AddComponent<Checkpoint>().Configure(id);
+        }
+
+        /// <summary>Pontos de cobertura atrás dos caixotes e barreiras do galpão e do beco.</summary>
+        private static void CreateCoverSpots()
+        {
+            Vector3[] spots =
+            {
+                new(-4.6f, 0f, 38.2f),  // atrás do caixote da esquerda
+                new(4.6f, 0f, 33.5f),   // atrás do caixote da direita
+                new(-4.0f, 0f, 34.3f),  // atrás da barreira esquerda
+                new(4.0f, 0f, 37.3f),   // atrás da barreira direita
+                new(9.0f, 0f, 33.9f),   // atrás do caixote plástico
+                new(5.0f, 0f, 17.2f),   // beco: caixote novo da direita
+                new(-4.6f, 0f, 23.2f),  // beco: caixote novo da esquerda
+            };
+            foreach (var pos in spots)
+            {
+                var go = new GameObject("Cobertura");
+                go.transform.position = pos;
+                go.AddComponent<CoverSpot>();
+            }
         }
 
         private static TriggerZone CreateTrigger(string name, Vector3 pos, Vector3 size)

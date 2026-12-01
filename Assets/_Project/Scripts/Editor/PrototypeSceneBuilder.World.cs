@@ -18,16 +18,16 @@ namespace Ecos.Editor
         {
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.16f, 0.18f, 0.23f);
+            RenderSettings.ambientLight = new Color(0.2f, 0.22f, 0.27f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.08f, 0.1f, 0.14f);
-            RenderSettings.fogDensity = 0.038f;
+            RenderSettings.fogDensity = 0.032f;
 
             var moon = new GameObject("Luz da Lua").AddComponent<Light>();
             moon.type = LightType.Directional;
             moon.color = new Color(0.5f, 0.6f, 0.8f);
-            moon.intensity = 0.6f;
+            moon.intensity = 0.78f;
             moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(55f, -30f, 0f);
 
@@ -107,9 +107,9 @@ namespace Ecos.Editor
             main.prewarm = true;
             main.startLifetime = 0.9f;
             main.startSpeed = new ParticleSystem.MinMaxCurve(16f, 20f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.03f);
-            main.startColor = new Color(0.75f, 0.8f, 0.9f, 0.45f);
-            main.maxParticles = 8000;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.01f, 0.022f);
+            main.startColor = new Color(0.75f, 0.8f, 0.9f, 0.26f);
+            main.maxParticles = 6000;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
 
             var emission = ps.emission;
@@ -140,7 +140,7 @@ namespace Ecos.Editor
             main.startLifetime = 0.35f;
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.03f);
-            main.startColor = new Color(0.7f, 0.8f, 0.9f, 0.35f);
+            main.startColor = new Color(0.7f, 0.8f, 0.9f, 0.22f);
             main.gravityModifier = 1.4f;
             main.maxParticles = 1600;
             main.simulationSpace = ParticleSystemSimulationSpace.World;

@@ -35,8 +35,17 @@ namespace Ecos.Combat
         /// <summary>Quem derrubou o Gabo: é ele que precisa cair para o Gabo levantar.</summary>
         public Health Target => _target;
 
-        public string TargetName =>
-            _target != null && _target.TryGetComponent(out Combatant c) ? c.DisplayName : "o atirador";
+        public string TargetName
+        {
+            get
+            {
+                if (_target == null || !_target.TryGetComponent(out Combatant c)) return "o atirador";
+                string name = c.DisplayName;
+                bool hasArticle = name.StartsWith("O ") || name.StartsWith("A ")
+                    || name.StartsWith("Os ") || name.StartsWith("As ");
+                return hasArticle ? name : "o " + name;
+            }
+        }
 
         public float TimeLeft => LastStandMath.TimeLeft(_elapsed);
         public float Normalized => LastStandMath.Normalized(_elapsed);

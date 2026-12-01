@@ -30,6 +30,8 @@ namespace Ecos.UI
         private float _damageFlash;
         private float _startedAt;
         private float _hitMarkerUntil;
+        private float _hitFromAngle;
+        private float _hitAt;
 
         private GUIStyle _title, _body, _small, _tiny, _big, _center, _right, _numeric;
 
@@ -79,6 +81,12 @@ namespace Ecos.UI
             _damageFlash = Mathf.Clamp01(0.45f + dealt / 30f);
             CameraShake.Shake(0.045f + Mathf.Clamp01(dealt / 40f) * 0.07f, 0.18f);
             SfxBank.HitTaken();
+
+            if (info.Source == null || playerHealth == null) return;
+            Vector3 to = info.Source.transform.position - playerHealth.transform.position;
+            Transform view = Camera.main != null ? Camera.main.transform : playerHealth.transform;
+            _hitFromAngle = DamageDirection.ScreenAngle(view.forward, to);
+            _hitAt = Time.unscaledTime;
         }
 
         private void Update()
@@ -136,6 +144,7 @@ namespace Ecos.UI
             DrawAmmo();
             DrawFirstAid();
             DrawCombatPrompt();
+            DrawHints();
             if (focus != null && focus.Active) DrawFocusBadge();
             if (_showCaseFile) DrawCaseFile();
             if (_showHelp) DrawHelp();
@@ -178,7 +187,7 @@ namespace Ecos.UI
             float focusValue = focus != null ? focus.Meter.Normalized : 0f;
             var focusBar = new Rect(panel.x + 16f, panel.y + 76f, 292f, 7f);
             HudTheme.Bar(focusBar, focusValue, focus != null && focus.Active ? HudTheme.Focus : new Color(0.24f, 0.52f, 0.63f), 0);
-            GUI.Label(new Rect(focusBar.xMax - 120f, focusBar.y + 7f, 120f, 12f), "[CAPS] TEMPO", _tiny);
+            GUI.Label(new Rect(focusBar.xMax - 120f, focusBar.y + 7f, 120f, 12f), "TAB · TEMPO", _tiny);
         }
 
         private void DrawObjective()
@@ -205,9 +214,9 @@ namespace Ecos.UI
         {
             var panel = new Rect(Screen.width - 430f, 68f, 408f, 46f);
             HudTheme.Panel(panel, 0.55f);
-            GUI.Label(new Rect(panel.x + 8f, panel.y + 5f, 392f, 16f), "[I] DOSSIÊ", _right);
+            GUI.Label(new Rect(panel.x + 8f, panel.y + 5f, 392f, 16f), "I · DOSSIÊ", _right);
             GUI.Label(new Rect(panel.x + 8f, panel.y + 23f, 392f, 16f),
-                "[CAPS] BULLET TIME   ·   [F1] CONTROLES", _right);
+                "TAB · BULLET TIME      F1 · CONTROLES", _right);
         }
 
         private void DrawInteraction()
@@ -271,8 +280,8 @@ namespace Ecos.UI
             GUI.Label(new Rect(panel.x + 14f, panel.y + 8f, 400f, 16f), "CONTROLES", _tiny);
             GUI.Label(new Rect(panel.x + 470f, panel.y + 8f, 156f, 16f), "F1 ESCONDE", _right);
             const string help =
-                "WASD andar · Ctrl correr · Espaço pular · Shift esquivar · Mouse câmera\n" +
-                "Botão dir. mirar · clique atirar · R recarregar · CapsLock bullet time\n" +
+                "WASD andar · Ctrl correr · Espaço pular · Shift esquivar (mirando: shootdodge)\n" +
+                "Botão dir. mirar · clique atirar · 1/2/3 trocar de arma · R recarregar · Tab bullet time\n" +
                 "Clique esq. golpe · F forte · V contra-ataque · Q defender · E examinar · I dossiê\n" +
                 "C analgésico (cura aos poucos) · B curativo (estanca o sangramento)";
             GUI.Label(new Rect(panel.x + 14f, panel.y + 26f, 610f, 76f),
