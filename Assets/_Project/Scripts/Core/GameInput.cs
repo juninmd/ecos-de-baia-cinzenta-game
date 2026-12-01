@@ -7,15 +7,24 @@ namespace Ecos.Core
     /// <summary>
     /// Leitura de input centralizada (Input System: teclado/mouse e gamepad).
     ///
-    /// Teclado: WASD mover · mouse câmera · Espaço pular · Shift esquivar · Ctrl correr
-    /// · botão direito mirar · botão esquerdo atirar/golpear · Tab bullet time · I dossiê
+    /// Teclado: WASD mover · mouse câmera · Espaço pular · Shift: toque esquiva, segurar corre
+    /// · botão direito mirar · botão esquerdo atirar/golpear · Caps/Tab bullet time · I dossiê
     /// · C analgésico · B curativo.
-    /// Gamepad: analógicos · A pular · B esquivar · X atacar/atirar · LT mirar · RT bullet time
-    /// · direcional ← analgésico · → curativo.
+    /// Gamepad: analógicos · A pular · B: toque esquiva, segurar corre · X atacar/atirar · LT mirar
+    /// · RT bullet time · direcional ← analgésico · → curativo.
     /// </summary>
     public static class GameInput
     {
         private static bool _rightTriggerWasDown;
+
+        /// <summary>Até quanto tempo segurando Shift / B ainda conta como toque (esquiva).</summary>
+        public const float TapTime = 0.2f;
+
+        private static int _evadeFrame = -1;
+        private static bool _evadeHeld, _evadeTap, _evadeDown;
+        private static float _evadeDownAt;
+        private static int _lookSkipFrames = 2;
+        private static CursorLockMode _lastLock;
 
         public static Vector2 Move()
         {
@@ -32,19 +41,44 @@ namespace Ecos.Core
             return Vector2.ClampMagnitude(v, 1f);
         }
 
-        public static Vector2 Look()
+        /// <summary>Pixels que o mouse andou neste quadro (já é por quadro: não multiplique pelo tempo).</summary>
+        public static Vector2 LookMouse()
         {
-            Vector2 v = Mouse.current != null ? Mouse.current.delta.ReadValue() * 0.1f : Vector2.zero;
-            // Warp do cursor ao travar o mouse pode vir gigante: limita para a câmera não dar um giro.
-            if (v.magnitude > 2.5f) v = v.normalized * 2.5f;
-            if (Gamepad.current != null) v += Gamepad.current.rightStick.ReadValue() * 2f;
-            return v;
+            if (Mouse.current == null) return Vector2.zero;
+            // Ao travar o cursor o primeiro delta vem gigante (o cursor "pula" para o centro): descarta.
+            if (Cursor.lockState != _lastLock) { _lastLock = Cursor.lockState; _lookSkipFrames = 2; }
+            if (_lookSkipFrames > 0) { _lookSkipFrames--; return Vector2.zero; }
+            return Vector2.ClampMagnitude(Mouse.current.delta.ReadValue(), 400f);
         }
 
-        /// <summary>Correr (segurar): Ctrl / L3. Shift ficou livre para a esquiva.</summary>
-        public static bool Sprint() =>
-            (Keyboard.current?.leftCtrlKey.isPressed ?? false)
-            || (Gamepad.current?.leftStickButton.isPressed ?? false);
+        /// <summary>Analógico direito, de -1 a 1 (vira graus por segundo na câmera).</summary>
+        public static Vector2 LookStick() =>
+            Gamepad.current != null ? Gamepad.current.rightStick.ReadValue() : Vector2.zero;
+
+        /// <summary>Correr (segurar): Shift / B segurados, ou Ctrl / L3.</summary>
+        public static bool Sprint()
+        {
+            TickEvade();
+            return (_evadeDown && Time.unscaledTime - _evadeDownAt >= TapTime)
+                || (Keyboard.current?.leftCtrlKey.isPressed ?? false)
+                || (Gamepad.current?.leftStickButton.isPressed ?? false);
+        }
+
+        /// <summary>
+        /// Shift / B: um botão, dois usos (como nos jogos de ação atuais).
+        /// Toque rápido esquiva ao soltar; segurar corre. Atualiza uma vez por quadro.
+        /// </summary>
+        private static void TickEvade()
+        {
+            if (_evadeFrame == Time.frameCount) return;
+            _evadeFrame = Time.frameCount;
+            bool down = Key(k => k.leftShiftKey, true) || Pad(g => g.buttonEast, true);
+            _evadeTap = false;
+            if (down && !_evadeHeld) _evadeDownAt = Time.unscaledTime;
+            if (!down && _evadeHeld && Time.unscaledTime - _evadeDownAt < TapTime) _evadeTap = true;
+            _evadeHeld = down;
+            _evadeDown = down;
+        }
 
         // ---- Movimento ----
 
@@ -56,8 +90,15 @@ namespace Ecos.Core
         public static bool JumpHeld() =>
             Key(k => k.spaceKey, true) || Pad(g => g.buttonSouth, true);
 
-        /// <summary>Esquivar (rolamento com invencibilidade): Shift / B.</summary>
-        public static bool DodgePressed() =>
+        /// <summary>Esquivar (rolamento com invencibilidade): toque em Shift / B.</summary>
+        public static bool DodgePressed()
+        {
+            TickEvade();
+            return _evadeTap;
+        }
+
+        /// <summary>Shift / B apertado neste quadro (o mergulho mirando sai na hora, sem esperar soltar).</summary>
+        public static bool EvadePressedNow() =>
             Key(k => k.leftShiftKey, false) || Pad(g => g.buttonEast, false);
 
         // ---- Combate ----

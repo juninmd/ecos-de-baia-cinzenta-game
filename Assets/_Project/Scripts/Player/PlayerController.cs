@@ -9,7 +9,9 @@ namespace Ecos.Player
     /// <summary>
     /// Movimento em terceira pessoa do Gabo, relativo à câmera, com pulo de verdade:
     /// gravidade, coyote time, buffer de comando, altura variável e controle no ar.
-    /// Com alvo travado, anda de lado olhando para o inimigo; mirando, encara a câmera.
+    /// Orientação (opção na pausa): no estilo "câmera" (padrão, Max Payne) o corpo encara para
+    /// onde a câmera olha e as pernas seguem o input — para trás ele recua, sem dar meia-volta;
+    /// no estilo "livre" vira para onde anda. Com alvo travado encara o inimigo; mirando, a câmera.
     /// Outros sistemas (luta, esquiva) podem travar o movimento ou empurrar o personagem.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
@@ -23,6 +25,8 @@ namespace Ecos.Player
         [SerializeField] private float acceleration = 22f;
         [SerializeField] private float deceleration = 28f;
         [SerializeField] private float turnSpeed = 720f;
+        [Tooltip("Quão rápido as pernas giram para a direção do passo (graus/s).")]
+        [SerializeField] private float legTurnSpeed = 540f;
         [Header("Pulo e gravidade")]
         [SerializeField] private float gravity = -22f;
         [SerializeField] private float pushStrength = 6f;
@@ -38,6 +42,11 @@ namespace Ecos.Player
         private CharacterController _controller;
         private LockOnTargeting _lockOn;
         private AnimatorBridge _anim;
+        private Transform _visual;
+        private Health _health;
+        private float _legYaw;
+        private bool _backward;
+        private float _locoDir = 1f;
         private float _verticalVelocity;
         private float _coyoteLeft;
         private float _jumpBufferLeft;
@@ -67,7 +76,10 @@ namespace Ecos.Player
         {
             _controller = GetComponent<CharacterController>();
             _lockOn = GetComponent<LockOnTargeting>();
-            _anim = new AnimatorBridge(GetComponentInChildren<Animator>());
+            var animator = GetComponentInChildren<Animator>();
+            _anim = new AnimatorBridge(animator);
+            _visual = animator != null && animator.transform != transform ? animator.transform : null;
+            _health = GetComponent<Health>();
             ResolveCamera();
         }
 
@@ -104,6 +116,9 @@ namespace Ecos.Player
             _coyoteLeft = 0f;
             _grounded = false;
             _jumping = false;
+            _legYaw = 0f;
+            _backward = false;
+            if (_visual != null) _visual.localRotation = Quaternion.identity;
             _anim.Trigger("Land"); // se o Animator estava no ar, volta ao chão
         }
 
@@ -132,15 +147,41 @@ namespace Ecos.Player
 
             if (canMove && JumpMath.CanJump(_grounded, _coyoteLeft, _jumpBufferLeft)) StartJump();
 
-            Vector3 forward = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized : Vector3.forward;
-            Vector3 right = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized : Vector3.right;
+            Vector3 forward = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized : transform.forward;
+            Vector3 right = cameraTransform ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized : transform.right;
             Vector3 direction = forward * input.y + right * input.x;
             if (direction.sqrMagnitude > 1f) direction.Normalize();
+            bool moving = direction.sqrMagnitude > 0.01f;
 
             Combatant target = _lockOn != null ? _lockOn.Current : null;
+            bool cameraStyle = GameSettings.Facing == FacingStyle.Camera;
+
+            // Para onde o corpo aponta: inimigo travado > mira > câmera (estilo câmera) > direção do passo.
+            Vector3 faceDir = target != null ? Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up)
+                : AimMode ? forward
+                : cameraStyle ? (moving ? forward : Vector3.zero)
+                : direction;
+            if (faceDir.sqrMagnitude > 0.001f && !MovementLocked)
+            {
+                Quaternion goalRotation = Quaternion.LookRotation(faceDir);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, goalRotation, turnSpeed * Time.deltaTime);
+            }
+
+            // Pernas: direção do passo no espaço do corpo. Corpo e passo alinhados = 0 (anda para frente).
+            bool strafing = target != null || AimMode || cameraStyle;
+            float legGoal = 0f;
+            if (strafing && moving && _grounded && !MovementLocked && !AimMode)
+            {
+                Vector3 local = transform.InverseTransformDirection(direction);
+                legGoal = LocomotionMath.LegYaw(local.x, local.z, _backward, out _backward);
+            }
+            else if (!moving) _backward = false;
+
+            bool sprint = GameInput.Sprint(); // lido todo quadro: também mede o toque/segurar do Shift
             float speed = AimMode ? aimSpeed
                 : target != null ? combatSpeed
-                : (GameInput.Sprint() && input.sqrMagnitude > 0.04f ? sprintSpeed : walkSpeed);
+                : (sprint && input.sqrMagnitude > 0.04f ? sprintSpeed : walkSpeed);
+            if (_backward) speed = LocomotionMath.BackwardSpeed(speed, walkSpeed);
 
             Vector3 goal = direction * speed;
             float rate = goal.sqrMagnitude > 0.01f ? acceleration : deceleration;
@@ -149,14 +190,9 @@ namespace Ecos.Player
             CurrentSpeed = _planarVelocity.magnitude;
             _anim.Float("Speed", CurrentSpeed);
 
-            Vector3 faceDir = AimMode && cameraTransform ? forward
-                : target != null ? Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up)
-                : direction;
-            if (faceDir.sqrMagnitude > 0.001f && !MovementLocked)
-            {
-                Quaternion goalRotation = Quaternion.LookRotation(faceDir);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, goalRotation, turnSpeed * Time.deltaTime);
-            }
+            _locoDir = Mathf.MoveTowards(_locoDir, _backward ? -1f : 1f, Time.deltaTime * 8f);
+            _anim.Float("LocoDir", _locoDir);
+            UpdateLegs(legGoal);
 
             UpdateVertical();
             _controller.Move((_planarVelocity + Vector3.up * _verticalVelocity) * Time.deltaTime + _externalMotion);
@@ -165,6 +201,17 @@ namespace Ecos.Player
             _grounded = _controller.isGrounded;
             if (!_wasGrounded && _grounded) TouchGround();
             if (_grounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
+        }
+
+        /// <summary>Gira só o modelo (filho) para a direção do passo; o corpo lógico continua encarando a câmera.</summary>
+        private void UpdateLegs(float goalYaw)
+        {
+            // Morto, o ragdoll é dono dos ossos: girar o pai teleportaria os corpos rígidos.
+            if (_visual == null || (_health != null && _health.IsDead)) return;
+            // Golpe e esquiva saem na direção do corpo: o modelo volta ao centro na hora.
+            if (MovementLocked) _legYaw = 0f;
+            else _legYaw = Mathf.MoveTowardsAngle(_legYaw, goalYaw, legTurnSpeed * Time.deltaTime);
+            _visual.localRotation = Quaternion.Euler(0f, _legYaw, 0f);
         }
 
         private void UpdateVertical()
@@ -196,6 +243,9 @@ namespace Ecos.Player
         {
             bool hard = _verticalVelocity < -6f;
             _jumping = false;
+            _legYaw = 0f;
+            _backward = false;
+            if (_visual != null) _visual.localRotation = Quaternion.identity;
             _anim.Trigger("Land");
             if (hard) CameraShake.Shake(0.035f, 0.14f);
             Landed?.Invoke(Mathf.Max(0f, -_verticalVelocity));
