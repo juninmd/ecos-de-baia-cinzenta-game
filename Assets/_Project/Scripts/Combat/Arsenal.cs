@@ -213,6 +213,10 @@ namespace Ecos.Combat
             bool hitSomeone = false;
             Vector3 end = origin + view.forward * Current.range;
 
+            // Um disparo de escopeta é UMA pancada: soma os bagos por alvo e aplica de uma vez.
+            // (Antes, a invencibilidade curta descartava quase todos os bagos do mesmo tiro.)
+            var pelletDamage = new Dictionary<Health, (float damage, Vector3 point, Vector3 direction)>();
+
             for (int pellet = 0; pellet < Mathf.Max(1, Current.pellets); pellet++)
             {
                 Vector3 dir = (view.forward
@@ -229,7 +233,10 @@ namespace Ecos.Combat
                 {
                     float damage = WeaponStats.Damage(Current.damage, hit.distance,
                         Current.falloffStart, Current.falloffEnd, Current.falloffFloor);
-                    target.TakeDamage(new DamageInfo(damage, AttackKind.Ranged, gameObject, dir) { Point = hit.point });
+                    if (pelletDamage.TryGetValue(target, out var sum))
+                        pelletDamage[target] = (sum.damage + damage, hit.point, dir);
+                    else
+                        pelletDamage[target] = (damage, hit.point, dir);
                     hitSomeone = true;
                 }
 
@@ -240,6 +247,10 @@ namespace Ecos.Combat
                 Impacts.Play(hit.point, hit.normal);
                 BulletHoles.Place(hit.point, hit.normal);
             }
+
+            foreach (var pair in pelletDamage)
+                pair.Key.TakeDamage(new DamageInfo(pair.Value.damage, AttackKind.Ranged, gameObject, pair.Value.direction)
+                    { Point = pair.Value.point });
 
             _bloom = WeaponStats.Bloom(_bloom, Current.spreadPerShot, Current.maxSpreadDegrees, Current.baseSpreadDegrees);
             if (_cameraRig != null)

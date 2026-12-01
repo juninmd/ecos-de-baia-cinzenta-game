@@ -72,6 +72,48 @@ namespace Ecos.Tools
             Debug.Log($"[Tour] {_videoFrame} quadros de vídeo em {dir}");
         }
 
+        /// <summary>
+        /// Mede tempo-para-matar de cada arma num alvo de treino a 8 m: mira forçada, dispara até cair e
+        /// registra o tempo. É medida no build, com a cadência, a invencibilidade curta e a recarga reais.
+        /// </summary>
+        private IEnumerator WeaponLab()
+        {
+            var arsenal = _player.GetComponent<Arsenal>();
+            if (arsenal == null) yield break;
+
+            _player.Teleport(new Vector3(0f, 1f, 2.5f), Quaternion.identity);
+            yield return Wait(0.4f);
+
+            for (int slot = 0; slot < arsenal.Loadout.Count; slot++)
+            {
+                arsenal.SelectSlot(slot);
+                yield return Wait(0.3f);
+
+                Vector3 at = _player.transform.position + _player.transform.forward * 8f;
+                if (Camera.main != null) at = Camera.main.transform.position + Camera.main.transform.forward * 8f;
+                at.y = 1f;
+                var target = TrainingTarget.Spawn(at, 60f);
+                arsenal.ForceAim = true;
+                yield return Wait(0.2f);
+
+                float start = Time.time;
+                int guard = 0;
+                while (target != null && target.Health != null && !target.Health.IsDead && guard++ < 900)
+                {
+                    arsenal.ForceFireRequested = true;
+                    yield return null;
+                }
+
+                string name = arsenal.Current != null ? arsenal.Current.displayName.Replace(" ", "_") : $"slot{slot}";
+                TourMetrics.Add($"ttk_s_{name}", Time.time - start);
+                arsenal.ForceAim = false;
+                yield return Wait(0.25f);
+                if (target != null) Destroy(target.gameObject);
+                yield return Wait(0.15f);
+            }
+            arsenal.SelectSlot(0);
+        }
+
         private IEnumerator Failsafe()
         {
             yield return new WaitForSecondsRealtime(240f);
@@ -81,6 +123,7 @@ namespace Ecos.Tools
 
         private IEnumerator Tour()
         {
+            float chapterStart = Time.realtimeSinceStartup;
             var go = GameObject.FindWithTag("Player");
             _player = go != null ? go.GetComponentInParent<PlayerController>() : null;
             _playerHealth = _player != null ? _player.GetComponent<Health>() : null;
@@ -105,6 +148,9 @@ namespace Ecos.Tools
             yield return Until(() => !cp.Playing, 10f);
             yield return Wait(1.5f);
             yield return Shot("exploracao");
+
+            // 1a. Laboratório de armas: mede tempo-para-matar de cada arma no build real.
+            yield return WeaponLab();
 
             // 1b. Mecânicas: pulo, esquiva, mira, tiro e bullet time.
             yield return ShotMechanics();
@@ -301,6 +347,8 @@ namespace Ecos.Tools
             yield return Shot("fim");
 
             Debug.Log($"[Tour] {_count} prints em {_dir}");
+            TourMetrics.Add("duracao_capitulo_s", Time.realtimeSinceStartup - chapterStart);
+            Debug.Log($"[Tour] {TourMetrics.Dump(_dir)} métricas em {Path.Combine(_dir, "metrics.txt")}");
             _recording = false;
             yield return null;
             Quit(0);

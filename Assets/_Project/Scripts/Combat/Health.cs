@@ -18,8 +18,8 @@ namespace Ecos.Combat
     {
         [SerializeField] private Team team = Team.Enemy;
         [SerializeField] private float maxHealth = 100f;
-        [Tooltip("Tempo de invencibilidade após levar um golpe.")]
-        [SerializeField] private float hitInvulnerability = 0.15f;
+        [Tooltip("Tempo de invencibilidade após levar um golpe. Curto: só evita dois danos no mesmo quadro.")]
+        [SerializeField] private float hitInvulnerability = 0.05f;
 
         private HealthPool _pool;
         private float _invulnerableUntil;

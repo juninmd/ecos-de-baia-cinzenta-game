@@ -36,7 +36,30 @@ caso eu escrevo "sem número" em vez de inventar.
 | Analgésico | recurso de cura (review da época) | **+35** a 9/s (~3,9 s), bolso de 8 | `FirstAid.PainkillerHeal/HealPerSecond` |
 | Curativo | — (não existe no MP3) | +10 e estanca sangramento | `FirstAid.BandageHeal` |
 
-## 3. Cobertura e leitura
+## 3. Medido no build (tour instrumentado, Unity 6000.6.11f1)
+
+Execução: `EcosDeBaiaCinzenta.exe -ecosTour Prints` gera `Prints/metrics.txt`. O laboratório de armas
+cria um alvo de treino (60 de vida, `Team.Enemy`) a 8 m, equipa cada arma, mira e dispara até cair —
+com cadência, invencibilidade curta e recarga reais.
+
+| Métrica | Medido | Como |
+| --- | --- | --- |
+| TTK pistola .45 (60 de vida, 8 m) | **0,457 s** (3 tiros) | WeaponLab + TrainingTarget |
+| TTK escopeta curta (60, 8 m) | **0,006 s** (um disparo) | 8 bagos somados por alvo |
+| TTK submetralhadora (60, 8 m) | **0,239 s** (~4 tiros) | automática, cadência real |
+| Duração do capítulo (tour) | **89,6 s** | do primeiro quadro ao fim, com teleportes e cutscenes puladas |
+
+**Dois defeitos que a medição pegou** (corrigidos no mesmo PR):
+- A escopeta contava **um bago por disparo**: a invencibilidade de 0,15 s descartava os outros sete. Agora os
+  bagos são somados por alvo e aplicados de uma vez — antes o alvo de 60 nunca caía com um tiro de perto.
+- A submetralhadora perdia metade dos tiros pela mesma invencibilidade (cadência 0,077 s < 0,15 s). O valor
+  passou a 0,05 s, que só evita dois danos no mesmo quadro.
+
+Esses números são do build, não do papel — e é por isso que eles divergem das contas da seção 2: a diferença
+entre "2 tiros × 26 de dano" e 0,457 s é o tempo real entre gatilhos, e entre "8 bagos × 15" e 0,006 s está o
+defeito que a medição revelou.
+
+## 4. Cobertura e leitura
 
 | Métrica | Max Payne 3 | Ecos (build atual) |
 | --- | --- | --- |
@@ -47,7 +70,7 @@ caso eu escrevo "sem número" em vez de inventar.
 | Aviso de golpe | sim (leitura de animação) | aviso amarelo 0,6 s + HUD; contra-ataque **V** |
 | Direção do tiro no HUD | sem equivalente documentado | arco de 1,4 s (`DamageDirection`) |
 
-## 4. O que NÃO está medido (e por que eu não afirmo vitória)
+## 5. O que NÃO está medido (e por que eu não afirmo vitória)
 
 1. **Sensação**: resposta ao mouse, peso do recuo, sensação de morte — só um humano sente. Nenhum número aqui
    prova "melhor".
@@ -58,7 +81,7 @@ caso eu escrevo "sem número" em vez de inventar.
 4. **Comparação visual lado a lado**: vídeo do jogo da Remedy é material protegido; não é redistribuível
    neste repositório público.
 
-## 5. Fontes consultadas
+## 6. Fontes consultadas
 
 - Max Payne Wiki (Fandom) — [Bullet Time](https://maxpayne.fandom.com/wiki/Bullet_Time),
   [Last Man Standing](https://maxpayne.fandom.com/wiki/Last_Man_Standing) (acesso por busca; o site bloqueia
