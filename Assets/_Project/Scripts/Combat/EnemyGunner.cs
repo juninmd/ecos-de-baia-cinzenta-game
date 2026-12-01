@@ -1,7 +1,6 @@
 using System.Collections;
 using Ecos.Audio;
 using Ecos.Core;
-using Ecos.Fx;
 using UnityEngine;
 
 namespace Ecos.Combat
@@ -218,23 +217,10 @@ namespace Ecos.Combat
         {
             Vector3 origin = transform.position + Vector3.up * 1.45f + transform.forward * 0.55f;
             Vector3 chest = Player.position + Vector3.up * 0.9f;
-            Vector3 aimDir = (chest - origin).normalized;
-            Vector3 right = Vector3.Cross(Vector3.up, aimDir).normalized;
-            Vector3 up = Vector3.Cross(aimDir, right);
             float radius = EnemyAim.MissRadius(FlatDistance(), index, baseSpreadDegrees, tightenPerShot, minSpreadDegrees);
-            Vector2 offset = Random.insideUnitCircle * radius;
-            Vector3 aim = chest + right * offset.x + up * offset.y;
-
+            Vector3 aim = Ballistics.Scatter(origin, chest, radius);
             SfxBank.Gunshot();
-            Vector3 end = aim;
-            if (Physics.Linecast(origin, aim, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore))
-            {
-                end = hit.point;
-                if (hit.collider.GetComponentInParent<Health>() is { } target && target.Team == Team.Player)
-                    target.TakeDamage(new DamageInfo(burstDamage, AttackKind.Ranged, gameObject, aimDir) { Point = hit.point });
-                Impacts.Play(hit.point, hit.normal);
-            }
-            Tracers.Draw(origin, end);
+            Ballistics.Shot(origin, aim, burstDamage, gameObject, Team.Enemy);
         }
 
         /// <summary>Vê o Gabo? A linha não pode parar em caixa, coluna ou parede.</summary>
@@ -242,8 +228,7 @@ namespace Ecos.Combat
         {
             Vector3 eye = transform.position + Vector3.up * 1.45f;
             Vector3 chest = Player.position + Vector3.up * 0.9f;
-            if (!Physics.Linecast(eye, chest, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore)) return true;
-            return hit.collider.GetComponentInParent<Health>() is { } target && target.Team == Team.Player;
+            return Ballistics.LineOfSight(eye, chest, Team.Player);
         }
     }
 }

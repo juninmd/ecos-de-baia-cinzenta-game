@@ -1,5 +1,6 @@
 using System.Collections;
 using Ecos.Combat;
+using Ecos.Player;
 using UnityEngine;
 
 namespace Ecos.Tools
@@ -59,6 +60,26 @@ namespace Ecos.Tools
                 yield return Shot("mergulho");
                 yield return Wait(0.4f);
                 pistol.ForceAim = false;
+            }
+
+            if (focus != null) focus.SetWanted(false);
+            yield return Wait(0.1f);
+
+            // Cobertura: encosta no contêiner e atira às cegas por cima.
+            var cover = _player.GetComponent<PlayerCover>();
+            if (cover != null)
+            {
+                _player.Teleport(new Vector3(-9.4f, 1f, 2.5f), Quaternion.LookRotation(Vector3.left));
+                yield return Wait(0.3f);
+                if (cover.TryEnter())
+                {
+                    yield return Wait(0.45f);
+                    yield return Shot("cobertura");
+                    if (pistol != null) pistol.ForceFireRequested = true;
+                    yield return Wait(0.16f);
+                    yield return Shot("tiro_cegas");
+                    cover.Exit();
+                }
             }
             if (focus != null) focus.SetWanted(false);
             yield return Wait(0.3f);

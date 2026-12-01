@@ -225,7 +225,23 @@ namespace Ecos.Tools
             yield return Until(() => boss == null || Vector3.Distance(boss.transform.position, _player.transform.position) < 3f, 8f);
             yield return Wait(0.5f);
             yield return Shot("chefe_luta");
-            if (boss != null) boss.Health.TakeDamage(new DamageInfo(9999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+            if (boss != null)
+            {
+                // Fase 2: deixa o chefe decidir sozinho (o log prova a rajada) e depois força uma
+                // para a foto — o disparo tem 0,05 s de faísca, não dá para esperar a sorte.
+                boss.Health.TakeDamage(new DamageInfo(130f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+                yield return Wait(2.4f);
+                yield return Shot("chefe_tiro");
+                if (boss.TryGetComponent(out BossBrain brain))
+                {
+                    int before = brain.ShotsFired;
+                    brain.ForceGunBurst();
+                    yield return Until(() => brain.ShotsFired > before, 2f);
+                    yield return Shot("chefe_tiro2"); // no mesmo quadro do disparo: o traçante aparece
+                }
+                yield return Wait(0.4f);
+                boss.Health.TakeDamage(new DamageInfo(9999f, AttackKind.Heavy, _player.gameObject, _player.transform.forward));
+            }
             yield return Wait(2.5f);
 
             // 5. Cabine telefônica e final

@@ -35,7 +35,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v11";
+        private const string SceneMarker = "_Capitulo01_v12";
 
         static PrototypeSceneBuilder()
         {
@@ -125,11 +125,12 @@ namespace Ecos.Editor
                 player.GetComponent<Interactor>(), player.GetComponent<Arsenal>());
             hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
             hud.ConfigureLastStand(player.GetComponent<LastStand>());
+            hud.ConfigureCover(player.GetComponent<PlayerCover>());
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<Tracers>().Configure(tracerMat);
             systems.AddComponent<TutorialHints>();
             systems.AddComponent<HintDirector>().Configure(
-                player.GetComponent<Health>(), player.GetComponent<FocusAbility>());
+                player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), player.GetComponent<PlayerCover>());
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(
                 Clips("Audio/SFX/Foley/knifeSlice.ogg", "Audio/SFX/Foley/knifeSlice2.ogg",
@@ -270,6 +271,7 @@ namespace Ecos.Editor
             player.AddComponent<Interactor>();
             player.AddComponent<FirstAidKit>();
             player.AddComponent<LastStand>();
+            player.AddComponent<PlayerCover>();
 
             camTarget = new GameObject("Alvo da Câmera").transform;
             camTarget.SetParent(player.transform, false);

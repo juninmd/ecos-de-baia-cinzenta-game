@@ -149,6 +149,9 @@ namespace Ecos.Core
         public static bool ReloadPressed() =>
             Key(k => k.rKey, false) || (Gamepad.current?.dpad.down.wasPressedThisFrame ?? false);
 
+        /// <summary>Entrar/sair da cobertura: X.</summary>
+        public static bool CoverPressed() => Key(k => k.xKey, false);
+
         /// <summary>Tomar analgésico (cura aos poucos): C / direcional para a esquerda.</summary>
         public static bool PainkillerPressed() =>
             Key(k => k.cKey, false) || (Gamepad.current?.dpad.left.wasPressedThisFrame ?? false);

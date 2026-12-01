@@ -87,6 +87,18 @@ Todos os números de ajuste vivem em constantes nomeadas ou campos `[SerializeFi
 - Vignette vermelho pulsando com vida baixa; dica de uma vez no rodapé quando a mecânica faz falta.
 - Todos os textos do HUD em tempo real (`unscaledTime`): no bullet time a interface não trava.
 
+### 3.7 Cobertura contextual (`Player/PlayerCover` + `CoverMath`)
+- **X** encosta no obstáculo à frente (parede, contêiner, barreira); o corpo fica de costas para ele e a câmera desce um pouco.
+- **A/D** desliza pela lateral (até 1,8 m para cada lado, com canto): é assim que se troca de ângulo sem sair da cobertura.
+- **Clique** atira **às cegas** por cima do obstáculo: a mira abre 4,5× (`CoverMath.BlindFireSpread`), então cobertura não vira sniper.
+- **X** de novo, puxar o analógico para trás ou pular sai.
+- Só superfície vertical com pelo menos 0,5 m conta: caixote baixo não esconde (o SphereCast pega a face, não o topo).
+
+### 3.8 O Vigia com arma (fase 2)
+- Abaixo de 50% de vida o chefe muda de postura e **o primeiro ataque é sempre uma rajada de 3 tiros** (9 de dano cada).
+- A rajada usa o mesmo erro dos capangas (`EnemyAim`) e a mesma bala física (`Ballistics`): dá para ler o aviso, mergulhar ou se esconder atrás de cobertura.
+- Depois disso ele alterna rajada, investida vermelha (só esquivando) e combo de corpo a corpo.
+
 ## 4. Fluxo do Capítulo 1
 
 Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não por texto.
@@ -97,7 +109,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | 2 | Cena do crime | investigação, dossiê, diálogo | três pistas em três direções diferentes |
 | 3 | Emboscada no beco | luta corpo a corpo, contra-ataque | dois capangas desarmados, corredor sem saída |
 | 4 | Galpão (cobertura) | tiro, cobertura, bullet time, shootdodge | caixas na altura do peito; 3 capangas armados em dois turnos; o chefe só entra quando o galpão cai |
-| 5 | O Vigia | chefe, golpe forte, analgésico | arena aberta, chefe com aviso vermelho |
+| 5 | O Vigia | chefe, golpe forte, analgésico, cobertura | arena aberta; fase 2 do chefe abre com rajada, então cobertura e esquiva voltam a valer |
 
 ## 5. Status
 
@@ -108,5 +120,7 @@ Cada trecho existe para testar uma mecânica e é anunciado pelo nível, não po
 | Armas em `ScriptableObject` | ✅ implementado (`Arsenal` + `WeaponData` + `WeaponStats`) |
 | Inimigos armados com cobertura | ✅ implementado (`EnemyGunner` + `EnemyAim`; cobertura por geometria) |
 | Arenas que ensinam sem texto | ✅ implementado (2ª onda no galpão, cobertura e dicas de uma vez) |
+| Cobertura contextual do jogador | ✅ implementado (`PlayerCover` + `CoverMath`, tiro às cegas) |
+| Chefe com fase de tiro | ✅ implementado (`BossBrain.GunBurst`, primeira ação da fase 2) |
 
 A tabela é atualizada no mesmo PR que muda a mecânica — se ela mente, o PR está errado.

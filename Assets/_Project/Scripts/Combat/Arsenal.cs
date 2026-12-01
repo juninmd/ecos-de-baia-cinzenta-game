@@ -65,6 +65,12 @@ namespace Ecos.Combat
         /// </summary>
         public bool AimLocked { get; set; }
 
+        /// <summary>
+        /// Na cobertura (X): o clique atira às cegas, por cima do obstáculo, com a mira aberta.
+        /// Quem liga/desliga é o <see cref="Ecos.Player.PlayerCover"/>.
+        /// </summary>
+        public bool Covered { get; set; }
+
         /// <summary>Material do traçante criado pelo gerador de cena (fica no build).</summary>
         public void Configure(Material tracer) => tracerMaterial = tracer;
 
@@ -122,13 +128,14 @@ namespace Ecos.Combat
 
             if (GameInput.ReloadPressed()) BeginReload();
 
+            bool canShoot = Aiming || Covered;
             bool wantsShot = ForceFireRequested
-                || (Aiming && (Current != null && Current.automatic ? GameInput.LightAttackHeld() : GameInput.LightAttackPressed()));
+                || (canShoot && (Current != null && Current.automatic ? GameInput.LightAttackHeld() : GameInput.LightAttackPressed()));
             ForceFireRequested = false;
             if (!wantsShot || Time.time < _nextShot) return;
 
             if (Magazine.Loaded <= 0) BeginReload();
-            else if (Aiming) Fire();
+            else if (canShoot) Fire();
         }
 
         private void HandleSwitchInput()
@@ -196,8 +203,12 @@ namespace Ecos.Combat
 
             Camera cam = Camera.main;
             Transform view = cam != null ? cam.transform : transform;
-            Vector3 origin = view.position + view.forward * 0.8f;
-            float radius = WeaponStats.ConeRadius(Spread);
+            // Na cobertura o tiro sai por cima do obstáculo e torto: é tiro às cegas, não mira.
+            Vector3 origin = Covered
+                ? transform.position + Vector3.up * 0.6f + view.forward * 0.5f
+                : view.position + view.forward * 0.8f;
+            float spreadDegrees = Covered ? CoverMath.BlindSpread(Spread) : Spread;
+            float radius = WeaponStats.ConeRadius(spreadDegrees);
             bool hitSomeone = false;
             Vector3 end = origin + view.forward * Current.range;
 
@@ -231,7 +242,6 @@ namespace Ecos.Combat
             _bloom = WeaponStats.Bloom(_bloom, Current.spreadPerShot, Current.maxSpreadDegrees, Current.baseSpreadDegrees);
             if (_cameraRig != null)
                 _cameraRig.AddRecoil(Current.recoilPitch, UnityEngine.Random.Range(-Current.recoilYaw, Current.recoilYaw));
-
             Flash(end);
             Shot?.Invoke(end, hitSomeone);
         }

@@ -180,6 +180,7 @@ namespace Ecos.UI
             DrawChecklist();
             DrawSaveNotice();
             DrawInteraction();
+            DrawCover();
             DrawLockOn();
             DrawBoss();
             DrawToast();

@@ -29,6 +29,7 @@ Controles (teclado / controle):
 | Câmera | Mouse | Analógico dir. |
 | Pular | Espaço | A |
 | Esquivar / **mergulhar mirando** (shootdodge) | Shift (toque) | B |
+| Cobertura (encostar, deslizar, tiro às cegas) | X | — |
 | Mirar | Botão direito | LT |
 | Atirar / golpe leve (combo de 3) | Clique esquerdo | X |
 | Golpe forte | F | RB |

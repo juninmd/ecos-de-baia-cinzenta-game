@@ -99,6 +99,12 @@ namespace Ecos.Player
         /// </summary>
         public bool Downed { get; set; }
 
+        /// <summary>
+        /// Na cobertura: o passo normal para, o corpo não gira (quem posiciona é o <see cref="Ecos.Player.PlayerCover"/>)
+        /// e o deslize lateral entra por <see cref="AddMotion"/>.
+        /// </summary>
+        public bool CoverMode { get; set; }
+
         /// <summary>Avisa quando o personagem toca o chão (som de impacto, poeira).</summary>
         public event Action<float> Landed;
 
@@ -187,7 +193,7 @@ namespace Ecos.Player
         {
             ResolveCamera();
             bool canMove = (GameManager.Instance == null || GameManager.Instance.CanPlayerMove)
-                           && !MovementLocked && !Downed && !Prone && !Diving;
+                           && !MovementLocked && !Downed && !Prone && !Diving && !CoverMode;
             Vector2 input = canMove ? GameInput.Move() : Vector2.zero;
 
             if (canMove && GameInput.JumpPressed()) RequestJump();
@@ -208,7 +214,7 @@ namespace Ecos.Player
 
             Combatant target = _lockOn != null ? _lockOn.Current : null;
             bool cameraStyle = GameSettings.Facing == FacingStyle.Camera;
-            bool canTurn = !MovementLocked && !Prone && !Diving;
+            bool canTurn = !MovementLocked && !Prone && !Diving && !CoverMode;
 
             // Para onde o corpo aponta: inimigo travado > mira > câmera (estilo câmera) > direção do passo.
             Vector3 faceDir = target != null ? Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up)

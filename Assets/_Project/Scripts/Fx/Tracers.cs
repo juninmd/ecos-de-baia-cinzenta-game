@@ -9,7 +9,7 @@ namespace Ecos.Fx
     public class Tracers : MonoBehaviour
     {
         private const int Max = 24;
-        private const float Seconds = 0.05f;
+        private const float Seconds = 0.07f;
 
         private static Tracers Instance;
 

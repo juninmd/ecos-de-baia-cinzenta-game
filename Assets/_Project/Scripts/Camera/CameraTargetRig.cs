@@ -50,6 +50,10 @@ namespace Ecos.CameraRig
         [SerializeField] private float diveRoll = 7f;
         [SerializeField] private float diveSharpness = 9f;
 
+        [Header("Cobertura")]
+        [Tooltip("Quanto o ponto de vista desce quando o Gabo encosta na cobertura.")]
+        [SerializeField] private float coverDrop = 0.28f;
+
         private CinemachineThirdPersonFollow _exploreFollow;
         private CinemachineThirdPersonFollow _combatFollow;
         private Vector3 _exploreShoulder, _combatShoulder;
@@ -59,6 +63,7 @@ namespace Ecos.CameraRig
         private float _combat; // 0 = explorando, 1 = combate (afastamento suave)
         private Vector3 _targetHome;
         private float _downedBlend;
+        private float _coverBlend;
         private float _diveBlend;
         private PlayerController _player;
 
@@ -67,6 +72,9 @@ namespace Ecos.CameraRig
 
         /// <summary>Olhar preso neste alvo (quem derrubou o Gabo), ignorando o mouse.</summary>
         public Transform FocusTarget { get; set; }
+
+        /// <summary>Na cobertura: o ponto de vista desce um pouco e a câmera fica mais rente.</summary>
+        public bool Covered { get; set; }
 
         public void Configure(Transform target, CinemachineCamera explore, CinemachineCamera combat,
             LockOnTargeting lockOnTargeting, Arsenal arsenal)
@@ -185,9 +193,12 @@ namespace Ecos.CameraRig
 
         private void UpdateDownedPose()
         {
-            float goal = Downed ? 1f : 0f;
-            _downedBlend = Mathf.MoveTowards(_downedBlend, goal, Time.unscaledDeltaTime * downedSharpness);
-            cameraTarget.localPosition = _targetHome - Vector3.up * (downedDrop * _downedBlend);
+            float down = Downed ? 1f : 0f;
+            _downedBlend = Mathf.MoveTowards(_downedBlend, down, Time.unscaledDeltaTime * downedSharpness);
+            float cover = Covered ? 1f : 0f;
+            _coverBlend = Mathf.MoveTowards(_coverBlend, cover, Time.unscaledDeltaTime * downedSharpness);
+            float drop = downedDrop * _downedBlend + coverDrop * _coverBlend;
+            cameraTarget.localPosition = _targetHome - Vector3.up * drop;
         }
 
         /// <summary>Aproxima a câmera do ombro e estreita o campo de visão ao mirar; afasta em combate.</summary>

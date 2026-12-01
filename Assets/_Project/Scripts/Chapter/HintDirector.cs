@@ -1,4 +1,5 @@
 using Ecos.Combat;
+using Ecos.Player;
 using Ecos.UI;
 using UnityEngine;
 
@@ -13,15 +14,17 @@ namespace Ecos.Chapter
     {
         [SerializeField] private Health player;
         [SerializeField] private FocusAbility focus;
+        [SerializeField] private PlayerCover cover;
 
         private bool _tookRangedHit;
         private bool _sawTelegraph;
 
-        public void Configure(Health playerHealth, FocusAbility focusAbility)
+        public void Configure(Health playerHealth, FocusAbility focusAbility, PlayerCover playerCover = null)
         {
             if (player != null) player.Damaged -= OnDamaged;
             player = playerHealth;
             focus = focusAbility;
+            cover = playerCover;
             if (player != null) player.Damaged += OnDamaged;
         }
 
@@ -47,6 +50,8 @@ namespace Ecos.Chapter
 
             if (!_sawTelegraph) _sawTelegraph = AnyTelegraph();
             if (_tookRangedHit) hints.Once("mergulho", "SOB FOGO: SHIFT + botão direito — o Gabo mergulha mirando");
+            if (cover != null && cover.CoverNearby)
+                hints.Once("cobertura", "X: cobertura — A/D desliza e o clique atira às cegas");
             if (_sawTelegraph) hints.Once("contra", "ELE AVISA ANTES: V contra-ataca · SHIFT esquiva");
             if (focus != null && focus.Meter.Normalized > 0.99f)
                 hints.Once("foco", "CAPS: bullet time — o mundo desacelera, a mira não");

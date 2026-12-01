@@ -1,4 +1,5 @@
 using System.Collections;
+using Ecos.Audio;
 using Ecos.Investigation;
 using UnityEngine;
 
@@ -22,7 +23,18 @@ namespace Ecos.Combat
         [Tooltip("Depois de cambalear, o chefe fica este tempo sem cambalear de novo.")]
         [SerializeField] private float poiseSeconds = 1.5f;
 
+        [Header("Tiro (fase 2)")]
+        [Tooltip("Primeiro ataque da fase 2 é sempre a rajada: o jogador aprende que agora tem tiro.")]
+        [SerializeField] private float gunDamage = 9f;
+        [SerializeField] private int gunShots = 3;
+        [SerializeField] private float gunSpacing = 0.16f;
+        [SerializeField] private float gunRange = 22f;
+
         private float _poiseUntil;
+        private bool _usedGun;
+
+        /// <summary>Tiros já disparados na rajada (o tour usa para fotografar no quadro do disparo).</summary>
+        public int ShotsFired { get; private set; }
 
         public int Phase { get; private set; } = 1;
         public bool WeaknessKnown => CaseFile.Instance != null && CaseFile.Instance.HasId(weaknessClueId);
@@ -57,8 +69,14 @@ namespace Ecos.Combat
 
         protected override IEnumerator AttackRoutine()
         {
-            bool charge = Phase == 2 && Random.value < 0.4f;
-            if (charge)
+            // Fase 2 abre com a rajada: o corpo a corpo vira pressão, e a cobertura/shoustdodge passam a valer.
+            bool gun = Phase == 2 && !_usedGun;
+            bool charge = !gun && Phase == 2 && Random.value < 0.4f;
+            if (gun)
+            {
+                yield return GunBurst();
+            }
+            else if (charge)
             {
                 yield return ChargeAttack();
             }
@@ -74,8 +92,52 @@ namespace Ecos.Combat
             yield return Recover(attackCooldown);
         }
 
+        /// <summary>
+        /// O Vigia saca a arma: avisa, atira três vezes e volta para o corpo a corpo. Mesmo erro dos
+        /// capangas (<see cref="EnemyAim"/>), então dá para ler o aviso, esquivar ou se esconder.
+        /// </summary>
+        private IEnumerator GunBurst()
+        {
+            Debug.Log($"[Chefe] rajada em t={Time.time:0.00}s (fase {Phase})");
+            Current = State.Telegraph;
+            Combatant.IsTelegraphing = true;
+            Anim.Trigger("Telegraph");
+            SetTint(telegraphColor);
+            yield return new WaitForSeconds(telegraphTime);
+            Combatant.IsTelegraphing = false;
+            ClearTint();
+
+            Current = State.Attack;
+            Anim.Trigger("Shoot");
+            Vector3 eye = transform.position + Vector3.up * 1.45f;
+            Vector3 chest = Player.position + Vector3.up * 0.9f;
+            for (int i = 0; i < gunShots; i++)
+            {
+                if (CanHit(gunRange) && Ballistics.LineOfSight(eye, chest, Team.Player))
+                {
+                    Vector3 aim = Ballistics.Scatter(eye, chest, EnemyAim.MissRadius(FlatDistance(), i));
+                    SfxBank.Gunshot();
+                    Ballistics.Shot(eye, aim, gunDamage, gameObject, Team.Enemy);
+                    ShotsFired++;
+                    Debug.Log($"[Chefe] tiro {i + 1}/{gunShots} em t={Time.time:0.00}s");
+                }
+                yield return new WaitForSeconds(gunSpacing);
+            }
+            _usedGun = true;
+            Current = State.Chase;
+        }
+
+        /// <summary>Dispara a rajada por código (tour de prints): não deixa o chefe preso em Attack.</summary>
+        public void ForceGunBurst()
+        {
+            if (Current == State.Dead) return;
+            if (Routine != null) StopCoroutine(Routine);
+            Routine = StartCoroutine(GunBurst());
+        }
+
         private IEnumerator ChargeAttack()
         {
+            Debug.Log($"[Chefe] investida em t={Time.time:0.00}s (fase {Phase})");
             Current = State.Telegraph;
             Combatant.IsDangerous = true;
             SetTint(dangerColor); // vermelho = não dá para defender nem contra-atacar

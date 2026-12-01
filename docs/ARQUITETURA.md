@@ -271,3 +271,25 @@ na primeira vez que cada mecânica é necessária.
   longe, viu aviso de golpe, medidor cheio, vida baixa). Uma vez por partida, `HintMath` decide.
 - O tour de prints passou a limpar a onda antes da cutscene do chefe; sem isso ele esperaria uma
   cutscene que não vem.
+
+## 14. Decisão: cobertura do jogador e o chefe armado
+
+**Contexto.** Os capangas usavam cobertura, o jogador não: o combate de cobertura do Max Payne 3 só
+existia de um lado. E o Vigia era só corpo a corpo — a fase 2 testava esquiva, não tiro.
+
+**Decisão.** `Player/PlayerCover` + `Player/CoverMath` (puro): X encosta no obstáculo à frente, A/D
+desliza, clique atira às cegas por cima e X sai. O `BossBrain` ganhou `GunBurst`: a primeira ação da
+fase 2 é sempre uma rajada, usando `Combat/Ballistics` (a mesma bala física dos capangas).
+
+**Trocas.**
+- O estado é do `PlayerController` (`CoverMode`), como `Downed`/`Prone`: o corpo para de andar e de
+  girar, mas a câmera continua livre. O deslize entra por `AddMotion`, no mesmo `Move` do
+  `CharacterController` — empurrar por fora atravessaria a parede.
+- A busca usa **SphereCast na altura do tronco** e recusa normal para cima: caixote baixo não
+  esconde quem está de pé. É o que faz barreira e contêiner valerem e o caixote de 0,6 m não.
+- O tiro às cegas multiplica a dispersão por 4,5 e sai de cima do obstáculo: sem isso, cobertura
+  viraria sniper de graça e o risco do combate desapareceria.
+- A câmera desce 0,28 m (`CameraTargetRig.Covered`) em vez de trocar de câmera: mesma linguagem do
+  Último Recurso, sem blend nem tranco.
+- `Ballistics` foi extraído para o chefe e o capanga usarem a mesma linha de tiro, o mesmo erro e o
+  mesmo traçante: uma regra, dois cérebros.
