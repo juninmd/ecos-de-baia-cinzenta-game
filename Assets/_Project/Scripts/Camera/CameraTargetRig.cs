@@ -1,5 +1,6 @@
 using Ecos.Combat;
 using Ecos.Core;
+using Ecos.Player;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -35,6 +36,14 @@ namespace Ecos.CameraRig
         [SerializeField] private float downedDrop = 0.52f;
         [SerializeField] private float downedSharpness = 6f;
 
+        [Header("Mergulho (shootdodge)")]
+        [Tooltip("A câmera abre o campo de visão no voo: a sensação de velocidade.")]
+        [SerializeField] private float diveFovKick = 7f;
+        [SerializeField] private float divePitchKick = 3.5f;
+        [Tooltip("Inclinação lateral da câmera (graus) para o lado do mergulho.")]
+        [SerializeField] private float diveRoll = 7f;
+        [SerializeField] private float diveSharpness = 9f;
+
         private CinemachineThirdPersonFollow _exploreFollow;
         private CinemachineThirdPersonFollow _combatFollow;
         private Vector3 _exploreShoulder, _combatShoulder;
@@ -43,6 +52,8 @@ namespace Ecos.CameraRig
         private float _pitch = 6f;
         private Vector3 _targetHome;
         private float _downedBlend;
+        private float _diveBlend;
+        private PlayerController _player;
 
         /// <summary>No chão: o ponto de vista desce até quase o asfalto.</summary>
         public bool Downed { get; set; }
@@ -62,6 +73,7 @@ namespace Ecos.CameraRig
 
         private void Start()
         {
+            _player = GetComponent<PlayerController>();
             if (cameraTarget != null)
             {
                 _yaw = cameraTarget.eulerAngles.y;
@@ -105,10 +117,25 @@ namespace Ecos.CameraRig
                 _pitch = Mathf.Clamp(_pitch - look.y * sensitivity * scale, pitchLimits.x, pitchLimits.y);
             }
 
-            cameraTarget.rotation = Quaternion.Euler(_pitch, _yaw, 0f);
+            UpdateDivePose();
+
+            float roll = 0f;
+            if (_diveBlend > 0.001f && _player != null)
+            {
+                float side = Vector3.Dot(_player.DiveDirection, cameraTarget.right);
+                roll = -diveRoll * _diveBlend * (side < 0f ? -1f : 1f);
+            }
+            cameraTarget.rotation = Quaternion.Euler(_pitch + divePitchKick * _diveBlend, _yaw, roll);
             UpdateDownedPose();
             UpdateCameraPriority(locked != null || FocusTarget != null || EnemyNearby());
-            UpdateAimPose(aiming);
+            UpdateAimPose(aiming, diveFovKick * _diveBlend);
+        }
+
+        /// <summary>No mergulho a câmera abre e inclina; ao levantar, volta.</summary>
+        private void UpdateDivePose()
+        {
+            bool diving = _player != null && _player.Diving;
+            _diveBlend = Mathf.MoveTowards(_diveBlend, diving ? 1f : 0f, Time.unscaledDeltaTime * diveSharpness);
         }
 
         /// <summary>Gira o alvo da câmera para um ponto, com a suavidade de quem olha.</summary>
@@ -130,13 +157,13 @@ namespace Ecos.CameraRig
         }
 
         /// <summary>Aproxima a câmera do ombro e estreita o campo de visão ao mirar.</summary>
-        private void UpdateAimPose(bool aiming)
+        private void UpdateAimPose(bool aiming, float fovOffset)
         {
             float t = 1f - Mathf.Exp(-zoomSharpness * Time.unscaledDeltaTime);
             Zoom(_exploreFollow, exploreCamera, aiming, t,
-                _exploreShoulder, _exploreArm, _exploreDistance, _exploreFov, 0.3f);
+                _exploreShoulder, _exploreArm, _exploreDistance, _exploreFov + fovOffset, 0.3f);
             Zoom(_combatFollow, combatCamera, aiming, t,
-                _combatShoulder, _combatArm, _combatDistance, _combatFov, 1f);
+                _combatShoulder, _combatArm, _combatDistance, _combatFov + fovOffset, 1f);
         }
 
         private void Zoom(CinemachineThirdPersonFollow follow, CinemachineCamera vcam, bool aiming, float t,
