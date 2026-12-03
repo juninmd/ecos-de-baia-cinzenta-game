@@ -118,6 +118,9 @@ namespace Ecos.Combat
                 if (_phase != Phase.Idle && !_health.IsDead) _phase = Phase.Idle;
                 return;
             }
+            // Pausa e dossiê não gastam a janela: ela é curta justamente para o jogador decidir,
+            // e quem abriu o menu voltava para "O GABO CAIU" sem ter atirado.
+            if (GameManager.Instance != null && GameManager.Instance.WorldFrozen) return;
             _elapsed += Time.unscaledDeltaTime; // a janela corre em tempo real, não no bullet time
             if (LastStandMath.TimedOut(_elapsed)) Resolve(false);
         }

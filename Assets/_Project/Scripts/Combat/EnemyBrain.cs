@@ -204,6 +204,7 @@ namespace Ecos.Combat
         /// </summary>
         protected bool CanHit(float range) =>
             PlayerHealth != null
+            && !PlayerHealth.IsDead // rajada em voo não continua pintando o cadáver atrás da tela de morte
             && !(GameManager.Instance != null && GameManager.Instance.WorldFrozen)
             && FlatDistance() <= range
             && Mathf.Abs(Player.position.y - transform.position.y) < 1.6f;

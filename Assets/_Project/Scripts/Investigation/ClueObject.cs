@@ -40,8 +40,9 @@ namespace Ecos.Investigation
         private void Collect()
         {
             _examining = false;
-            CaseFile.Instance?.Add(clue);
-            Debug.Log($"[Pista] {clue.title} — {clue.description}");
+            var caseFile = CaseFile.Instance;
+            if (caseFile != null) caseFile.Add(clue);
+            Debug.Log($"[Pista] {clue.title} - {clue.description}");
             if (disableAfterUse) enabled = false;
         }
     }

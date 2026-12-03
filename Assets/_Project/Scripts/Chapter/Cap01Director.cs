@@ -66,6 +66,8 @@ namespace Ecos.Chapter
 
         private void OnDestroy()
         {
+            if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded -= OnClueAdded;
+            if (arenaTrigger != null) arenaTrigger.Entered -= OnArenaEntered;
             if (Instance == this) Instance = null;
         }
 

@@ -22,6 +22,11 @@ namespace Ecos.Investigation
             Instance = this;
         }
 
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+        }
+
         // Ids restaurados do save (as pistas voltam como ids até a cena carregar os assets).
         private readonly HashSet<string> _ids = new();
         public IReadOnlyCollection<string> ClueIds => _ids;

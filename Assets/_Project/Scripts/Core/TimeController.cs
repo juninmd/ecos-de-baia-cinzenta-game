@@ -37,6 +37,7 @@ namespace Ecos.Core
         private void OnDestroy()
         {
             if (Instance != this) return;
+            Instance = null; // mesma invariante dos outros singletons: não sobra referência morta
             Time.timeScale = 1f;
             Time.fixedDeltaTime = _baseFixedDelta;
         }

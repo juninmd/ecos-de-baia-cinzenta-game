@@ -36,7 +36,7 @@ namespace Ecos.UI
         private void DrawGrenadeWarning()
         {
             if (playerHealth == null) return;
-            var grenade = Grenade.Nearest(playerHealth.transform.position, 16f);
+            var grenade = Grenade.Nearest(playerHealth.transform.position, 16f, playerHealth.Team);
             if (grenade == null) return;
 
             float left = grenade.TimeLeft;

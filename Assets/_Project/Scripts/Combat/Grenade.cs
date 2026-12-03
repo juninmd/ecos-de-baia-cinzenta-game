@@ -39,6 +39,9 @@ namespace Ecos.Combat
         public bool HasExploded => _exploded;
         public float Radius => radius;
 
+        /// <summary>De quem é a granada: quem está no mesmo time não toma dano dela.</summary>
+        public Team Team => _team;
+
         /// <summary>Joga uma granada de <paramref name="from"/> para <paramref name="target"/>.</summary>
         public static Grenade ThrowAt(Vector3 from, Vector3 target, float flightSeconds, float fuse,
             GameObject thrower, Team team)
@@ -64,14 +67,15 @@ namespace Ecos.Combat
             return grenade;
         }
 
-        /// <summary>Granada viva mais perto de um ponto (o HUD e a cobertura usam).</summary>
-        public static Grenade Nearest(Vector3 from, float maxDistance)
+        /// <summary>Granada viva mais perto de um ponto (o HUD e a cobertura usam). Ignora as do time pedido.</summary>
+        public static Grenade Nearest(Vector3 from, float maxDistance, Team? excluding = null)
         {
             Grenade best = null;
             float bestDistance = maxDistance * maxDistance;
             foreach (var grenade in Live)
             {
                 if (grenade == null || grenade._exploded) continue;
+                if (excluding.HasValue && grenade._team == excluding.Value) continue;
                 float d = (grenade.transform.position - from).sqrMagnitude;
                 if (d >= bestDistance) continue;
                 bestDistance = d;
