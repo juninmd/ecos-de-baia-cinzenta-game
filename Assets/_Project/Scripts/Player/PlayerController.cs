@@ -1,4 +1,5 @@
 using System;
+using Ecos.CameraRig;
 using Ecos.Combat;
 using Ecos.Core;
 using Ecos.Fx;
@@ -175,6 +176,9 @@ namespace Ecos.Player
             _legYaw = 0f;
             _backward = false;
             if (_visual != null) _visual.localRotation = Quaternion.identity;
+            // A câmera guarda o yaw dela: sem reancorar, o respawn volta olhando para onde ele morreu.
+            var rig = GetComponent<CameraTargetRig>();
+            if (rig != null) rig.SnapYaw(rotation.eulerAngles.y);
             Diving = false;
             Prone = false;
             _leftGround = false;
@@ -282,6 +286,8 @@ namespace Ecos.Player
             if (_grounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
 
             if (Diving && !_grounded) _leftGround = true;
+            // Teto baixo: o mergulho não sai do chão e o pouso nunca chega — sem isto o corpo travava deitado.
+            if (Diving && _grounded && Time.time >= _diveUntil) EnterProne();
             if (Prone && Time.time >= _proneUntil) StandUp();
         }
 
@@ -316,7 +322,7 @@ namespace Ecos.Player
         {
             if (_grounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
 
-            if (_jumping && !GameInput.JumpHeld() && _verticalVelocity > 0f)
+            if (!Diving && _jumping && !GameInput.JumpHeld() && _verticalVelocity > 0f)
             {
                 _verticalVelocity = JumpMath.CutJump(_verticalVelocity, jumpCut);
                 _jumping = false;
@@ -341,9 +347,13 @@ namespace Ecos.Player
         {
             bool hard = _verticalVelocity < -6f;
             _jumping = false;
-            _legYaw = 0f;
-            _backward = false;
-            if (_visual != null) _visual.localRotation = Quaternion.identity;
+            // Morto no ar, os ossos são do ragdoll: girar o pai teleportaria os corpos rígidos no pouso.
+            if (_health == null || !_health.IsDead)
+            {
+                _legYaw = 0f;
+                _backward = false;
+                if (_visual != null) _visual.localRotation = Quaternion.identity;
+            }
             _anim.Trigger("Land");
             if (hard) CameraShake.Shake(0.035f, 0.14f);
             Landed?.Invoke(Mathf.Max(0f, -_verticalVelocity));
