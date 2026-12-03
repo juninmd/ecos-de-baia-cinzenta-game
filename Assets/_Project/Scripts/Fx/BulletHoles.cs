@@ -46,6 +46,16 @@ namespace Ecos.Fx
             if (Instance == this) Instance = null;
         }
 
+        /// <summary>
+        /// Marca o impacto de um RaycastHit. Em corpo (Health) não cola: o decalque fica no mundo
+        /// e o personagem anda, então sobrava um disco preto flutuando na cena.
+        /// </summary>
+        public static void Place(RaycastHit hit)
+        {
+            if (hit.collider != null && hit.collider.GetComponentInParent<Ecos.Combat.Health>() != null) return;
+            Place(hit.point, hit.normal);
+        }
+
         /// <summary>Marca o impacto na superfície, alinhado pela normal.</summary>
         public static void Place(Vector3 point, Vector3 normal)
         {

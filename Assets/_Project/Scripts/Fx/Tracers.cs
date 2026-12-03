@@ -60,12 +60,12 @@ namespace Ecos.Fx
             line.SetPosition(0, from);
             line.SetPosition(1, to);
             line.enabled = true;
-            Instance._until[i] = Time.time + Seconds;
+            Instance._until[i] = Time.unscaledTime + Seconds;
         }
 
         private void Update()
         {
-            float now = Time.time;
+            float now = Time.unscaledTime;
             for (int i = 0; i < _lines.Length; i++)
                 if (_lines[i].enabled && now >= _until[i]) _lines[i].enabled = false;
         }

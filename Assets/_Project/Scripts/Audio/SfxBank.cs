@@ -20,6 +20,7 @@ namespace Ecos.Audio
         [SerializeField] private AudioClip[] reload = new AudioClip[0];
 
         private AudioSource _source;
+        private AudioSource _boomSource;
 
         public void Configure(AudioClip[] swingClips, AudioClip[] impactClips, AudioClip[] blockClips,
             AudioClip[] dodgeClips, AudioClip[] uiClips, AudioClip[] weaponClips, AudioClip[] reloadClips)
@@ -41,6 +42,13 @@ namespace Ecos.Audio
             _source.spatialBlend = 0f;
             _source.volume = 1f;
             _source.priority = 64;
+            // O estouro tem fonte própria: pitch é por AudioSource, então dividir a fonte com os
+            // tiros repitchava o som que já estava tocando (o tiro "derretia" no estrondo).
+            _boomSource = gameObject.AddComponent<AudioSource>();
+            _boomSource.playOnAwake = false;
+            _boomSource.spatialBlend = 0f;
+            _boomSource.volume = 1f;
+            _boomSource.priority = 64;
         }
 
         private void OnDestroy()
@@ -115,10 +123,10 @@ namespace Ecos.Audio
         /// </summary>
         public static void Explosion()
         {
-            if (Instance == null || Instance._source == null) return;
+            if (Instance == null || Instance._boomSource == null) return;
             _boom ??= BuildBoom(1.2f);
-            Instance._source.pitch = Mathf.Max(0.35f, SlowMotionAudio.Multiplier);
-            Instance._source.PlayOneShot(_boom, 0.95f);
+            Instance._boomSource.pitch = Mathf.Max(0.35f, SlowMotionAudio.Multiplier);
+            Instance._boomSource.PlayOneShot(_boom, 0.95f);
         }
 
         private static AudioClip BuildBoom(float seconds)

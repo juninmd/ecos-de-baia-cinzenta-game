@@ -27,7 +27,7 @@ namespace Ecos.Fx
             flash._light.shadows = LightShadows.None;
             flash._peak = peak;
             flash._duration = Mathf.Max(0.05f, seconds);
-            flash._startedAt = Time.time;
+            flash._startedAt = Time.unscaledTime;
 
             // Bola de fogo: esfera emissiva que cresce — dá volume ao estouro mesmo sem prefab.
             var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -52,7 +52,7 @@ namespace Ecos.Fx
 
         private void Update()
         {
-            float t = (Time.time - _startedAt) / _duration;
+            float t = (Time.unscaledTime - _startedAt) / _duration;
             if (t >= 1f) { Destroy(gameObject); return; }
             _light.intensity = _peak * (1f - t) * (1f - t);
             if (_sphere != null)
