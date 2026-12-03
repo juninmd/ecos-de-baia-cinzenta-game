@@ -118,6 +118,8 @@ namespace Ecos.Tools
         {
             yield return new WaitForSecondsRealtime(240f);
             Debug.LogError("[Tour] Tempo esgotado, saindo.");
+            // O que já foi medido não se perde num tour cortado: TTK e duração vão para o disco.
+            TourMetrics.Dump(_dir);
             Quit(2);
         }
 
@@ -127,9 +129,17 @@ namespace Ecos.Tools
             var go = GameObject.FindWithTag("Player");
             _player = go != null ? go.GetComponentInParent<PlayerController>() : null;
             _playerHealth = _player != null ? _player.GetComponent<Health>() : null;
+            var cp = CutscenePlayer.Instance;
+            // Sem jogador ou sem a cinemática o tour não tem o que dirigir: falha alto em vez de
+            // estourar no meio e deixar meia pasta de prints com o CI verde.
+            if (_player == null || cp == null)
+            {
+                Debug.LogError($"[Tour] cena sem {(_player == null ? "Player" : "CutscenePlayer")}; abortando.");
+                Quit(2);
+                yield break;
+            }
             if (_playerHealth != null) _playerHealth.Modifier = _ => 0f; // o tour não morre
             var hud = FindAnyObjectByType<PrototypeHud>();
-            var cp = CutscenePlayer.Instance;
             var director = Cap01Director.Instance;
             var talk = DialogueRunner.Instance;
             if (talk != null) talk.Instant = true; // o tour não aperta botões: as conversas passam direto
