@@ -35,10 +35,19 @@ namespace Ecos.Investigation
             {
                 if (!_hits[i].TryGetComponent(out IInteractable it) || !it.CanInteract) continue;
                 if (it is Behaviour b && !b.enabled) continue;
+                // Sem linha de visão dava para examinar pista e pegar item do outro lado da parede.
+                if (!HasLineOfSight(center, _hits[i])) continue;
                 float d = (_hits[i].transform.position - center).sqrMagnitude;
                 if (d < bestDist) { bestDist = d; best = it; }
             }
             return best;
+        }
+
+        private bool HasLineOfSight(Vector3 from, Collider target)
+        {
+            if (!Physics.Linecast(from, target.bounds.center, out RaycastHit hit, mask, QueryTriggerInteraction.Ignore))
+                return true;
+            return hit.collider == target || hit.collider.transform.IsChildOf(target.transform);
         }
 
         private void OnDrawGizmosSelected()

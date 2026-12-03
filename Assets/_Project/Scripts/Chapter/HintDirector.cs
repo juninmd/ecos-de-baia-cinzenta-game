@@ -1,4 +1,5 @@
 using Ecos.Combat;
+using Ecos.Core;
 using Ecos.Player;
 using Ecos.UI;
 using UnityEngine;
@@ -47,6 +48,8 @@ namespace Ecos.Chapter
         {
             var hints = TutorialHints.Instance;
             if (hints == null) return;
+            // Pausa e cutscene não desenham o HUD: a dica queimava o "uma vez só" sem aparecer.
+            if (GameManager.Instance != null && GameManager.Instance.WorldFrozen) return;
 
             if (!_sawTelegraph) _sawTelegraph = AnyTelegraph();
             if (_tookRangedHit) hints.Once("mergulho", "SOB FOGO: SHIFT + botão direito — o Gabo mergulha mirando");

@@ -77,7 +77,8 @@ namespace Ecos.Core
 
         public bool CanPlayerMove => State == GameState.Exploring;
 
-        /// <summary>Mundo congelado para a IA (pausa, cutscene, conversa, fim de capítulo).</summary>
-        public bool WorldFrozen => State is GameState.Paused or GameState.Cutscene or GameState.Dialogue or GameState.ChapterEnd;
+        /// <summary>Mundo congelado para a IA (pausa, cutscene, conversa, dossiê, fim de capítulo).</summary>
+        public bool WorldFrozen => State is GameState.Paused or GameState.Cutscene or GameState.Dialogue
+            or GameState.ChapterEnd or GameState.Investigating;
     }
 }

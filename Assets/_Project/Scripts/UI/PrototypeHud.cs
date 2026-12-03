@@ -105,13 +105,32 @@ namespace Ecos.UI
         private void Update()
         {
             bool talking = GameManager.Instance != null && GameManager.Instance.State == GameState.Dialogue;
-            if (GameInput.CaseFilePressed() && !talking) _showCaseFile = !_showCaseFile;
+            bool canOpenCaseFile = GameManager.Instance == null
+                || GameManager.Instance.State is GameState.Exploring or GameState.Investigating;
+            if (GameInput.CaseFilePressed() && !talking && canOpenCaseFile)
+            {
+                _showCaseFile = !_showCaseFile;
+                // O dossiê é tela cheia: com o mundo correndo, o jogador andava e levava tiro às cegas
+                // por baixo dele (e ainda colhia pista escondida). Investigating congela e solta o cursor.
+                GameManager.Instance?.SetState(_showCaseFile ? GameState.Investigating : GameState.Exploring);
+            }
+            // Morrer ou acabar o capítulo com o dossiê aberto não pode deixá-lo preso na volta.
+            if (_showCaseFile && GameManager.Instance != null
+                && GameManager.Instance.State is GameState.Dead or GameState.ChapterEnd or GameState.Cutscene)
+                _showCaseFile = false;
             if (UnityEngine.InputSystem.Keyboard.current?.f1Key.wasPressedThisFrame ?? false)
             {
                 _showHelp = !_showHelp;
                 _helpUntil = Time.unscaledTime + 20f;
             }
             if (_showHelp && Time.unscaledTime > _helpUntil) _showHelp = false;
+            // Cutscene não desenha o HUD: sem isto a legenda de controles e o aviso de pista
+            // venciam escondidos (o intro dura 31,5 s e a legenda expirava em 22 s).
+            if (GameManager.Instance != null && GameManager.Instance.State == GameState.Cutscene)
+            {
+                _helpUntil += Time.unscaledDeltaTime;
+                _toastUntil += Time.unscaledDeltaTime;
+            }
 
             _damageFlash = Mathf.MoveTowards(_damageFlash, 0f, Time.unscaledDeltaTime * 2.1f);
             UpdatePauseOptions();
@@ -240,7 +259,7 @@ namespace Ecos.UI
             float hp = playerHealth != null ? playerHealth.Pool.Normalized : 0f;
             float current = playerHealth != null ? playerHealth.Pool.Current : 0f;
             bool low = hp < 0.3f;
-            float pulse = low ? 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 6f) : 1f;
+            float pulse = low ? Mathf.Round((0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * 6f)) * 8f) / 8f : 1f;
             Color hpColor = low ? new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, pulse) : HudTheme.Paper;
 
             // Primeiros socorros (linha de baixo).
@@ -279,7 +298,9 @@ namespace Ecos.UI
                 var r = new Rect(x, bottom - 58f, width, 20f);
                 if (rules.Bleeding)
                 {
-                    float p = 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f);
+                    // Pulso quantizado: a cor entra na chave do cache de GUIStyle do HudTheme e um
+                    // alfa contínuo criava um estilo novo por quadro, sem nunca ser descartado.
+                    float p = Mathf.Round((0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 5f)) * 8f) / 8f;
                     HudTheme.Text(r, $"● SANGRANDO — B CURATIVO", HudTheme.Style(13, new Color(HudTheme.Danger.r, HudTheme.Danger.g, HudTheme.Danger.b, p), FontStyle.Bold));
                 }
                 else if (rules.PendingHeal > 0f)

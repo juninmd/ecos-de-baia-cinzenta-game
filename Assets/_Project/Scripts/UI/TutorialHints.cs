@@ -31,6 +31,7 @@ namespace Ecos.UI
         /// <summary>Mostra a dica só na primeira vez que este id aparecer.</summary>
         public void Once(string id, string text, float seconds = 5.5f)
         {
+            if (Showing) return; // duas condições no mesmo quadro: a segunda apagava a primeira
             if (!HintMath.ShouldFire(_shown.Contains(id), !string.IsNullOrEmpty(text))) return;
             _shown.Add(id);
             _text = text;
