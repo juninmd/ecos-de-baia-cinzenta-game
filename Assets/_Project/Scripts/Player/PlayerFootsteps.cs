@@ -63,7 +63,7 @@ namespace Ecos.Player
 
             var clip = set[Random.Range(0, set.Length)];
             if (clip == null) return;
-            _source.pitch = Random.Range(0.92f, 1.08f);
+            _source.pitch = Random.Range(0.92f, 1.08f) * Ecos.Fx.SlowMotionAudio.Multiplier;
             float volume = Random.Range(volumeRange.x, volumeRange.y) * volumeScale;
             _source.PlayOneShot(clip, Mathf.Clamp01(volume));
         }

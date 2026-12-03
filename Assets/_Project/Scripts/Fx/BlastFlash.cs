@@ -7,6 +7,7 @@ namespace Ecos.Fx
     {
         private Light _light;
         private Transform _sphere;
+        private Material _material;
         private float _sphereRadius = 1f;
         private float _startedAt;
         private float _duration = 0.3f;
@@ -43,6 +44,7 @@ namespace Ecos.Fx
                 material.SetColor("_BaseColor", new Color(1f, 0.62f, 0.2f));
                 material.SetColor("_EmissionColor", new Color(5f, 2.2f, 0.6f));
                 sphere.GetComponent<Renderer>().sharedMaterial = material;
+                flash._material = material;
             }
             flash._sphere = sphere.transform;
             flash._sphereRadius = Mathf.Max(0.8f, radius * 0.75f);
@@ -55,6 +57,12 @@ namespace Ecos.Fx
             _light.intensity = _peak * (1f - t) * (1f - t);
             if (_sphere != null)
                 _sphere.localScale = Vector3.one * Mathf.Lerp(0.5f, _sphereRadius, Mathf.Sqrt(t));
+        }
+
+        // O material é criado em runtime: destruir o objeto não libera ele (vazava um por estouro).
+        private void OnDestroy()
+        {
+            if (_material != null) Destroy(_material);
         }
     }
 }
