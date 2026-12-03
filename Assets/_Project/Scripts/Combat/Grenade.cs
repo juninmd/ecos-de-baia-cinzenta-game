@@ -35,7 +35,7 @@ namespace Ecos.Combat
         private Light _light;
         private bool _exploded;
 
-        public float TimeLeft => GrenadeMath.FuseLeft(_detonateAt, Time.time);
+        public float TimeLeft => _detonateAt <= 0f ? fuseSeconds : GrenadeMath.FuseLeft(_detonateAt, Time.time);
         public bool HasExploded => _exploded;
         public float Radius => radius;
 
@@ -92,7 +92,8 @@ namespace Ecos.Combat
 
         private void OnEnable()
         {
-            _detonateAt = Time.time + fuseSeconds;
+            // O pavio é armado no primeiro Update: OnEnable roda dentro do AddComponent, antes de
+            // ThrowAt escrever fuseSeconds, e o valor do campo (2,4) vencia a chamada.
             Live.Add(this);
             Spawned?.Invoke(this);
         }
@@ -102,6 +103,7 @@ namespace Ecos.Combat
         private void Update()
         {
             if (_exploded) return;
+            if (_detonateAt <= 0f) _detonateAt = Time.time + fuseSeconds;
 
             float left = TimeLeft;
             if (_light != null)

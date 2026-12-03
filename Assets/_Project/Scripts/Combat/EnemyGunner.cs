@@ -174,6 +174,7 @@ namespace Ecos.Combat
                 return;
             }
 
+            ReleaseToken(); // sem tiro neste quadro, não segura a vez: dois circulando travavam a onda
             Move(Steer(NextStep(dist, seeing, myTurn)));
             FlipStrafe();
         }

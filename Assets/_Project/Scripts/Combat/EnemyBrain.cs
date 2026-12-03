@@ -92,8 +92,15 @@ namespace Ecos.Combat
                 return;
             }
 
-            if (dist > attackRange) { Current = State.Chase; Move(Steer(ToPlayer().normalized * moveSpeed)); return; }
+            if (dist > attackRange)
+            {
+                ReleaseToken(); // a vez é para atacar, não para andar: dois correndo travavam a onda
+                Current = State.Chase;
+                Move(Steer(ToPlayer().normalized * moveSpeed));
+                return;
+            }
             if (Time.time >= _nextAttack) Routine = StartCoroutine(AttackRoutine());
+            else ReleaseToken(); // esperando a recarga: o lugar é de quem já pode atacar
         }
 
         /// <summary>Escolhe e executa um ataque. Chefes sobrescrevem.</summary>
