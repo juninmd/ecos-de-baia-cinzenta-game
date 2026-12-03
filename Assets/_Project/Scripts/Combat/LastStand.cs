@@ -111,7 +111,13 @@ namespace Ecos.Combat
 
         private void Update()
         {
-            if (_phase != Phase.Down) return;
+            if (_phase != Phase.Down)
+            {
+                // Uma queda por vez, não uma por partida: resolvida a anterior e com o Gabo de pé,
+                // a próxima pode abrir outra janela (cada uma custa um analgésico).
+                if (_phase != Phase.Idle && !_health.IsDead) _phase = Phase.Idle;
+                return;
+            }
             _elapsed += Time.unscaledDeltaTime; // a janela corre em tempo real, não no bullet time
             if (LastStandMath.TimedOut(_elapsed)) Resolve(false);
         }
@@ -133,8 +139,9 @@ namespace Ecos.Combat
             }
             else
             {
-                // Sem analgésico (ou sem alvo): a queda vira morte de verdade.
-                _health.Pool.Set(0f);
+                // Sem analgésico (ou sem alvo): a queda vira morte de verdade, avisando os sistemas
+                // que escutam Died (ragdoll, câmera, checkpoint).
+                _health.Kill();
                 if (GameManager.Instance != null && GameManager.Instance.State == GameState.Exploring)
                     GameManager.Instance.SetState(GameState.Dead);
             }

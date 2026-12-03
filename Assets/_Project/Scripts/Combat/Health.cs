@@ -63,7 +63,8 @@ namespace Ecos.Combat
             {
                 float before = Pool.Current;
                 Pool.Set(1f);
-                _invulnerableUntil = Time.time + hitInvulnerability;
+                // O guarda pode ter pedido uma janela longa (Último Recurso): não a encurte.
+                _invulnerableUntil = Mathf.Max(_invulnerableUntil, Time.time + hitInvulnerability);
                 Damaged?.Invoke(info, Mathf.Max(0f, before - 1f));
                 return;
             }
@@ -80,6 +81,17 @@ namespace Ecos.Combat
             Pool.Reset();
             _invulnerableUntil = Time.time + 1f;
             Revived?.Invoke();
+        }
+
+        /// <summary>
+        /// Morte decidida por outro sistema (Último Recurso falhou): zera a vida e avisa o
+        /// <see cref="Died"/>, que o dano normal dispara em <see cref="TakeDamage"/>.
+        /// </summary>
+        public void Kill()
+        {
+            if (IsDead) return;
+            Pool.Set(0f);
+            Died?.Invoke();
         }
     }
 }

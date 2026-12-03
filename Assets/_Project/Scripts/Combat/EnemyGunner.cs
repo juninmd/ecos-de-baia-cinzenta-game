@@ -229,6 +229,7 @@ namespace Ecos.Combat
             Grenade.ThrowAt(from, Player.position, grenadeFlight, grenadeFuse, gameObject, Team.Enemy);
             _nextGrenadeAt = Time.time + grenadeCooldown + Random.Range(0f, 2f);
             ReleaseToken();
+            Current = State.Chase; // sem isto o capanga ficava em Attack para sempre (Update sai cedo)
         }
 
         private void FlipStrafe()
