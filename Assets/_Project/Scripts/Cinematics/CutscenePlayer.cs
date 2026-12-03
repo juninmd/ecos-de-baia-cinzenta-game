@@ -72,6 +72,7 @@ namespace Ecos.Cinematics
             _fade = c.fadeInFromBlack ? 1f : 0f;
             if (cutsceneCamera != null) cutsceneCamera.Priority = livePriority;
 
+            bool aborted = false;
             for (int i = 0; i < c.shots.Length && !_skip; i++)
             {
                 ShotIndex = i;
@@ -83,6 +84,9 @@ namespace Ecos.Cinematics
                 float t = 0f;
                 while (t < shot.duration && !_skip)
                 {
+                    // Alguém tomou o estado no meio da cena (morrer com granada no ar): sai sem
+                    // rodar o desfecho, senão o respawn continua sob a câmera do cinema.
+                    if (gm != null && gm.State != GameState.Cutscene) { aborted = true; break; }
                     float dt = Time.unscaledDeltaTime;
                     t += dt;
                     float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / Mathf.Max(0.01f, shot.duration)));
@@ -101,6 +105,17 @@ namespace Ecos.Cinematics
                     yield return null;
                 }
                 if (shot.moveActor && shot.actor != null) anim?.Float("Speed", 0f);
+                if (aborted) break;
+            }
+
+            if (aborted)
+            {
+                if (cutsceneCamera != null) cutsceneCamera.Priority = -1;
+                Playing = false;
+                ShotIndex = -1;
+                Current = null;
+                StartCoroutine(HideBars());
+                yield break; // sem onDone: a cena não terminou, então nada de abrir portão nem mudar estágio
             }
 
             // Pulou: coloca os atores onde a cena terminaria.

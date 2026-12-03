@@ -155,8 +155,11 @@ namespace Ecos.Chapter
 
         private void Update()
         {
-            if (Current == Stage.Fight && GangAlive == 0) Current = Stage.ToArena;
-            if (Current == Stage.WarehouseFight && WarehouseAlive == 0) BeginBoss();
+            // Morto, a onda não avança de trecho: a cutscene do chefe começava por cima da tela
+            // de morte e o R ficava bloqueado (CheckpointManager só aceita R em Dead).
+            bool canAdvance = GameManager.Instance == null || GameManager.Instance.State == GameState.Exploring;
+            if (canAdvance && Current == Stage.Fight && GangAlive == 0) Current = Stage.ToArena;
+            if (canAdvance && Current == Stage.WarehouseFight && WarehouseAlive == 0) BeginBoss();
 
             var gm = GameManager.Instance;
             if (Current == Stage.Done && gm != null && gm.State == GameState.ChapterEnd)

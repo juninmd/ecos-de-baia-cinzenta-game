@@ -122,8 +122,10 @@ namespace Ecos.UI
             Vector3 sp = Camera.main.WorldToScreenPoint(target.AimPoint);
             if (sp.z <= 0f) return;
             Vector2 v = HudTheme.FromScreen(sp);
-            float sx = v.x;
-            float sy = v.y;
+            // O lock aceita alvo até 70° fora do eixo, mas o frustum cobre ~38°: sem prender na tela
+            // a marca sumia na borda e o jogador continuava travado sem nenhuma pista de direção.
+            float sx = Mathf.Clamp(v.x, 130f, W - 130f);
+            float sy = Mathf.Clamp(v.y, 70f, H - 70f);
             var color = target.IsTelegraphing ? HudTheme.Accent : new Color(1f, 1f, 1f, 0.85f);
             var r = new Rect(sx - 26f, sy - 26f, 52f, 52f);
             Corner(r, color);

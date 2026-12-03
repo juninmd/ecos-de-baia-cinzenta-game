@@ -58,7 +58,9 @@ namespace Ecos.UI
             GUI.matrix = old;
 
             float w = 300f;
-            var panel = new Rect(HudTheme.W * 0.5f - w * 0.5f, HudTheme.H * 0.5f + 96f, w, 30f);
+            // No Último Recurso o painel dele ocupa a faixa de baixo: o aviso da granada desce.
+            float warnY = lastStand != null && lastStand.Down ? HudTheme.H * 0.5f + 210f : HudTheme.H * 0.5f + 96f;
+            var panel = new Rect(HudTheme.W * 0.5f - w * 0.5f, warnY, w, 30f);
             HudTheme.Fill(panel, new Color(0.10f, 0.01f, 0.01f, 0.82f));
             HudTheme.Border(panel, color);
             HudTheme.Text(new Rect(panel.x + 8f, panel.y + 4f, w - 16f, 22f),
