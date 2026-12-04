@@ -66,8 +66,9 @@ namespace Ecos.Editor
             Prop(root, "plastic_crate_01", new Vector3(-9f, 0f, 43.5f), 0f);
             Prop(root, "plastic_crate_01", new Vector3(9f, 0f, 33.2f), 30f, true, true);
             Prop(root, "propane_tank", new Vector3(-9.6f, 0f, 45.8f), 0f);
-            Prop(root, "old_tyre", new Vector3(4.2f, 0f, 34.2f), 30f);
-            Prop(root, "old_tyre", new Vector3(4.2f, 0.2f, 35f), 60f);
+            // O pivô da old_tyre é o centro (y -0,30..+0,30): em y=0 metade do pneu some no piso.
+            Prop(root, "old_tyre", new Vector3(4.2f, 0.3f, 34.2f), 30f);
+            Prop(root, "old_tyre", new Vector3(4.2f, 0.5f, 35f), 60f);
             Prop(root, "plastic_monobloc_chair_01", new Vector3(-6.4f, 0f, 40.5f), 160f);
             Prop(root, "hanging_industrial_lamp", new Vector3(0f, 5.05f, 34f), 0f, false);
             Prop(root, "hanging_industrial_lamp", new Vector3(-4f, 5.05f, 42f), 0f, false);

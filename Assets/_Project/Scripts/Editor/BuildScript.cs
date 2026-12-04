@@ -41,6 +41,8 @@ namespace Ecos.Editor
         {
             string full = Path.GetFullPath(outDir);
             Directory.CreateDirectory(full);
+            // Prints antigos contariam como sucesso de um tour que falhou.
+            foreach (var old in Directory.GetFiles(full, "*.png")) File.Delete(old);
             var psi = new System.Diagnostics.ProcessStartInfo(Path.GetFullPath(exePath),
                 $"-ecosTour \"{full}\" -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -logFile \"{Path.Combine(full, "player.log")}\"")
             { UseShellExecute = false };
@@ -49,7 +51,8 @@ namespace Ecos.Editor
             if (!p.WaitForExit(6 * 60 * 1000)) { p.Kill(); Debug.LogError("[Ecos] Tour passou do tempo."); return 1; }
             int shots = Directory.GetFiles(full, "*.png").Length;
             Debug.Log($"[Ecos] Tour terminou (código {p.ExitCode}) com {shots} prints em {full}");
-            return shots > 0 ? 0 : 1;
+            // Saída 2 é falha declarada (sem Player/CutscenePlayer ou failsafe): não pode passar verde.
+            return p.ExitCode == 0 && shots > 0 ? 0 : 1;
         }
 
         public static void BuildFromCommandLine()

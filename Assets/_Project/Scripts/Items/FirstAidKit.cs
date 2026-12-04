@@ -19,6 +19,7 @@ namespace Ecos.Items
 
         private Health _health;
         private FirstAid _rules;
+        private LastStand _lastStand;
 
         public FirstAid Rules => _rules ??= new FirstAid(startPainkillers, startBandages);
 
@@ -28,6 +29,7 @@ namespace Ecos.Items
         private void Awake()
         {
             _health = GetComponent<Health>();
+            _lastStand = GetComponent<LastStand>();
             _health.Damaged += OnDamaged;
             _health.Revived += OnRevived;
         }
@@ -46,6 +48,9 @@ namespace Ecos.Items
             Rules.Tick(_health.Pool, Time.deltaTime);
 
             if (gm != null && !gm.CanPlayerMove) return;
+            // No chão do Último Recurso quem paga o analgésico é o Resolve: usar aqui gastava a
+            // pílula e a janela ainda cobrava outra, matando o jogador que tinha sobrevivido.
+            if (_lastStand != null && _lastStand.Down) return;
             if (GameInput.PainkillerPressed()) Use(FirstAidItem.Painkiller);
             if (GameInput.BandagePressed()) Use(FirstAidItem.Bandage);
         }

@@ -189,7 +189,11 @@ namespace Ecos.Characters
             SetPhysical(false);
 
             // O personagem "acorda" onde o quadril caiu.
-            float rootAboveFeet = transform.position.y - _animator.transform.position.y;
+            // Distância do root até os pés: o pivô do visual está no quadril, então medir contra
+            // ele enterrava o CharacterController ~1 m no chão ao levantar.
+            float rootAboveFeet = _cc != null
+                ? transform.position.y - _cc.bounds.min.y
+                : transform.position.y - _animator.transform.position.y;
             Vector3 target = new(_snapHipsPos.x, transform.position.y, _snapHipsPos.z);
             if (Physics.Raycast(_snapHipsPos + Vector3.up * 0.5f, Vector3.down, out var ground, 3f, ~0, QueryTriggerInteraction.Ignore))
                 target.y = ground.point.y + rootAboveFeet;

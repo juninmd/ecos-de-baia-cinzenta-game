@@ -245,7 +245,7 @@ namespace Ecos.Combat
                     body.AddForceAtPosition(dir * Current.impactForce, hit.point, ForceMode.Impulse);
 
                 Impacts.Play(hit.point, hit.normal);
-                BulletHoles.Place(hit.point, hit.normal);
+                BulletHoles.Place(hit);
             }
 
             foreach (var pair in pelletDamage)

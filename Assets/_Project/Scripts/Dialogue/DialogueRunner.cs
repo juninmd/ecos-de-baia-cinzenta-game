@@ -73,12 +73,16 @@ namespace Ecos.Dialogue
             // Outro sistema tirou o jogo da conversa (cutscene, queda): encerra e entrega o que ela guardava.
             if (gm != null && gm.State != GameState.Dialogue) { Close(); return; }
 
+            // O input vem antes do relógio da máquina de escrever: no quadro em que a fala termina
+            // de digitar, o mesmo toque completava e passava adiante (o texto nunca era lido).
+            if (Time.frameCount != _startFrame && GameInput.DialogueAdvancePressed())
+            {
+                if (!_cursor.Advance()) { _cursor.Tick(Time.unscaledDeltaTime); return; }
+                _cursor = null;
+                _closeFrame = Time.frameCount;
+                return;
+            }
             _cursor.Tick(Time.unscaledDeltaTime);
-            // O toque que abriu a conversa não conta como avanço.
-            if (Time.frameCount == _startFrame || !GameInput.DialogueAdvancePressed()) return;
-            if (!_cursor.Advance()) return;
-            _cursor = null;
-            _closeFrame = Time.frameCount;
         }
 
         private void Close()

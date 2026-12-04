@@ -35,9 +35,12 @@ namespace Ecos.Combat
         private Light _light;
         private bool _exploded;
 
-        public float TimeLeft => GrenadeMath.FuseLeft(_detonateAt, Time.time);
+        public float TimeLeft => _detonateAt <= 0f ? fuseSeconds : GrenadeMath.FuseLeft(_detonateAt, Time.time);
         public bool HasExploded => _exploded;
         public float Radius => radius;
+
+        /// <summary>De quem é a granada: quem está no mesmo time não toma dano dela.</summary>
+        public Team Team => _team;
 
         /// <summary>Joga uma granada de <paramref name="from"/> para <paramref name="target"/>.</summary>
         public static Grenade ThrowAt(Vector3 from, Vector3 target, float flightSeconds, float fuse,
@@ -64,14 +67,15 @@ namespace Ecos.Combat
             return grenade;
         }
 
-        /// <summary>Granada viva mais perto de um ponto (o HUD e a cobertura usam).</summary>
-        public static Grenade Nearest(Vector3 from, float maxDistance)
+        /// <summary>Granada viva mais perto de um ponto (o HUD e a cobertura usam). Ignora as do time pedido.</summary>
+        public static Grenade Nearest(Vector3 from, float maxDistance, Team? excluding = null)
         {
             Grenade best = null;
             float bestDistance = maxDistance * maxDistance;
             foreach (var grenade in Live)
             {
                 if (grenade == null || grenade._exploded) continue;
+                if (excluding.HasValue && grenade._team == excluding.Value) continue;
                 float d = (grenade.transform.position - from).sqrMagnitude;
                 if (d >= bestDistance) continue;
                 bestDistance = d;
@@ -92,7 +96,8 @@ namespace Ecos.Combat
 
         private void OnEnable()
         {
-            _detonateAt = Time.time + fuseSeconds;
+            // O pavio é armado no primeiro Update: OnEnable roda dentro do AddComponent, antes de
+            // ThrowAt escrever fuseSeconds, e o valor do campo (2,4) vencia a chamada.
             Live.Add(this);
             Spawned?.Invoke(this);
         }
@@ -102,6 +107,7 @@ namespace Ecos.Combat
         private void Update()
         {
             if (_exploded) return;
+            if (_detonateAt <= 0f) _detonateAt = Time.time + fuseSeconds;
 
             float left = TimeLeft;
             if (_light != null)

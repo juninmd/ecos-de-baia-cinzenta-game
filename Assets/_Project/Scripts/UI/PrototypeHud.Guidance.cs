@@ -81,6 +81,9 @@ namespace Ecos.UI
                 else if (c.IsTelegraphing && d < 3.5f * 3.5f) counter = true; // alcance do contra-ataque
             }
             if (!danger && !counter) return;
+            // No chão do Último Recurso não dá para esquivar nem contra-atacar, e o aviso caía
+            // exatamente em cima do painel que manda matar o atirador.
+            if (lastStand != null && lastStand.Down) return;
 
             Color tone = danger ? HudTheme.Danger : HudTheme.Accent;
             string key = danger ? "SHIFT" : "V";

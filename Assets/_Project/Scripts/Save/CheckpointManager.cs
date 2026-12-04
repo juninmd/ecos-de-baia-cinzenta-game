@@ -86,13 +86,20 @@ namespace Ecos.Save
         public void Respawn()
         {
             if (_last != null) Apply(_last, restoreHealth: false);
-            _playerHealth?.Revive();
+            if (_playerHealth != null) _playerHealth.Revive();
             GameManager.Instance?.SetState(GameState.Exploring);
+        }
+
+        private void OnDestroy()
+        {
+            if (_playerHealth != null) _playerHealth.Died -= OnPlayerDied;
+            if (Instance == this) Instance = null;
         }
 
         private void Apply(SaveData data, bool restoreHealth)
         {
-            CaseFile.Instance?.RestoreIds(data.clueIds);
+            var caseFile = CaseFile.Instance;
+            if (caseFile != null) caseFile.RestoreIds(data.clueIds);
             if (_player != null) _player.Teleport(data.position, Quaternion.Euler(0f, data.rotationY, 0f));
             if (restoreHealth && _playerHealth != null && data.health > 0f) _playerHealth.Pool.Set(data.health);
         }

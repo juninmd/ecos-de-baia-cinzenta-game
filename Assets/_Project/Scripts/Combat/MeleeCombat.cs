@@ -61,7 +61,8 @@ namespace Ecos.Combat
 
         private float ModifyIncoming(DamageInfo info)
         {
-            bool canBlock = info.Kind != AttackKind.Unblockable && info.Kind != AttackKind.Heavy;
+            // Escudo é gesto de corpo a corpo: não defende bala (nem o que o design marca como imparável).
+            bool canBlock = info.Kind is AttackKind.Light or AttackKind.Counter;
             if (!Blocking || !canBlock) return info.Amount;
             SfxBank.Blocked();
             return info.Amount * (1f - blockReduction);
@@ -83,7 +84,7 @@ namespace Ecos.Combat
             if (dodge && Time.time >= _nextDodge) StartCoroutine(Dodge());
             else if (GameInput.CounterPressed() && TryFindTelegraphing(out var attacker)) StartCoroutine(Counter(attacker));
             else if (Blocking) return;
-            else if (aiming) return; // o botão esquerdo agora é tiro, não soco
+            else if (aiming || (_weapons != null && _weapons.Covered)) return; // clique na mira/cobertura é tiro, não soco
             else if (GameInput.HeavyAttackPressed()) StartCoroutine(Attack(true));
             else if (GameInput.LightAttackPressed()) StartCoroutine(Attack(false));
         }

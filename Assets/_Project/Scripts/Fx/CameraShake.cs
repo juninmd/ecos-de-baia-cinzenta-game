@@ -13,7 +13,6 @@ namespace Ecos.Fx
 
         private float _amplitude;
         private float _decay; // unidades por segundo
-        private float _trauma;
 
         private void Awake() => Instance = this;
 
@@ -29,8 +28,9 @@ namespace Ecos.Fx
         {
             if (amplitude <= 0f || duration <= 0f) return;
             _amplitude = Mathf.Max(_amplitude, amplitude);
-            _trauma = Mathf.Max(_trauma, amplitude);
-            _decay = Mathf.Max(0.01f, _trauma / duration);
+            // A queda é do amplitude ATUAL no prazo pedido: guardar a maior de todas fazia o
+            // tremor seguinte morrer em dois quadros depois do primeiro susto grande.
+            _decay = Mathf.Max(0.01f, _amplitude / duration);
         }
 
         private void LateUpdate()

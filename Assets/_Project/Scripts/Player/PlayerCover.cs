@@ -64,7 +64,7 @@ namespace Ecos.Player
             if (!WallStillThere()) { Exit(); return; }
 
             // Granada no colo: o corpo sai da cobertura antes de estourar (pressão não respeita caixote).
-            var grenade = Grenade.Nearest(transform.position, 6f);
+            var grenade = Grenade.Nearest(transform.position, 6f, _health.Team);
             if (grenade != null && GrenadeMath.ForcesOut(grenade.TimeLeft)) { Exit(); return; }
 
             Vector2 input = GameInput.Move();
@@ -108,7 +108,11 @@ namespace Ecos.Player
             if (_weapons != null) _weapons.Covered = false;
         }
 
-        private void OnDisable() => Exit();
+        private void OnDisable()
+        {
+            Exit();
+            Grenade.Exploded -= OnExplosion; // OnEnable reassina: sem isto um disable/enable dobrava o handler
+        }
 
         private void OnEnable() => Grenade.Exploded += OnExplosion;
 

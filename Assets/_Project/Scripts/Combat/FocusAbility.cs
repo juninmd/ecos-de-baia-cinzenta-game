@@ -48,9 +48,8 @@ namespace Ecos.Combat
             if (!canUse) _wanted = false;
             else if (GameInput.FocusPressed()) _wanted = !_wanted;
 
-            bool wasActive = Meter.Active;
             bool active = Meter.Tick(canUse && (_wanted || ForceHeld), Time.unscaledDeltaTime);
-            if (wasActive && !active) _wanted = false; // o medidor acabou: precisa apertar de novo
+            if (!active) _wanted = false; // sem medidor (ou acabou agora): precisa apertar de novo
             if (!active && canUse) Meter.Add(regenPerSecond * Time.unscaledDeltaTime);
 
             var tc = TimeController.Instance;

@@ -74,7 +74,19 @@ namespace Ecos.Characters
 
         private void OnAnimatorIK(int layerIndex)
         {
-            if (layerIndex != 0 || !Active) return;
+            if (layerIndex != 0) return;
+            if (!Active)
+            {
+                // O rig saiu do Animated (ragdoll/levantando): zera o IK uma vez, senão o peso e
+                // o alvo do quadro anterior continuam valendo quando o Animator volta pro blend.
+                _animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0f);
+                _animator.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0f);
+                _animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0f);
+                _animator.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0f);
+                _animator.SetLookAtWeight(0f);
+                _lookW = 0f;
+                return;
+            }
             if (footIk) SolveFeet();
             SolveLook();
         }
@@ -83,7 +95,9 @@ namespace Ecos.Characters
         {
             bool grounded = _cc == null || !_cc.enabled || _cc.isGrounded;
             float w = grounded ? RagdollMath.FootIkWeight(_speed) : 0f;
-            float feetPlane = transform.position.y;
+            // O pivô do transform é o quadril (~0,95 m acima do pé): medir o chão a partir dele
+            // fazia o raio nunca alcançar o asfalto e o IK nunca aplicar.
+            float feetPlane = _cc != null ? _cc.bounds.min.y : transform.position.y - 0.9f;
 
             float offL = Foot(AvatarIKGoal.LeftFoot, w, feetPlane);
             float offR = Foot(AvatarIKGoal.RightFoot, w, feetPlane);

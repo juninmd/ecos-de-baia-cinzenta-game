@@ -196,7 +196,7 @@ namespace Ecos.Editor
             // Munição: uma caixa por arma, onde a luta pede aquela arma.
             CreateAmmo("Munição da escopeta (beco)", new Vector3(3.6f, 0f, 16f), 1, 10);
             CreateAmmo("Munição da submetralhadora (beco)", new Vector3(-3.4f, 0f, 18.5f), 2, 45);
-            CreateAmmo("Munição da pistola (galpão)", new Vector3(4.2f, 0f, 34.5f), 0, 24);
+            CreateAmmo("Munição da pistola (galpão)", new Vector3(3.3f, 0f, 33.6f), 0, 24);
             CreateAmmo("Munição da escopeta (galpão)", new Vector3(-4.4f, 0f, 40.5f), 1, 10);
 
             // Ação: barreira, checkpoints, capangas, gatilho da arena e o chefe
@@ -656,7 +656,17 @@ namespace Ecos.Editor
             EnsureFolder(dir);
             string path = $"{dir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (mat != null) return mat;
+            if (mat != null)
+            {
+                // Shader e cor são do gerador: reaproveitar sem reaplicar escondia a mudança
+                // (trocava a cor no MaterialGenerator, rebuildava e o jogo ficava igual).
+                var wanted = Shader.Find(shaderName) ?? Shader.Find("Universal Render Pipeline/Lit");
+                if (wanted != null && mat.shader != wanted) mat.shader = wanted;
+                mat.SetColor("_BaseColor", color);
+                mat.SetColor("_Color", color);
+                EditorUtility.SetDirty(mat);
+                return mat;
+            }
             var shader = Shader.Find(shaderName) ?? Shader.Find("Universal Render Pipeline/Lit");
             mat = new Material(shader);
             mat.SetColor("_BaseColor", color);
@@ -701,6 +711,11 @@ namespace Ecos.Editor
             var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (existing != null && existing.shader != null)
             {
+                // O clone vem do material ambientCG: se o gerador mudou a textura ou o brilho,
+                // o clone tem de acompanhar (antes só o tiling era reaplicado).
+                if (src.HasProperty("_BaseMap")) existing.SetTexture("_BaseMap", src.GetTexture("_BaseMap"));
+                if (src.HasProperty("_BumpMap")) existing.SetTexture("_BumpMap", src.GetTexture("_BumpMap"));
+                if (src.HasProperty("_Smoothness")) existing.SetFloat("_Smoothness", src.GetFloat("_Smoothness"));
                 existing.SetTextureScale("_BaseMap", tiling);
                 if (wet) Wet(existing);
                 EditorUtility.SetDirty(existing);

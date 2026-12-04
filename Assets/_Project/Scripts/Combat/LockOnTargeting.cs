@@ -52,6 +52,9 @@ namespace Ecos.Combat
         private Combatant FindBest()
         {
             Transform view = viewSource != null ? viewSource : transform;
+            // Do peito do Gabo (dentro da cápsula dele, que o Linecast ignora): travar inimigo do
+            // outro lado da parede prendia a câmera na parede e tirava o controle do mouse.
+            Vector3 chest = transform.position + Vector3.up * 1.2f;
             Combatant best = null;
             float bestScore = float.MaxValue;
             foreach (var c in Combatant.All)
@@ -61,6 +64,7 @@ namespace Ecos.Combat
                 if (d > maxDistance) continue;
                 float angle = Vector3.Angle(view.forward, c.AimPoint - view.position);
                 if (angle > 70f) continue;
+                if (!Ballistics.LineOfSight(chest, c.AimPoint, c.Health.Team)) continue;
                 float score = angle + d * 2f;
                 if (score < bestScore) { bestScore = score; best = c; }
             }
