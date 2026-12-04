@@ -91,7 +91,7 @@ namespace Ecos.Player
             Vector3 snapped = CoverMath.SnapPosition(transform.position, point, normal, snapOffset);
             _mover.AddMotion(snapped - transform.position);
             _mover.CoverMode = true;
-            _mover.FaceInstant(transform.position - normal); // de costas para a cobertura, olhando a rua
+            _mover.FaceInstant(transform.position + normal); // de costas para a cobertura, olhando a rua
             if (_cameraRig != null) _cameraRig.Covered = true;
             if (_weapons != null) _weapons.Covered = true;
             return true;

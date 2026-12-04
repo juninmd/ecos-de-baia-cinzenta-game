@@ -11,7 +11,6 @@ namespace Ecos.Fx
     {
         public static CameraShake Instance { get; private set; }
 
-        private Vector3 _applied;
         private float _amplitude;
         private float _decay; // unidades por segundo
         private float _trauma;
@@ -42,15 +41,14 @@ namespace Ecos.Fx
             Vector3 next = Random.insideUnitSphere * _amplitude;
             next.z *= 0.4f;
             next.y *= 0.7f;
-            transform.position += next - _applied;
-            _applied = next;
+            // O Cinemachine reescreve a pose inteira no LateUpdate dele (ordem 0), antes deste
+            // componente: somar o deslocamento novo sobre a pose limpa é o certo. Subtrair o do
+            // quadro anterior batia no que já não estava lá e dobrava o tremor.
+            transform.position += next;
         }
 
         private void RemoveOffset()
         {
-            if (_applied == Vector3.zero) return;
-            transform.position -= _applied;
-            _applied = Vector3.zero;
             _amplitude = 0f;
         }
     }

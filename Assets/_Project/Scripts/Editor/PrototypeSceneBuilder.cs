@@ -72,17 +72,39 @@ namespace Ecos.Editor
         public static void SetupUrp()
         {
             const string assetPath = Root + "/Settings/URP_Pipeline.asset";
+            const string rendererPath = Root + "/Settings/URP_Renderer.asset";
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
             if (pipeline == null)
             {
                 var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
-                AssetDatabase.CreateAsset(renderer, Root + "/Settings/URP_Renderer.asset");
+                AssetDatabase.CreateAsset(renderer, rendererPath);
                 pipeline = UniversalRenderPipelineAsset.Create(renderer);
                 AssetDatabase.CreateAsset(pipeline, assetPath);
-                AssetDatabase.SaveAssets();
             }
+
+            // O Create() e o asset já commitado deixam duas coisas no padrão errado: sem o
+            // PostProcessData o URP desliga o pós-processamento inteiro (o noir e o Foco não
+            // renderizam), e sem estas flags os spots do cenário não projetam sombra.
+            var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (data != null && data.postProcessData == null)
+            {
+                data.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(
+                    "Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+                EditorUtility.SetDirty(data);
+            }
+            if (!pipeline.supportsAdditionalLightShadows || !pipeline.supportsSoftShadows)
+            {
+                var so = new SerializedObject(pipeline);
+                so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = true;
+                so.FindProperty("m_SoftShadowsSupported").boolValue = true;
+                so.FindProperty("m_AnyShadowsSupported").boolValue = true;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(pipeline);
+            }
+
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
+            AssetDatabase.SaveAssets();
             Debug.Log("[Ecos] URP configurado.");
         }
 

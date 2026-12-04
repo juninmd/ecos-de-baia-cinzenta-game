@@ -45,8 +45,8 @@ namespace Ecos.Characters
         public Mode Current { get; private set; } = Mode.Animated;
         public bool Built => _parts.Count > 0;
         public bool IsPhysical => Current == Mode.Ragdoll;
-        /// <summary>Tempo total no chão + levantar (para a IA esperar).</summary>
-        public float KnockdownTotal => knockdownTime + getUpBlendTime;
+        /// <summary>Tempo total no chão + levantar (para a IA esperar). Inclui a espera de assentar.</summary>
+        public float KnockdownTotal => knockdownTime + 1f + getUpBlendTime;
 
         public bool Build(Animator animator)
         {

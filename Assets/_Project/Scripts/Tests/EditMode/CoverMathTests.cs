@@ -44,6 +44,14 @@ namespace Ecos.Tests
         }
 
         [Test]
+        public void Cobertura_DeslizeVoltaDoCanto()
+        {
+            // Regressão: no limite do canto o deslize voltava zero também para trás e o A/D morria.
+            Assert.AreEqual(-0.2f, CoverMath.Slide(Vector3.right, -1f, 2f, 0.1f, 1.8f, 1.8f).x, 1e-3f,
+                "na ponta do canto ainda dá para voltar");
+        }
+
+        [Test]
         public void Cobertura_TiroAsCegasAbreAMira()
         {
             Assert.AreEqual(0.7f * CoverMath.BlindFireSpread, CoverMath.BlindSpread(0.7f), 1e-4f);

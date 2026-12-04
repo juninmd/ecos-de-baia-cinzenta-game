@@ -23,8 +23,10 @@ namespace Ecos.Save
             string path = PathFor(fileName);
             string tmp = path + ".tmp";
             File.WriteAllText(tmp, data.ToJson());
-            if (File.Exists(path)) File.Delete(path);
-            File.Move(tmp, path);
+            // Troca atômica: apagar o save antes de mover deixava o jogador sem nenhum se o
+            // processo morresse no meio (o .tmp não é lido por Read/Exists).
+            if (File.Exists(path)) File.Replace(tmp, path, null);
+            else File.Move(tmp, path);
         }
 
         public static SaveData Read(string fileName = FileName)

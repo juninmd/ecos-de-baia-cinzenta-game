@@ -87,7 +87,9 @@ namespace Ecos.Audio
 
         private static void EnsureVoices()
         {
-            if (_voices != null) return;
+            // As fontes ficam em estáticas: depois de "jogar de novo" elas foram destruídas junto
+            // com a cena e precisam ser refeitas (o Unity-null pega o objeto morto).
+            if (_voices != null && _voices[0] != null) return;
             _voices = new AudioSource[Voices];
             for (int i = 0; i < Voices; i++)
             {

@@ -42,10 +42,12 @@ namespace Ecos.Player
         /// <summary>Deslocamento do deslize, cortado para não passar do limite do canto.</summary>
         public static Vector3 Slide(Vector3 tangent, float input, float speed, float delta, float travelled, float maxTravel)
         {
-            float room = Mathf.Max(0f, maxTravel - Mathf.Abs(travelled));
+            // O passo empurra a posição e o limite é aplicado na posição, não no passo: no canto,
+            // andar para dentro continua travado mas voltar não (antes o A/D morria de vez na ponta).
             float step = Mathf.Clamp(input, -1f, 1f) * Mathf.Max(0f, speed) * Mathf.Max(0f, delta);
-            step = Mathf.Clamp(step, -room, room);
-            return tangent * step;
+            float limit = Mathf.Max(0f, maxTravel);
+            float next = Mathf.Clamp(travelled + step, -limit, limit);
+            return tangent * (next - travelled);
         }
 
         /// <summary>Dispersão do tiro feito sem sair de trás da cobertura.</summary>

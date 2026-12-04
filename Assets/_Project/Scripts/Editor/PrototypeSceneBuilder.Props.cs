@@ -44,7 +44,7 @@ namespace Ecos.Editor
             Prop(root, "modular_fire_escape", new Vector3(-10f, 2.4f, 10f), 90f, false);
             Prop(root, "modular_chainlink_fence", new Vector3(-10f, 1.2f, 22f), 90f, false);
             Prop(root, "modular_chainlink_fence", new Vector3(10f, 1.2f, 22f), -90f, false);
-            Prop(root, "rollershutter_door", new Vector3(-10.05f, 1.4f, 14f), 90f, false);
+            Prop(root, "rollershutter_door", new Vector3(-10.05f, 0f, 14f), 90f, false);
             Prop(root, "rollershutter_window_01", new Vector3(10.05f, 2f, 6f), -90f, false);
 
             // Beco e galpão: mesa do vigia, prateleiras, caixas e o cenário da luta.
@@ -115,12 +115,16 @@ namespace Ecos.Editor
         {
             var renderers = go.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) return;
+            // O BoxCollider é local: medir o AABB com o objeto girado e converter o tamanho como se
+            // fosse vetor deformava caixa em prop com yaw (a 45° a largura virava zero).
+            var rot = go.transform.rotation;
+            go.transform.rotation = Quaternion.identity;
             var b = renderers[0].bounds;
             foreach (var r in renderers) b.Encapsulate(r.bounds);
             var box = go.AddComponent<BoxCollider>();
-            box.center = go.transform.InverseTransformPoint(b.center);
-            Vector3 s = go.transform.InverseTransformVector(b.size);
-            box.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            box.center = b.center - go.transform.position;
+            box.size = b.size;
+            go.transform.rotation = rot;
         }
 
         /// <summary>

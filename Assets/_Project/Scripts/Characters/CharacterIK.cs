@@ -42,6 +42,9 @@ namespace Ecos.Characters
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+            // deltaPosition só existe com root motion ligado; como este componente tem OnAnimatorMove,
+            // o Unity não aplica nada sozinho — quem empurra o CharacterController somos nós.
+            if (_animator != null) _animator.applyRootMotion = true;
             _cc = GetComponentInParent<CharacterController>();
             _rig = GetComponentInParent<RagdollRig>();
             _root = _cc != null ? _cc.transform : (transform.parent != null ? transform.parent : transform);

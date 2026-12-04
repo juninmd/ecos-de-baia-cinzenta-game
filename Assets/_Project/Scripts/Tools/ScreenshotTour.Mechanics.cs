@@ -93,7 +93,7 @@ namespace Ecos.Tools
                 yield return Wait(1.3f);
                 Debug.Log($"[Tour] granada: {Grenade.Live.Count} viva(s), cobertura {cover.InCover}");
                 yield return Shot("granada_aviso");
-                yield return Wait(1.05f);
+                yield return Wait(1.4f);
                 yield return Shot("granada_estouro");
                 cover.Exit();
             }

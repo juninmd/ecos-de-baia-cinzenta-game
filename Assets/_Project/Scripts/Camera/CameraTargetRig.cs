@@ -174,6 +174,13 @@ namespace Ecos.CameraRig
             _pitch = Mathf.LerpAngle(_pitch, Mathf.Clamp(NormalizePitch(e.x), -10f, 25f), t);
         }
 
+        /// <summary>Reancora o olhar num yaw (respawn, teleporte): sem isto a câmera volta para onde ele morreu.</summary>
+        public void SnapYaw(float yaw, float pitch = 6f)
+        {
+            _yaw = yaw;
+            _pitch = pitch;
+        }
+
         /// <summary>
         /// Coice do tiro: empurra a mira para cima (pitch negativo) e para o lado. A câmera
         /// continua respondendo ao mouse por cima do recuo.

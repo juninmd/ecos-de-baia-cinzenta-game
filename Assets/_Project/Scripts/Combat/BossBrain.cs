@@ -70,7 +70,8 @@ namespace Ecos.Combat
         protected override IEnumerator AttackRoutine()
         {
             // Fase 2 abre com a rajada: o corpo a corpo vira pressão, e a cobertura/shoustdodge passam a valer.
-            bool gun = Phase == 2 && !_usedGun;
+            // Depois da primeira, a rajada volta de vez em quando — sem isso ele atirava uma única vez.
+            bool gun = Phase == 2 && (!_usedGun || Random.value < 0.35f);
             bool charge = !gun && Phase == 2 && Random.value < 0.4f;
             if (gun)
             {
