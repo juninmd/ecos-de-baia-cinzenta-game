@@ -63,6 +63,9 @@ fora fica em `Art/` e `Audio/`, em subpastas com o nome da origem (`PolyHaven`, 
 4. Menu **Ecos ▸ Criar cena protótipo**: configura o URP e gera a cena. Ao abrir o projeto com a
    cena desatualizada, isso roda sozinho.
 5. Play. Testes: **Window ▸ General ▸ Test Runner ▸ EditMode**.
+6. Opcional, para agente de IA: o pacote MCP for Unity já vem no manifest (pin `#v10.3.0`). Abra o editor
+   e confira **Window ▸ MCP for Unity** conectado; o servidor está em `opencode.json` e precisa de `uv`
+   (`uvx`). Sem editor aberto, a ferramenta responde vazio.
 
 Pacotes do pedido que ficaram de fora, e por quê:
 

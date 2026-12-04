@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "timeout": {
+      "startup": 120000
+    },
+    "servers": {
+      "unityMCP": {
+        "type": "local",
+        "command": [
+          "uvx",
+          "--from",
+          "mcpforunityserver==10.3.0",
+          "mcp-for-unity",
+          "--transport",
+          "stdio"
+        ],
+        "protocol": "legacy"
+      }
+    }
+  }
+}
