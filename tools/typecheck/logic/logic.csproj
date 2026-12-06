@@ -12,8 +12,8 @@
   <ItemGroup>
     <Compile Include="Stubs.cs" />
     <Compile Include="$(Scripts)/Combat/HealthPool.cs;$(Scripts)/Combat/DamageInfo.cs;$(Scripts)/Items/FirstAid.cs" />
-    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Camera/LookMath.cs" />
-    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs" />
+    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Camera/LookMath.cs;$(Scripts)/Effects/SurfaceMath.cs;$(Scripts)/Effects/EffectsMath.cs;$(Scripts)/Effects/SfxSynth.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/EffectsRulesTests.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />

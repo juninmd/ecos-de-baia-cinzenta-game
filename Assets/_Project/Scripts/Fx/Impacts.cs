@@ -32,6 +32,8 @@ namespace Ecos.Fx
         public static void Play(Vector3 point, Vector3 normal)
         {
             if (Instance == null || Instance._sparks == null) return;
+            // Com o sistema por material ligado, ele decide (faísca só onde faz sentido).
+            if (Ecos.Effects.SurfaceImpacts.Active) return;
             var emit = new ParticleSystem.EmitParams
             {
                 position = point + normal * 0.01f,

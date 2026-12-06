@@ -22,6 +22,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
+| Efeitos de tiro e ambiente (impacto por material, sangue, cápsulas, cano, bala lenta, explosão, chuva reativa, relâmpago, sons sintetizados) | `Effects/*` com `EffectsDirector` como entrada; regras puras em `SurfaceMath`, `EffectsMath`, `SfxSynth`. Lista numerada em `docs/EFEITOS.md` | pronto, não testado no editor |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
 | Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. `Combat/EnemyGunner`: capanga armado com rajada e flanco. Decals e NavMesh ainda pendentes | seções 11 e 12 |
 
@@ -42,6 +43,7 @@ Assets/_Project/
     Characters/            ragdoll, IK, reação a golpe
     Chapter/  Cinematics/  roteiro do capítulo e cutscenes
     Save/  UI/  Fx/  Audio/  Tools/
+    Effects/               efeitos por material, sangue, cápsulas, bullet time visual, sons sintetizados
     Editor/                geradores de cena, prefabs e build
     Tests/EditMode/        testes das regras puras
   Scenes/  Prefabs/  Data/  Materials/  Settings/
