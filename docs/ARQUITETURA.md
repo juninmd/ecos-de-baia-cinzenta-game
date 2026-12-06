@@ -19,6 +19,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Coletar itens | `Items/Pickup` (analgésico e curativo) | pronto; munição pendente |
 | Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`, uma câmera só que afasta em combate) + `LookMath` (giro igual em qualquer FPS) | pronto |
 | Controle estilo Max Payne (corpo segue a câmera, modelo encara o passo; recua só com alvo travado) | `Player/PlayerController` + `LocomotionMath`; opções em `Core/GameSettings` (pausa) | pronto |
+| Movimento com peso (gruda no chão, rampa íngreme, inércia, inclinação na curva, agachar, deslize, vault/escalada, dano de queda) | `Player/PlayerController` + `Player/MovementMath`; fontes e licenças em `THIRD_PARTY_NOTICES.md` (seção 17) | pronto, sem playtest |
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
@@ -320,7 +321,7 @@ velocidade do mundo, de 1,0 a 0,55.
 ## 16. Decisão: gamepad contextual e granada do jogador
 
 **Contexto.** A cobertura era só tecla X e a granada só do inimigo. O controle não tinha botão livre
-(direcional é item/interação, LB defende, RB golpeia, LT mira, RT tempo, L3 corre, R3 trava).
+(direcional é item/interação, LB defende, RB golpeia, LT mira, RT tempo, L3 corre, R3 trava; desde a seção 17, L3 agacha e B segurado corre).
 
 **Decisão.** Sem criar um `InputActions` novo (o projeto lê dispositivo direto e migrar tudo sem um
 testador seria risco de regressão), o gamepad ganhou **mapeamento contextual**, que é como o Max Payne 3
@@ -356,3 +357,29 @@ Conclusão: no espaço local do `SkinnedMeshRenderer` a **altura corre no Z** e 
 (1,83 de altura no Z, 1,94 de envergadura no X). Qualquer malha gerada por código para esse rig precisa
 usar Z como altura — a primeira versão do sobretudo usou Y e saiu deitada no quadril, o que parecia
 "pesos errados" e era só o espaço.
+
+## 17. Decisão: movimentação "de jogo de verdade" a partir de projetos abertos
+
+**Contexto.** O pedido foi deixar o andar realista, aproveitando scripts gratuitos e jogos abertos. O
+`PlayerController` já tinha pulo com coyote/buffer, mergulho e cobertura, mas flutuava em escada,
+grudava em rampa íngreme, girava sem peso e "corria parado" contra parede.
+
+**Decisão.** Manter o `CharacterController` da Unity (trocar por um KCC inteiro sem compilar seria risco)
+e portar só as mecânicas, reescritas em `Ecos.*`, com as contas em `Player/MovementMath` (testada):
+- **OpenKCC** (MIT) e **Catlike Coding** (MIT-0): grudar no chão ao descer (`SnapToGround`), escorregar em
+  rampa acima do `slopeLimit` (sem poder pular dela) e momento projetado na parede.
+- **Dynamic Parkour System** (MIT): vault e escalada por raios (face → topo → espessura). Sem tags nem
+  colliders alinhados: qualquer face quase vertical com topo pisável serve. Pulo perto do obstáculo
+  ou pulando contra a beirada (agarra no ar). O corpo segue a curva com o `CharacterController` desligado.
+- Próprios: inércia (aceleração menor até a corrida, giro mais lento correndo, freada na meia-volta),
+  inclinação na curva (roll do modelo filho), rampa muda a velocidade, agachar (Ctrl/L3, cápsula menor,
+  só levanta se couber), deslize de joelhos (agachar correndo), recomposição e dano de queda (> ~3 m).
+- Animator (`CharacterPrefabBuilder`): `Crouch`/`Sliding` (bool), `Slide`/`Vault`/`Mantle` (trigger),
+  com clipes da UAL (`Crouch_*`, `Slide_*`, `ClimbUp_1m_RM`, `NinjaJump_Start`).
+
+**Trocas.**
+- Ctrl/L3 deixaram de correr (agora agacham); correr é Shift/B segurado, como já era.
+- O dano de queda pode pegar quedas da cena que antes eram livres; ajuste `safeFallSpeed` no Inspector.
+- Escalada e vault não têm IK de mão nem match target: a pose da UAL é aproximada da trajetória.
+- Nada disso foi jogado ainda (sem Unity na nuvem): os números são chute inicial para o playtest.
+
