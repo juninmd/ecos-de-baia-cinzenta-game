@@ -52,6 +52,23 @@ namespace Ecos.Tests
         }
 
         [Test]
+        public void SemRecuo_TrasDaMeiaVoltaEAndaDeFrente()
+        {
+            float yaw = LocomotionMath.LegYaw(0f, -1f, false, false, out bool back);
+            Assert.IsFalse(back);
+            Assert.AreEqual(180f, System.MathF.Abs(yaw), 1e-3f);
+        }
+
+        [Test]
+        public void SemRecuo_DiagonalParaTrasViraParaOPasso()
+        {
+            // Trás-direita: o modelo gira 135° para a direita e anda de frente para lá.
+            float yaw = LocomotionMath.LegYaw(1f, -1f, true, false, out bool back);
+            Assert.IsFalse(back);
+            Assert.AreEqual(135f, yaw, 1e-3f);
+        }
+
+        [Test]
         public void ParadoNaoGira()
         {
             Assert.AreEqual(0f, LocomotionMath.LegYaw(0f, 0f, true, out bool back));

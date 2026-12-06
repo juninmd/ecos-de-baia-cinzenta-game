@@ -18,7 +18,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | HUD que orienta | `UI/PrototypeHud.Guidance`: marcador do objetivo com distância, lista de pistas da cena, aviso de contra-ataque / esquiva, aviso de progresso salvo | pronto |
 | Coletar itens | `Items/Pickup` (analgésico e curativo) | pronto; munição pendente |
 | Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`, uma câmera só que afasta em combate) + `LookMath` (giro igual em qualquer FPS) | pronto |
-| Controle estilo Max Payne (recuar/andar de lado encarando a câmera) | `Player/PlayerController` + `LocomotionMath`; opções em `Core/GameSettings` (pausa) | pronto |
+| Controle estilo Max Payne (corpo segue a câmera, modelo encara o passo; recua só com alvo travado) | `Player/PlayerController` + `LocomotionMath`; opções em `Core/GameSettings` (pausa) | pronto |
 | Arma com raycast, empurrão em Rigidbody, faísca | `Combat/Pistol` + `Magazine`, `Fx/Impacts` | pronto (1 arma) |
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
