@@ -15,6 +15,7 @@ using Ecos.Player;
 using Ecos.Save;
 using Ecos.Tools;
 using Ecos.UI;
+using Ecos.Weapons;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -35,7 +36,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v18";
+        private const string SceneMarker = "_Capitulo01_v19";
 
         static PrototypeSceneBuilder()
         {
@@ -199,6 +200,9 @@ namespace Ecos.Editor
             CreateAmmo("Munição da pistola (galpão)", new Vector3(3.3f, 0f, 33.6f), 0, 24);
             CreateAmmo("Munição da escopeta (galpão)", new Vector3(-4.4f, 0f, 40.5f), 1, 10);
 
+            // Armas achadas: brancas no começo, de fogo onde a luta aperta (PrototypeSceneBuilder.Weapons.cs).
+            PlaceWeaponPickups();
+
             // Ação: barreira, checkpoints, capangas, gatilho da arena e o chefe
             var barrier = BuildBarrier();
             CreateCheckpoint("beco", new Vector3(0f, 1f, BarrierZ + 2f));
@@ -290,6 +294,7 @@ namespace Ecos.Editor
                 Clips("Audio/SFX/Footsteps/metal_steps_08.ogg", "Audio/SFX/Footsteps/metal_steps_12.ogg",
                     "Audio/SFX/Footsteps/metal_steps_16.ogg", "Audio/SFX/Footsteps/metal_steps_20.ogg",
                     "Audio/SFX/Footsteps/metal_steps_24.ogg"));
+            player.AddComponent<MeleeWeaponHolder>();
             player.AddComponent<MeleeCombat>();
             player.AddComponent<Arsenal>();
             SetLoadout(player.GetComponent<Arsenal>(), EnsureWeaponData());
@@ -611,6 +616,7 @@ namespace Ecos.Editor
                 w.falloffStart = 10f; w.falloffEnd = 34f; w.falloffFloor = 0.45f;
             });
 
+            ConfigureStarterWeapons(pistol, shotgun, smg);
             AssetDatabase.SaveAssets();
             return new[] { pistol, shotgun, smg };
         }

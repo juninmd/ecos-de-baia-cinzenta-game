@@ -23,7 +23,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Ragdoll ao zerar a vida | `Characters/RagdollRig` (skill `personagens-fisica`) | pronto |
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
-| Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. `Combat/EnemyGunner`: capanga armado com rajada e flanco. Decals e NavMesh ainda pendentes | seções 11 e 12 |
+| Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. `Combat/EnemyGunner`: capanga armado com rajada e flanco. Mecânicas de arma, armas brancas e skins em `Weapons/` (ver `docs/ARMAS.md`). Decals e NavMesh ainda pendentes | seções 11, 12 e 18 |
 
 Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
 duplicar daria dois donos para a mesma regra.
@@ -356,3 +356,18 @@ Conclusão: no espaço local do `SkinnedMeshRenderer` a **altura corre no Z** e 
 (1,83 de altura no Z, 1,94 de envergadura no X). Qualquer malha gerada por código para esse rig precisa
 usar Z como altura — a primeira versão do sobretudo usou Y e saiu deitada no quadril, o que parecia
 "pesos errados" e era só o espaço.
+
+## 18. Decisão: sistema de armas em `Scripts/Weapons`
+
+**Contexto.** O `Arsenal` tinha três armas e uma regra de tiro só. O pedido foi armas, armas brancas,
+skins e mecânicas de outros jogos (modo de tiro, recuo aprendível, bala na agulha, penetração).
+
+**Decisão.** As regras ficam em classes puras em `Weapons/Rules` (`FireModeMath`, `RecoilMath`,
+`SpreadMath`, `HitZoneMath`/`PenetrationMath`, `AmmoLedger`/`ReloadMath`/`ShellReload`/`JamMath`/
+`DurabilityMath`/`SwayMath`) e `Weapons/Skins/SkinMath`, todas testadas fora da Unity. O `Arsenal`
+continua dono do disparo (agora `partial`; coronhada, armas achadas e skins em `Weapons/Arsenal.Extras.cs`).
+`WeaponData` ganhou campos com padrão que mantém o comportamento antigo. O modelo na mão é do
+`WeaponVisuals` (troca, escala, balanço, coice, inspeção, boca do cano); as armas brancas são do
+`MeleeWeaponHolder`, que o `MeleeCombat` consulta. Skins pintam por `MaterialPropertyBlock`, por papel
+(metal, cabo, detalhe) lido da cor original do material, e ficam no `PlayerPrefs` (são do jogador, não do save).
+Teclas novas em `Weapons/WeaponInput`, fora do `GameInput`. Lista completa e controles: `docs/ARMAS.md`.
