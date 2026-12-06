@@ -13,8 +13,11 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
 - Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
 - A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
   `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
-- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`) com testes
+- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`, e as regras de `AI/`, `Gameplay/` e `Investigation/`) com testes
   em `Scripts/Tests/EditMode`.
+- Mecânicas abertas (IA furtiva, combate, mundo, investigação): lista numerada em `docs/MECANICAS.md`; vitrine
+  em `Editor/PrototypeSceneBuilder.Mechanics.cs`. MonoBehaviour sempre em arquivo com o mesmo nome da classe.
+  Teclas novas ficam em `Gameplay/GameplayInput` (T lanterna, Z modo detetive, J diário, K quadro, Q fecha painel).
 - Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`.
 - Controle: estilo "câmera" (padrão, Max Payne) o corpo encara a câmera e só o modelo (filho) gira para o passo,
   inclusive para trás (meia-volta: ele sempre encara para onde anda). Só com inimigo travado ele recua com o andar
@@ -23,7 +26,7 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
   obstáculo faz vault/escalada. Código adaptado de terceiros: só MIT/Apache/CC0/MIT-0, registrado em `THIRD_PARTY_NOTICES.md`. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
 - A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
   Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
-  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`).
+  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath` e as regras de IA, gameplay e investigação).
   Ele não cobre `Scripts/Editor` nem os outros testes de EditMode: ali, revise APIs à mão.
 
 ## MCP da Unity (CoplayDev/unity-mcp)
