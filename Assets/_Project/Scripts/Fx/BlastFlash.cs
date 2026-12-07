@@ -15,6 +15,7 @@ namespace Ecos.Fx
 
         public static void Spawn(Vector3 at, float radius, float peak = 9f, float seconds = 0.3f)
         {
+            Ecos.Effects.ExplosionFx.Trigger(at, radius);
             var go = new GameObject("Clarão da granada");
             go.transform.position = at + Vector3.up * 0.4f;
 

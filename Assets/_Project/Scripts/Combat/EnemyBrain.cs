@@ -69,6 +69,20 @@ namespace Ecos.Combat
 
         protected virtual bool UsesAttackTokens => true;
 
+        private Ecos.AI.EnemyPerception _perception;
+        private bool _perceptionChecked;
+
+        /// <summary>
+        /// Parado, quando o capanga entra na luta. Com <see cref="Ecos.AI.EnemyPerception"/> (capanga furtivo),
+        /// só depois do alerta (visão, barulho, aliado); sem ela, pelo raio fixo de aggro de sempre.
+        /// </summary>
+        protected virtual bool NoticesPlayer(float dist)
+        {
+            if (!_perceptionChecked) { _perceptionChecked = true; _perception = GetComponent<Ecos.AI.EnemyPerception>(); }
+            if (_perception != null && _perception.enabled) return _perception.Aware;
+            return dist <= aggroRange;
+        }
+
         protected virtual void Update()
         {
             if (Current == State.Dead) return;
@@ -78,7 +92,7 @@ namespace Ecos.Combat
             if (Current is State.Telegraph or State.Attack or State.Stagger) return;
 
             float dist = FlatDistance();
-            if (Current == State.Idle && dist > aggroRange) return;
+            if (Current == State.Idle && !NoticesPlayer(dist)) return;
 
             FacePlayer();
             bool myTurn = !UsesAttackTokens || AttackCoordinator.TryAcquire(this);

@@ -3,6 +3,7 @@
 Todos os assets de terceiros deste repositório estão em domínio público (**CC0 1.0**,
 https://creativecommons.org/publicdomain/zero/1.0/). Não há obrigação de atribuição, mas
 creditamos os autores por gratidão. Nada aqui vem do Mixamo nem da Unity Asset Store.
+Código adaptado de projetos abertos (movimentação) está em `THIRD_PARTY_NOTICES.md`.
 
 Os arquivos foram obtidos pelos espelhos CC0 no GitHub indicados abaixo, porque o ambiente de
 build não alcança os sites originais. As texturas foram recomprimidas (JPG q85, 1K) e os
@@ -34,5 +35,9 @@ para importar os modelos glTF do Poly Haven.
 
 O código das armas, armas brancas e skins (`Scripts/Weapons`) é original deste repositório; não copia
 código de terceiros.
+Efeitos (`Scripts/Effects`): texturas de partícula (fumaça, faísca, caco, sangue, trinca) e os 24 sons
+sintetizados (impactos, cápsulas, ricochete, raspão, trovão, batimento...) são **gerados em código**, sem
+arquivo de terceiros. A técnica de síntese segue a ideia do sfxr (DrPetter) / jsfxr (MIT): receitas de
+oscilador + ruído + envelope; nenhum código foi copiado. Detalhes em `docs/EFEITOS.md`.
 
 Ao adicionar um asset novo: registre aqui fonte, autor e licença no mesmo commit.

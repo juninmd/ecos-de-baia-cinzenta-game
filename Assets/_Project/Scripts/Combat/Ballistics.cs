@@ -37,6 +37,7 @@ namespace Ecos.Combat
         {
             Vector3 direction = (aim - origin).normalized;
             Vector3 end = aim;
+            Ecos.Effects.SurfaceImpacts.ShotDirection = direction;
             if (Physics.Linecast(origin, aim, out RaycastHit hit, ~0, QueryTriggerInteraction.Ignore))
             {
                 end = hit.point;
@@ -45,7 +46,9 @@ namespace Ecos.Combat
                 Impacts.Play(hit.point, hit.normal);
                 BulletHoles.Place(hit);
             }
+            Ecos.Effects.SurfaceImpacts.ShotDirection = Vector3.zero;
             Tracers.Draw(origin, end);
+            Ecos.Effects.EnemyShotFx.Shot(origin, end, source);
             return end;
         }
     }

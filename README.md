@@ -25,7 +25,9 @@ Controles (teclado / controle):
 
 | Ação | Teclado e mouse | Controle |
 | --- | --- | --- |
-| Andar / correr | WASD / Shift (segure) | Analógico esq. / L3 |
+| Andar / correr | WASD / Shift (segure) | Analógico esq. / B (segure) |
+| Agachar / **deslizar** (agachar correndo) | Ctrl | L3 |
+| Pular obstáculo / escalar beirada | Espaço perto dele (ou pulando contra a beirada) | A |
 | Câmera | Mouse | Analógico dir. |
 | Pular | Espaço | A |
 | Esquivar / **mergulhar mirando** (shootdodge) | Shift (toque) | B |
