@@ -31,4 +31,9 @@ build não alcança os sites originais. As texturas foram recomprimidas (JPG q85
 Pacote de importação: **glTFast** (`com.unity.cloud.gltfast`, Unity Technologies, Apache 2.0),
 para importar os modelos glTF do Poly Haven.
 
+Efeitos (`Scripts/Effects`): texturas de partícula (fumaça, faísca, caco, sangue, trinca) e os 24 sons
+sintetizados (impactos, cápsulas, ricochete, raspão, trovão, batimento...) são **gerados em código**, sem
+arquivo de terceiros. A técnica de síntese segue a ideia do sfxr (DrPetter) / jsfxr (MIT): receitas de
+oscilador + ruído + envelope; nenhum código foi copiado. Detalhes em `docs/EFEITOS.md`.
+
 Ao adicionar um asset novo: registre aqui fonte, autor e licença no mesmo commit.

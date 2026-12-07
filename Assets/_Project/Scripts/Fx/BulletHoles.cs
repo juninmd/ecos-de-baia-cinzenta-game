@@ -52,8 +52,42 @@ namespace Ecos.Fx
         /// </summary>
         public static void Place(RaycastHit hit)
         {
+            // Porta de entrada dos impactos por material (poeira, farpa, sangue, respingo...).
+            Ecos.Effects.SurfaceImpacts.Hit(hit, Vector3.zero);
             if (hit.collider != null && hit.collider.GetComponentInParent<Ecos.Combat.Health>() != null) return;
-            Place(hit.point, hit.normal);
+            if (!Ecos.Effects.SurfaceImpacts.Active) { Place(hit.point, hit.normal); return; }
+
+            var kind = Ecos.Effects.SurfaceDetector.Resolve(hit.collider);
+            if (kind == Ecos.Effects.SurfaceKind.Concrete && hit.normal.y > 0.8f && Ecos.Effects.PuddleRegistry.Contains(hit.point))
+                kind = Ecos.Effects.SurfaceKind.Water;
+            // Vidro ganha trinca (no SurfaceImpacts); água e carne não guardam furo.
+            if (!Ecos.Effects.SurfaceMath.LeavesHole(kind) || kind == Ecos.Effects.SurfaceKind.Glass) return;
+            Place(hit.point, hit.normal, Ecos.Effects.SurfaceMath.HoleSize(kind), HoleColor(kind));
+        }
+
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static MaterialPropertyBlock _mpb;
+
+        private static Color HoleColor(Ecos.Effects.SurfaceKind kind) => kind switch
+        {
+            Ecos.Effects.SurfaceKind.Wood => new Color(0.1f, 0.06f, 0.03f),
+            Ecos.Effects.SurfaceKind.Metal => new Color(0.16f, 0.16f, 0.18f),
+            Ecos.Effects.SurfaceKind.Fabric => new Color(0.05f, 0.05f, 0.05f),
+            Ecos.Effects.SurfaceKind.Plastic => new Color(0.06f, 0.07f, 0.09f),
+            _ => new Color(0.02f, 0.02f, 0.02f)
+        };
+
+        /// <summary>Marca com tamanho e cor por material (metal fica cinza-claro, madeira marrom).</summary>
+        public static void Place(Vector3 point, Vector3 normal, float size, Color color)
+        {
+            if (Instance == null || Instance._holes == null) return;
+            int i = Instance._next;
+            Place(point, normal);
+            float jitter = Random.Range(0.8f, 1.2f);
+            Instance._holes[i].localScale = new Vector3(size * jitter, 0.004f, size * jitter);
+            _mpb ??= new MaterialPropertyBlock();
+            _mpb.SetColor(BaseColorId, color);
+            Instance._renderers[i].SetPropertyBlock(_mpb);
         }
 
         /// <summary>Marca o impacto na superfície, alinhado pela normal.</summary>

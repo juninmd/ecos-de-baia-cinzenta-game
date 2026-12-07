@@ -12,6 +12,8 @@
   <ItemGroup>
     <Compile Include="Stubs.cs" />
     <Compile Include="$(Scripts)/Combat/HealthPool.cs;$(Scripts)/Combat/DamageInfo.cs;$(Scripts)/Items/FirstAid.cs" />
+    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Camera/LookMath.cs;$(Scripts)/Effects/SurfaceMath.cs;$(Scripts)/Effects/EffectsMath.cs;$(Scripts)/Effects/SfxSynth.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/EffectsRulesTests.cs" />
     <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Player/MovementMath.cs;$(Scripts)/Camera/LookMath.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/MovementMathTests.cs" />
     <Compile Include="$(Scripts)/AI/BehaviorTree.cs;$(Scripts)/AI/StateMachine.cs;$(Scripts)/AI/Blackboard.cs;$(Scripts)/AI/GoapPlanner.cs;$(Scripts)/AI/UtilityAI.cs;$(Scripts)/AI/PerceptionMath.cs;$(Scripts)/AI/SquadTactics.cs" />
