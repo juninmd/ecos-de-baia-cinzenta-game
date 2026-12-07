@@ -241,9 +241,15 @@ namespace Ecos.Player
             if (strafing && moving && _grounded && canTurn && !AimMode)
             {
                 Vector3 local = transform.InverseTransformDirection(direction);
-                legGoal = LocomotionMath.LegYaw(local.x, local.z, _backward, out _backward);
+                // Só recua de costas encarando um inimigo travado; fora disso, o modelo vira para onde anda.
+                legGoal = LocomotionMath.LegYaw(local.x, local.z, _backward, target != null, out _backward);
             }
-            else if (!moving) _backward = false;
+            else if (!moving)
+            {
+                _backward = false;
+                // Parado no estilo câmera, o modelo continua virado para onde andou (sem meia-volta ao soltar).
+                if (cameraStyle && target == null && !AimMode && canTurn) legGoal = _legYaw;
+            }
 
             bool sprint = GameInput.Sprint(); // lido todo quadro: também mede o toque/segurar do Shift
             float speed = AimMode ? aimSpeed
