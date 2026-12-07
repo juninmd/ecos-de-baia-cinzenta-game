@@ -13,6 +13,10 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
 - Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
 - A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
   `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
+- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, e as regras de armas em `Weapons/Rules` + `SkinMath`) com testes
+  em `Scripts/Tests/EditMode`.
+- Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`. Armas, armas brancas, skins e teclas: `docs/ARMAS.md`
+  (código em `Scripts/Weapons`; armas e coletas saem de `Editor/PrototypeSceneBuilder.Weapons.cs`).
 - Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, `SurfaceMath`, `EffectsMath`, `SfxSynth`) com testes
   em `Scripts/Tests/EditMode`.
 - Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`. Efeitos (`Scripts/Effects`, entrada `EffectsDirector`):
@@ -22,6 +26,7 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
   (`GameSettings`). Shift/B: toque esquiva, segurar corre. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
 - A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
   Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
+  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, regras de armas e skins).
   referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, efeitos).
 - Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`, e as regras de `AI/`, `Gameplay/` e `Investigation/`) com testes
   em `Scripts/Tests/EditMode`.

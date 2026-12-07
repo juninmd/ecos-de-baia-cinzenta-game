@@ -3,6 +3,7 @@ using Ecos.Audio;
 using Ecos.Core;
 using Ecos.Fx;
 using Ecos.Player;
+using Ecos.Weapons;
 using UnityEngine;
 
 namespace Ecos.Combat
@@ -39,6 +40,7 @@ namespace Ecos.Combat
         private FocusAbility _focus;
         private Arsenal _weapons;
         private AnimatorBridge _anim;
+        private MeleeWeaponHolder _gear; // arma branca na mão (Scripts/Weapons/Melee)
         private bool _busy;
         private int _comboStep;
         private float _comboExpires;
@@ -117,12 +119,16 @@ namespace Ecos.Combat
             var target = _lockOn != null ? _lockOn.BestAttackTarget(lungeRange) : null;
             if (target != null) yield return Lunge(target);
 
-            yield return new WaitForSeconds(heavy ? heavyWindup : lightWindup);
+            if (_gear == null) _gear = GetComponent<MeleeWeaponHolder>();
+            float pace = _gear != null ? _gear.WindupMultiplier : 1f;
+            yield return new WaitForSeconds((heavy ? heavyWindup : lightWindup) * pace);
 
             float dmg = heavy ? heavyDamage : lightDamage * (_comboStep == 3 ? 1.5f : 1f);
-            HitInFront(dmg, heavy ? AttackKind.Heavy : AttackKind.Light);
+            if (_gear != null) dmg *= _gear.DamageMultiplier * (!heavy && _gear.Edged ? 1.2f : 1f);
+            bool landed = HitInFront(dmg, heavy ? AttackKind.Heavy : AttackKind.Light);
+            if (landed && _gear != null) _gear.RegisterHit(heavy);
 
-            yield return new WaitForSeconds(heavy ? heavyRecover : lightRecover);
+            yield return new WaitForSeconds((heavy ? heavyRecover : lightRecover) * pace);
             _comboExpires = Time.time + comboWindow;
             _busy = false;
         }
@@ -208,10 +214,12 @@ namespace Ecos.Combat
             _busy = false;
         }
 
-        private void HitInFront(float damage, AttackKind kind)
+        /// <summary>Acerta quem estiver na frente. Devolve verdadeiro se pegou alguém.</summary>
+        private bool HitInFront(float damage, AttackKind kind)
         {
-            Vector3 center = transform.position + Vector3.up + transform.forward * (reach * 0.6f);
-            var hits = Physics.OverlapSphere(center, reach * 0.6f, ~0, QueryTriggerInteraction.Ignore);
+            float r = reach + (_gear != null ? _gear.ReachBonus : 0f);
+            Vector3 center = transform.position + Vector3.up + transform.forward * (r * 0.6f);
+            var hits = Physics.OverlapSphere(center, r * 0.6f, ~0, QueryTriggerInteraction.Ignore);
             var done = new System.Collections.Generic.HashSet<Health>();
             foreach (var h in hits)
             {
@@ -219,6 +227,7 @@ namespace Ecos.Combat
                 if (hp == null || hp == _health || hp.Team == _health.Team || !done.Add(hp)) continue;
                 Deal(hp, damage, kind);
             }
+            return done.Count > 0;
         }
 
         private void Deal(Health target, float damage, AttackKind kind)

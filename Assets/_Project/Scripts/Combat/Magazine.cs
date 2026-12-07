@@ -37,13 +37,19 @@ namespace Ecos.Combat
             return true;
         }
 
-        public bool BeginReload()
+        public bool BeginReload() => BeginReload(reloadSeconds);
+
+        /// <summary>Recarga com tempo próprio (a seco demora mais que a tática).</summary>
+        public bool BeginReload(float seconds)
         {
             if (Reloading || loaded >= size) return false;
             LoadedAtReloadStart = loaded;
-            _reloadLeft = reloadSeconds;
+            _reloadLeft = Mathf.Max(0.05f, seconds);
             return true;
         }
+
+        /// <summary>Cancela a recarga em andamento sem mexer nas balas.</summary>
+        public void CancelReload() => _reloadLeft = 0f;
 
         /// <summary>Avança a recarga. Devolve verdadeiro no quadro em que ela terminou.</summary>
         public bool Tick(float delta)

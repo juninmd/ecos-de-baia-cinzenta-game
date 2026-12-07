@@ -92,11 +92,12 @@ namespace Ecos.UI
             HudTheme.Text(new Rect(right - 220f, bottom - 92f, 220f, 16f), HudTheme.Spaced(weapon.displayName.ToUpperInvariant()),
                 HudTheme.Style(12, HudTheme.Dim, FontStyle.Bold, TextAnchor.MiddleRight));
 
-            // Slots 1..3 acima do nome; o ativo fica aceso.
-            for (int i = 0; i < weapons.Loadout.Count && i < 3; i++)
+            // Slots 1..9 acima do nome (armas achadas entram no 4 em diante); o ativo fica aceso.
+            int slots = Mathf.Min(weapons.Loadout.Count, 9);
+            for (int i = 0; i < slots; i++)
             {
                 bool active = i == weapons.Slot;
-                var chip = new Rect(right - 70f + i * 16f, bottom - 108f, 14f, 14f);
+                var chip = new Rect(right - 38f - (slots - 1 - i) * 16f, bottom - 108f, 14f, 14f);
                 HudTheme.Fill(chip, active ? HudTheme.Accent : new Color(1f, 1f, 1f, 0.08f));
                 HudTheme.Text(chip, $"{i + 1}", HudTheme.Style(9, active ? HudTheme.Ink : HudTheme.Dim,
                     FontStyle.Bold, TextAnchor.MiddleCenter));

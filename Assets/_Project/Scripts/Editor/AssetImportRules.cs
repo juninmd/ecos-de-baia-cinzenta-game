@@ -15,6 +15,7 @@ namespace Ecos.Editor
     {
         private const string CharactersPath = "Assets/_Project/Art/Characters/";
         private const string ArtPath = "Assets/_Project/Art/";
+        private const string GunsPath = "Assets/_Project/Art/Models/Quaternius_Guns/";
         private const string AudioPath = "Assets/_Project/Audio/";
 
         private bool IsNewImport => assetImporter.importSettingsMissing;
@@ -23,6 +24,17 @@ namespace Ecos.Editor
 
         private void OnPreprocessModel()
         {
+            if (assetPath.StartsWith(GunsPath) && IsNewImport)
+            {
+                // Armas low-poly da Quaternius: modelo estático, cores nos materiais (as skins leem essas cores).
+                var gun = (ModelImporter)assetImporter;
+                gun.animationType = ModelImporterAnimationType.None;
+                gun.importAnimation = false;
+                gun.importCameras = false;
+                gun.importLights = false;
+                gun.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+                return;
+            }
             if (!assetPath.StartsWith(CharactersPath) || !IsNewImport) return;
 
             var importer = (ModelImporter)assetImporter;
