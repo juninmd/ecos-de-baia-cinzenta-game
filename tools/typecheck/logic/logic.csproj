@@ -14,6 +14,12 @@
     <Compile Include="$(Scripts)/Combat/HealthPool.cs;$(Scripts)/Combat/DamageInfo.cs;$(Scripts)/Items/FirstAid.cs" />
     <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Camera/LookMath.cs;$(Scripts)/Effects/SurfaceMath.cs;$(Scripts)/Effects/EffectsMath.cs;$(Scripts)/Effects/SfxSynth.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/EffectsRulesTests.cs" />
+    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Player/MovementMath.cs;$(Scripts)/Camera/LookMath.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/MovementMathTests.cs" />
+    <Compile Include="$(Scripts)/AI/BehaviorTree.cs;$(Scripts)/AI/StateMachine.cs;$(Scripts)/AI/Blackboard.cs;$(Scripts)/AI/GoapPlanner.cs;$(Scripts)/AI/UtilityAI.cs;$(Scripts)/AI/PerceptionMath.cs;$(Scripts)/AI/SquadTactics.cs" />
+    <Compile Include="$(Scripts)/Gameplay/CombatRules.cs;$(Scripts)/Gameplay/ThrowMath.cs;$(Scripts)/Gameplay/Inventory.cs;$(Scripts)/Gameplay/PuzzleRules.cs;$(Scripts)/Gameplay/Easing.cs;$(Scripts)/Gameplay/Timers.cs;$(Scripts)/Gameplay/ProgressionRules.cs;$(Scripts)/Gameplay/ObjectPool.cs" />
+    <Compile Include="$(Scripts)/Investigation/DeductionRules.cs;$(Scripts)/Investigation/CaseRules.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/AiRulesTests.cs;$(Scripts)/Tests/EditMode/GameplayRulesTests.cs;$(Scripts)/Tests/EditMode/InvestigationRulesTests.cs" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />

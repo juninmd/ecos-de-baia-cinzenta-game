@@ -7,10 +7,11 @@ namespace Ecos.Core
     /// <summary>
     /// Leitura de input centralizada (Input System: teclado/mouse e gamepad).
     ///
-    /// Teclado: WASD mover · mouse câmera · Espaço pular · Shift: toque esquiva, segurar corre
+    /// Teclado: WASD mover · mouse câmera · Espaço pular (perto de obstáculo: vault/escalar) · Shift: toque esquiva,
+    /// segurar corre · Ctrl agachar (correndo: deslizar)
     /// · botão direito mirar · botão esquerdo atirar/golpear · X cobertura · G granada
     /// · Caps/Tab bullet time · I dossiê · C analgésico · B curativo.
-    /// Gamepad: analógicos · A pular (perto de cobertura: encostar) · B: toque esquiva, segurar corre
+    /// Gamepad: analógicos · A pular (perto de cobertura: encostar) · B: toque esquiva, segurar corre · L3 agachar
     /// · X atacar/atirar · Y contra-ataque · LB defender (LB + RB joga granada) · LT mirar
     /// · RT bullet time · direcional ← analgésico · → curativo.
     /// </summary>
@@ -56,14 +57,16 @@ namespace Ecos.Core
         public static Vector2 LookStick() =>
             Gamepad.current != null ? Gamepad.current.rightStick.ReadValue() : Vector2.zero;
 
-        /// <summary>Correr (segurar): Shift / B segurados, ou Ctrl / L3.</summary>
+        /// <summary>Correr (segurar): Shift / B segurados. (Ctrl / L3 agora agacham.)</summary>
         public static bool Sprint()
         {
             TickEvade();
-            return (_evadeDown && Time.unscaledTime - _evadeDownAt >= TapTime)
-                || (Keyboard.current?.leftCtrlKey.isPressed ?? false)
-                || (Gamepad.current?.leftStickButton.isPressed ?? false);
+            return _evadeDown && Time.unscaledTime - _evadeDownAt >= TapTime;
         }
+
+        /// <summary>Agachar / levantar: Ctrl / L3. Correndo, vira deslize de joelhos.</summary>
+        public static bool CrouchPressed() =>
+            Key(k => k.leftCtrlKey, false) || Key(k => k.rightCtrlKey, false) || Pad(g => g.leftStickButton, false);
 
         /// <summary>
         /// Shift / B: um botão, dois usos (como nos jogos de ação atuais).

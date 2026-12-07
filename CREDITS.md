@@ -3,6 +3,7 @@
 Todos os assets de terceiros deste repositório estão em domínio público (**CC0 1.0**,
 https://creativecommons.org/publicdomain/zero/1.0/). Não há obrigação de atribuição, mas
 creditamos os autores por gratidão. Nada aqui vem do Mixamo nem da Unity Asset Store.
+Código adaptado de projetos abertos (movimentação) está em `THIRD_PARTY_NOTICES.md`.
 
 Os arquivos foram obtidos pelos espelhos CC0 no GitHub indicados abaixo, porque o ambiente de
 build não alcança os sites originais. As texturas foram recomprimidas (JPG q85, 1K) e os

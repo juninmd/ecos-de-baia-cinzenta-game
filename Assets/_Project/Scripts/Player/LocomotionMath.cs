@@ -4,9 +4,9 @@ namespace Ecos.Player
 {
     /// <summary>
     /// Contas puras da locomoção (testáveis, sem Unity).
-    /// No estilo "câmera" (Max Payne): o corpo encara a câmera e as pernas seguem o input.
-    /// Para frente e para os lados o modelo gira na direção do passo; para trás ele
-    /// recua de costas (animação de andar tocada ao contrário), sem dar meia-volta.
+    /// No estilo "câmera" (Max Payne): o corpo encara a câmera e o modelo (filho) gira para o passo,
+    /// inclusive para trás: o Gabo dá meia-volta e anda de frente para onde vai.
+    /// Só com inimigo travado ele recua de costas (andar tocado ao contrário), sem tirar o olho do alvo.
     /// </summary>
     public static class LocomotionMath
     {
@@ -21,6 +21,13 @@ namespace Ecos.Player
         /// Devolve quanto girar o modelo (graus, + = direita) e se ele anda de costas.
         /// </summary>
         public static float LegYaw(float localX, float localZ, bool wasBackward, out bool backward)
+            => LegYaw(localX, localZ, wasBackward, true, out backward);
+
+        /// <summary>
+        /// Igual ao de cima, mas com <paramref name="allowBackward"/> = false o modelo nunca recua:
+        /// gira até 180° e sempre encara a direção do passo.
+        /// </summary>
+        public static float LegYaw(float localX, float localZ, bool wasBackward, bool allowBackward, out bool backward)
         {
             if (localX * localX + localZ * localZ < 1e-6f)
             {
@@ -29,6 +36,12 @@ namespace Ecos.Player
             }
 
             float angle = MathF.Atan2(localX, localZ) * (180f / MathF.PI); // -180..180, 0 = frente
+            if (!allowBackward)
+            {
+                backward = false;
+                return angle;
+            }
+
             float abs = MathF.Abs(angle);
             backward = wasBackward ? abs > ExitBackward : abs > EnterBackward;
 

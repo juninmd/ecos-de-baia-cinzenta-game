@@ -168,6 +168,7 @@ namespace Ecos.Editor
                 Clips("Audio/SFX/Foley/bookFlip1.ogg", "Audio/SFX/Foley/bookFlip2.ogg", "Audio/SFX/Foley/metalClick.ogg"),
                 Clips("Audio/SFX/Weapons/gunshot_01.ogg", "Audio/SFX/Weapons/gunfire_burst.ogg"),
                 Clips("Audio/SFX/Foley/metalLatch.ogg", "Audio/SFX/Foley/metalClick.ogg"));
+            AddMechanicSystems(systems);
             new GameObject("_Ferramentas (tour de prints)").AddComponent<ScreenshotTour>();
 
             // Pessoas na cena
@@ -221,6 +222,9 @@ namespace Ecos.Editor
             var arena = CreateTrigger("Gatilho - arena", new Vector3(0f, 1.5f, 30.5f), new Vector3(20.4f, 3f, 2f)); // largura do galpão: não dá para contornar
             var boss = CreateEnemy("O Vigia das Lentes", BossPos, 220f, true);
             AddBossEyes(boss);
+
+            // Mecânicas abertas: vitrine opcional (itens, portas, quebra-cabeças, furtividade, pistas extras)
+            BuildMechanicsShowcase(player);
 
             // Cutscenes e roteiro
             var cutRoot = new GameObject("_Cutscenes").transform;
@@ -299,6 +303,7 @@ namespace Ecos.Editor
             player.AddComponent<LastStand>();
             player.AddComponent<PlayerCover>();
             player.AddComponent<GrenadeThrower>();
+            AddPlayerMechanics(player);
 
             camTarget = new GameObject("Alvo da Câmera").transform;
             camTarget.SetParent(player.transform, false);
@@ -435,6 +440,7 @@ namespace Ecos.Editor
             if (boss) go.AddComponent<BossBrain>();
             else if (gunner) go.AddComponent<EnemyGunner>();
             else go.AddComponent<EnemyBrain>();
+            AddEnemyMechanics(go, boss);
             return go;
         }
 
