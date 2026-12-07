@@ -13,16 +13,17 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
 - Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
 - A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
   `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
-- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`) com testes
+- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`) com testes
   em `Scripts/Tests/EditMode`.
 - Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`.
 - Controle: estilo "câmera" (padrão, Max Payne) o corpo encara a câmera e só o modelo (filho) gira para o passo,
   inclusive para trás (meia-volta: ele sempre encara para onde anda). Só com inimigo travado ele recua com o andar
   ao contrário (`LocoDir` = -1). Estilo "livre" vira para onde anda. Opção na pausa
-  (`GameSettings`). Shift/B: toque esquiva, segurar corre. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
+  (`GameSettings`). Shift/B: toque esquiva, segurar corre. Ctrl/L3 agacha (correndo, desliza); pulo perto de
+  obstáculo faz vault/escalada. Código adaptado de terceiros: só MIT/Apache/CC0/MIT-0, registrado em `THIRD_PARTY_NOTICES.md`. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
 - A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
   Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
-  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`).
+  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`).
   Ele não cobre `Scripts/Editor` nem os outros testes de EditMode: ali, revise APIs à mão.
 
 ## MCP da Unity (CoplayDev/unity-mcp)

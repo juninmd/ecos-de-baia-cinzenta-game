@@ -12,7 +12,8 @@ namespace Ecos.Editor
     ///   Prefabs/Gabo_Visual.prefab e Prefabs/Capanga_Visual.prefab
     /// e o Animator Controller compartilhado (Humanoid), com os parâmetros que o código espera:
     ///   Speed (float), LocoDir (float, -1 recua), Block (bool), Aim (bool), triggers Attack, Heavy, Counter, Dodge,
-    ///   Jump, Land, Hit, Telegraph, Die, Shoot, Reload.
+    ///   Jump, Land, Hit, Telegraph, Die, Shoot, Reload; e da movimentação: Crouch, Sliding (bool),
+    ///   Slide, Vault, Mantle (triggers).
     /// Pivô nos pés (a cena posiciona em y = -1 dentro do CharacterController).
     /// Roda sozinho ao abrir o projeto se os prefabs faltarem; também pelo menu
     /// Ecos ▸ Assets ▸ Gerar personagens. Para trocar a skin depois: outro FBX Humanoid
@@ -54,7 +55,7 @@ namespace Ecos.Editor
         {
             var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             if (ac == null || ac.layers.Length == 0 || !ac.layers[0].iKPass) return false;
-            foreach (var name in new[] { "Knockback", "Aim", "Jump", "Land", "Shoot", "Reload", "LocoDir" })
+            foreach (var name in new[] { "Knockback", "Aim", "Jump", "Land", "Shoot", "Reload", "LocoDir", "Crouch", "Sliding", "Vault", "Mantle" })
                 if (!ac.parameters.Any(p => p.name == name)) return false;
             return true;
         }
@@ -106,7 +107,9 @@ namespace Ecos.Editor
             // Sentido da locomoção: 1 = frente, -1 = recuando (o mesmo andar tocado ao contrário).
             ac.AddParameter(new AnimatorControllerParameter
                 { name = "LocoDir", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
-            foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Jump", "Land", "Hit", "Knockback", "Telegraph", "Die", "Shoot", "Reload" })
+            ac.AddParameter("Crouch", AnimatorControllerParameterType.Bool);
+            ac.AddParameter("Sliding", AnimatorControllerParameterType.Bool);
+            foreach (var t in new[] { "Attack", "Heavy", "Counter", "Dodge", "Jump", "Land", "Hit", "Knockback", "Telegraph", "Die", "Shoot", "Reload", "Slide", "Vault", "Mantle" })
                 ac.AddParameter(t, AnimatorControllerParameterType.Trigger);
 
             var sm = ac.layers[0].stateMachine;
@@ -133,6 +136,53 @@ namespace Ecos.Editor
             var leaveAim = aim.AddTransition(loco);
             leaveAim.AddCondition(AnimatorConditionMode.IfNot, 0, "Aim");
             leaveAim.duration = 0.14f;
+
+            // Agachado: blend parado/andando pelo mesmo Speed; entra e sai pelo bool Crouch.
+            var crouch = ac.CreateBlendTreeInController("Agachado", out var crouchTree, 0);
+            crouchTree.blendType = BlendTreeType.Simple1D;
+            crouchTree.blendParameter = "Speed";
+            crouchTree.useAutomaticThresholds = false;
+            AddMotion(crouchTree, clips, "Crouch_Idle_Loop", 0f);
+            AddMotion(crouchTree, clips, "Crouch_Fwd_Loop", 1.4f);
+            var toCrouch = loco.AddTransition(crouch);
+            toCrouch.AddCondition(AnimatorConditionMode.If, 0, "Crouch");
+            toCrouch.hasExitTime = false;
+            toCrouch.duration = 0.15f;
+            var leaveCrouch = crouch.AddTransition(loco);
+            leaveCrouch.AddCondition(AnimatorConditionMode.IfNot, 0, "Crouch");
+            leaveCrouch.hasExitTime = false;
+            leaveCrouch.duration = 0.18f;
+            var crouchAim = crouch.AddTransition(aim);
+            crouchAim.AddCondition(AnimatorConditionMode.If, 0, "Aim");
+            crouchAim.hasExitTime = false;
+            crouchAim.duration = 0.12f;
+
+            // Deslize de joelhos: entra pelo trigger Slide, segura o loop enquanto Sliding, sai levantando.
+            var slideIn = sm.AddState("Deslize");
+            slideIn.motion = Clip(clips, "Slide_Start");
+            var toSlide = sm.AddAnyStateTransition(slideIn);
+            toSlide.AddCondition(AnimatorConditionMode.If, 0, "Slide");
+            toSlide.duration = 0.06f;
+            toSlide.canTransitionToSelf = false;
+            var slideLoop = sm.AddState("Deslizando");
+            slideLoop.motion = Clip(clips, "Slide_Loop");
+            var slideInToLoop = slideIn.AddTransition(slideLoop);
+            slideInToLoop.hasExitTime = true;
+            slideInToLoop.exitTime = 0.9f;
+            slideInToLoop.duration = 0.08f;
+            var slideOut = sm.AddState("Fim do deslize");
+            slideOut.motion = Clip(clips, "Slide_Exit");
+            foreach (var src in new[] { slideIn, slideLoop })
+            {
+                var end = src.AddTransition(slideOut);
+                end.AddCondition(AnimatorConditionMode.IfNot, 0, "Sliding");
+                end.hasExitTime = false;
+                end.duration = 0.1f;
+            }
+            var slideOutToLoco = slideOut.AddTransition(loco);
+            slideOutToLoco.hasExitTime = true;
+            slideOutToLoco.exitTime = 0.8f;
+            slideOutToLoco.duration = 0.12f;
 
             // Pulo: impulso, loop no ar e pouso — o PlayerController avisa por trigger.
             var jump = sm.AddState("Pulo");
@@ -165,6 +215,9 @@ namespace Ecos.Editor
             OneShot(sm, loco, clips, "Ataque Forte", "Punch_Cross", "Heavy", 1f);
             OneShot(sm, loco, clips, "Contra-ataque", "Melee_Hook", "Counter", 1.1f);
             OneShot(sm, loco, clips, "Esquiva", "Roll", "Dodge", 1.2f);
+            // Vault e escalada: o PlayerController move o corpo pela trajetória; aqui só a pose.
+            OneShot(sm, loco, clips, "Vault", clips.ContainsKey("NinjaJump_Start") ? "NinjaJump_Start" : "Jump_Start", "Vault", 1.3f);
+            OneShot(sm, loco, clips, "Escalada", "ClimbUp_1m_RM", "Mantle", 1.15f);
             OneShot(sm, loco, clips, "Dano", "Hit_Chest", "Hit", 1f);
             // Tranco para trás com root motion: o CharacterIK move o CharacterController pela tag.
             var knock = OneShot(sm, loco, clips, "Empurrão", clips.ContainsKey("Hit_Knockback_RM") ? "Hit_Knockback_RM" : "Hit_Knockback", "Knockback", 1.1f);
