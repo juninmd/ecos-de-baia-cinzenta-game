@@ -383,3 +383,25 @@ e portar só as mecânicas, reescritas em `Ecos.*`, com as contas em `Player/Mov
 - Escalada e vault não têm IK de mão nem match target: a pose da UAL é aproximada da trajetória.
 - Nada disso foi jogado ainda (sem Unity na nuvem): os números são chute inicial para o playtest.
 
+## 18. Decisão: mecânicas abertas de IA, combate, mundo e investigação
+
+**Contexto.** Pedido: o máximo de mecânicas de projetos abertos (meta de 100 junto com armas e VFX).
+
+**Decisão.** Três pastas novas, sem mexer nos sistemas antigos além de ganchos pequenos:
+- `AI/`: árvore de comportamento, máquina de estados, quadro-negro, GOAP e utilidade como regras puras;
+  `EnemyPerception` (visão com luz/postura, audição, suspeita, corpos, esquadrão), `EnemyPatrol`,
+  `EnemyMorale` (fuga/rendição), `SecurityCamera`, `NoiseSystem`. Gancho: `EnemyBrain.NoticesPlayer` só
+  usa a percepção se o capanga tiver o componente (os das ondas seguem com o raio de aggro).
+- `Gameplay/`: fôlego (ganchos no `PlayerController` e no `MeleeCombat`), postura/execução, abate, parry,
+  arremesso, inventário, portas, fechadura, teclado, alavancas, escada, lanterna, barril, destrutíveis,
+  bilhetes, colecionáveis, nota do capítulo, conquistas, dificuldade adaptativa e o `GameplayHud`.
+  Parry e dificuldade **encadeiam** o `Health.Modifier` do Gabo um quadro depois do `MeleeCombat`.
+- `Investigation/`: modo detetive, pegadas, análise, exame 3D, quadro de dedução, interrogatório,
+  diário/objetivos e monólogo. Painéis usam `ModalPanel` (estado `Investigating`, um por vez).
+- Capanga tem uma única interação (`TakedownTarget`): abate, execução ou algemar. O `Interactor` só lê
+  o primeiro `IInteractable` do objeto, então não ponha dois no mesmo GameObject.
+
+**Trocas.** Nada foi jogado. A vitrine (`PrototypeSceneBuilder.Mechanics`) usa formas simples; textos
+de Tonho, ficha e recortes são provisórios. Papéis de esquadrão, flanco, BT/FSM/GOAP/utilidade ainda não
+mandam no `EnemyBrain`: estão prontos e testados para a próxima etapa da IA. Lista completa: `docs/MECANICAS.md`.
+

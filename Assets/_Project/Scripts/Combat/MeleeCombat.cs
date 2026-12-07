@@ -44,6 +44,8 @@ namespace Ecos.Combat
         private float _comboExpires;
         private float _nextDodge;
 
+        private Ecos.Gameplay.PlayerStamina _stamina;
+
         public bool Busy => _busy;
         public bool Blocking { get; private set; }
         public int ComboStep => _comboStep;
@@ -57,6 +59,7 @@ namespace Ecos.Combat
             _weapons = GetComponent<Arsenal>();
             _anim = new AnimatorBridge(GetComponentInChildren<Animator>());
             _health.Modifier = ModifyIncoming;
+            _stamina = GetComponent<Ecos.Gameplay.PlayerStamina>(); // opcional: sem ele, esquiva e golpe forte não custam
         }
 
         private float ModifyIncoming(DamageInfo info)
@@ -82,11 +85,12 @@ namespace Ecos.Combat
 
             // Mirando, Shift mergulha na hora (shootdodge); sem mirar, o toque rápido rola e segurar corre.
             bool dodge = aiming ? GameInput.EvadePressedNow() : GameInput.DodgePressed();
-            if (dodge && Time.time >= _nextDodge) StartCoroutine(Dodge());
+            if (dodge && Time.time >= _nextDodge && (_stamina == null || _stamina.TryDodge())) StartCoroutine(Dodge());
             else if (GameInput.CounterPressed() && TryFindTelegraphing(out var attacker)) StartCoroutine(Counter(attacker));
             else if (Blocking) return;
             else if (aiming || (_weapons != null && _weapons.Covered)) return; // clique na mira/cobertura é tiro, não soco
-            else if (GameInput.HeavyAttackPressed()) StartCoroutine(Attack(true));
+            else if (Ecos.Gameplay.ObjectCarrier.Instance != null && Ecos.Gameplay.ObjectCarrier.Instance.Carrying) return; // clique arremessa o que está na mão
+            else if (GameInput.HeavyAttackPressed() && (_stamina == null || _stamina.TryHeavy())) StartCoroutine(Attack(true));
             else if (GameInput.LightAttackPressed()) StartCoroutine(Attack(false));
         }
 

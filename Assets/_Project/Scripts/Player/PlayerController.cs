@@ -145,6 +145,8 @@ namespace Ecos.Player
         private Vector3 _traverseFrom, _traverseTo, _traverseDir;
         private float _traverseTopY, _traverseT, _traverseSeconds, _traverseExitSpeed;
 
+        private Ecos.Gameplay.PlayerStamina _stamina;
+
         public float CurrentSpeed { get; private set; }
         public bool IsGrounded => _grounded;
         public bool IsAirborne => !_grounded;
@@ -197,6 +199,7 @@ namespace Ecos.Player
             _controller = GetComponent<CharacterController>();
             _lockOn = GetComponent<LockOnTargeting>();
             _cover = GetComponent<PlayerCover>();
+            _stamina = GetComponent<Ecos.Gameplay.PlayerStamina>();
             var animator = GetComponentInChildren<Animator>();
             _anim = new AnimatorBridge(animator);
             _visual = animator != null && animator.transform != transform ? animator.transform : null;
@@ -316,6 +319,7 @@ namespace Ecos.Player
             bool cameraStyle = GameSettings.Facing == FacingStyle.Camera;
             bool canTurn = !MovementLocked && !Prone && !Diving && !CoverMode;
             bool sprint = GameInput.Sprint(); // lido todo quadro: também mede o toque/segurar do Shift
+            if (sprint && _stamina != null && !_stamina.CanSprint) sprint = false; // sem fôlego
             bool recovering = Time.time < _recoverUntil;
 
             // Agachar (Ctrl / L3): correndo vira deslize; parado ou andando alterna agachado/em pé.
