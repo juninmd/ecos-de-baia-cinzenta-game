@@ -138,7 +138,8 @@ namespace Ecos.Weapons
             if (_shown != null && _shown.activeSelf == meleeOut) _shown.SetActive(!meleeOut);
             if (_melee != null) _melee.SetVisible(meleeOut);
 
-            Inspecting = !aiming && WeaponInput.InspectHeld();
+            bool canAct = Ecos.Core.GameManager.Instance == null || Ecos.Core.GameManager.Instance.CanPlayerMove;
+            Inspecting = canAct && !aiming && WeaponInput.InspectHeld();
             float speed01 = _mover != null ? Mathf.Clamp01(_mover.CurrentSpeed / 5f) : 0f;
             var (x, y) = SwayMath.Bob(Time.time, speed01, aiming ? swayAmplitude * 0.35f : swayAmplitude);
             _kick = SwayMath.KickDecay(_kick, 18f, Time.deltaTime);

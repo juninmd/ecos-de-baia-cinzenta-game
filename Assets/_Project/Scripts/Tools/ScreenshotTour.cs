@@ -166,7 +166,7 @@ namespace Ecos.Tools
             yield return ShotMechanics();
 
             // 2. Investigação
-            var clues = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var clues = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude);
             ClueObject Find(string id) => clues.FirstOrDefault(c => c.Clue != null && c.Clue.id == id);
             var body = Find("corpo_lentes");
             if (body != null)
@@ -336,7 +336,7 @@ namespace Ecos.Tools
             yield return Wait(2.5f);
 
             // 5. Cabine telefônica e final
-            var pendrive = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+            var pendrive = FindObjectsByType<ClueObject>(FindObjectsInactive.Exclude)
                 .FirstOrDefault(c => c.Clue != null && c.Clue.id == "pendrive_cabine");
             if (pendrive != null)
             {

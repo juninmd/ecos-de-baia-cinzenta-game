@@ -3,9 +3,9 @@ using UnityEngine.InputSystem;
 namespace Ecos.Weapons
 {
     /// <summary>
-    /// Teclas novas das armas, separadas do <see cref="Ecos.Core.GameInput"/> para não brigar com outros sistemas.
-    /// 4 a 9: armas extras · Z: última arma · T / direcional para cima: modo de tiro ·
-    /// K: próxima skin (sem mirar) · J (segurar): inspecionar a arma.
+    /// Teclas novas das armas, separadas do <see cref="Ecos.Core.GameInput"/> e do <see cref="Ecos.Gameplay.GameplayInput"/>
+    /// sem colisão: 4 a 9: armas extras · H: última arma · M (ou LT + direcional ↑): modo de tiro ·
+    /// P: próxima skin (sem mirar) · Y (segurar): inspecionar a arma.
     /// </summary>
     public static class WeaponInput
     {
@@ -25,14 +25,18 @@ namespace Ecos.Weapons
             };
         }
 
-        // No controle o direcional já tem dono (baixo recarrega, lados curam): só o "cima" estava livre.
-        public static bool QuickSwapPressed() => Keyboard.current?.zKey.wasPressedThisFrame ?? false;
+        public static bool QuickSwapPressed() => Keyboard.current?.hKey.wasPressedThisFrame ?? false;
 
-        public static bool FireModePressed() =>
-            (Keyboard.current?.tKey.wasPressedThisFrame ?? false) || (Gamepad.current?.dpad.up.wasPressedThisFrame ?? false);
+        // No controle, direcional ↑ solto examina/interage; segurando LT (mirando), troca o modo de tiro.
+        public static bool FireModePressed()
+        {
+            if (Keyboard.current?.mKey.wasPressedThisFrame ?? false) return true;
+            var pad = Gamepad.current;
+            return pad != null && pad.leftTrigger.ReadValue() > 0.5f && pad.dpad.up.wasPressedThisFrame;
+        }
 
-        public static bool SkinCyclePressed() => Keyboard.current?.kKey.wasPressedThisFrame ?? false;
+        public static bool SkinCyclePressed() => Keyboard.current?.pKey.wasPressedThisFrame ?? false;
 
-        public static bool InspectHeld() => Keyboard.current?.jKey.isPressed ?? false;
+        public static bool InspectHeld() => Keyboard.current?.yKey.isPressed ?? false;
     }
 }

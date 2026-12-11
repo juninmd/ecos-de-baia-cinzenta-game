@@ -75,7 +75,7 @@ namespace Ecos.Combat
             return slot;
         }
 
-        /// <summary>Próxima skin liberada para a arma na mão (K, fora da mira).</summary>
+        /// <summary>Próxima skin liberada para a arma na mão (P, fora da mira).</summary>
         public void CycleSkin()
         {
             if (Current == null) return;
@@ -90,7 +90,7 @@ namespace Ecos.Combat
         {
             if (weapon == null) return;
             var unlocked = WeaponSkinStore.AddKill(weapon.Id);
-            if (unlocked.HasValue) Notice?.Invoke($"Skin liberada para {weapon.displayName}: {unlocked.Value.DisplayName} (K)");
+            if (unlocked.HasValue) Notice?.Invoke($"Skin liberada para {weapon.displayName}: {unlocked.Value.DisplayName} (P)");
         }
     }
 }

@@ -49,7 +49,7 @@ namespace Ecos.Characters
         /// <summary>Instala em todos os Animators Humanoid ativos que ainda não têm corpo.</summary>
         public static void InstallAll()
         {
-            foreach (var anim in Object.FindObjectsByType<Animator>(FindObjectsSortMode.None))
+            foreach (var anim in Object.FindObjectsByType<Animator>())
                 Install(anim);
         }
 
@@ -105,7 +105,7 @@ namespace Ecos.Characters
                 };
 
             // Capangas, chefe e NPCs: olham o Gabo.
-            var player = Object.FindFirstObjectByType<PlayerController>();
+            var player = Object.FindAnyObjectByType<PlayerController>();
             return () =>
             {
                 if (player == null || (_health != null && _health.IsDead)) return null;

@@ -92,6 +92,17 @@ namespace Ecos.UI
         private static Font _font;
         private static readonly Dictionary<int, GUIStyle> Styles = new();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic()
+        {
+            Styles.Clear();
+            _white = null;
+            _vignette = null;
+            _grain = null;
+            _font = null;
+            Scale = 1f;
+        }
+
         public static Texture2D White => Ensure() ? _white : null;
         public static Texture2D Vignette => Ensure() ? _vignette : null;
         public static Texture2D Grain => Ensure() ? _grain : null;
@@ -168,6 +179,7 @@ namespace Ecos.UI
 
         public static void Fill(Rect r, Color c)
         {
+            Ensure();
             var old = GUI.color;
             GUI.color = c;
             GUI.DrawTexture(r, _white);
@@ -213,6 +225,7 @@ namespace Ecos.UI
         public static void VignetteOverlay(float alpha)
         {
             if (alpha <= 0.001f) return;
+            Ensure();
             var old = GUI.color;
             GUI.color = new Color(Danger.r, Danger.g, Danger.b, Mathf.Clamp01(alpha));
             GUI.DrawTexture(new Rect(0f, 0f, W, H), _vignette);
@@ -222,6 +235,7 @@ namespace Ecos.UI
         public static void GrainOverlay(float alpha)
         {
             if (alpha <= 0.001f) return;
+            Ensure();
             float t = Time.unscaledTime;
             var uv = new Rect(t * 0.37f % 1f, t * 0.61f % 1f, Screen.width / 128f, Screen.height / 128f); // grão em pixels reais
             var old = GUI.color;

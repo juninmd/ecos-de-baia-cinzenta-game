@@ -18,7 +18,7 @@ Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes
 - [x] HUD que orienta: marcador do objetivo, lista de pistas da cena, aviso de contra-ataque / esquiva, progresso salvo
 - [x] Verificador de compilação sem Unity (`tools/typecheck/check.sh`)
 - [ ] Segredos da licença Unity no GitHub (Antonio) → primeira release
-- [ ] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` / `Capanga_Visual`
+- [x] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` (aparência canônica fiel ao livro) / `Capanga_Visual`
 
 ## POC jogável — Cap. 1 · Olhos de Vidro
 - [x] Roteiro do capítulo (`Cap01Director`): chegada → investigar 3 pistas → emboscada → capangas → chefe → pendrive

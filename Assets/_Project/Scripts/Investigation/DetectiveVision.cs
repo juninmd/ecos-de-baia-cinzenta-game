@@ -49,12 +49,12 @@ namespace Ecos.Investigation
             Add<Footprint>(HudTheme.Focus, c => "pegada");
             Add<Ecos.AI.EnemyPerception>(HudTheme.Danger, c => c.Aware ? null : "capanga");
             Add<Ecos.AI.SecurityCamera>(HudTheme.Danger, c => "câmera");
-            foreach (var f in FindObjectsByType<Footprint>(FindObjectsSortMode.None)) f.Reveal(hold);
+            foreach (var f in FindObjectsByType<Footprint>()) f.Reveal(hold);
         }
 
         private void Add<T>(Color c, System.Func<T, string> label) where T : Component
         {
-            foreach (var o in FindObjectsByType<T>(FindObjectsSortMode.None))
+            foreach (var o in FindObjectsByType<T>())
             {
                 if ((o.transform.position - transform.position).sqrMagnitude > radius * radius) continue;
                 string l = label(o);
