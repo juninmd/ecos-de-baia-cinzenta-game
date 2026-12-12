@@ -95,7 +95,7 @@ namespace Ecos.Effects
         /// <summary>Acha personagens novos (spawn no meio do capítulo) e liga os efeitos deles.</summary>
         private void Scan()
         {
-            foreach (var h in FindObjectsByType<Health>(FindObjectsSortMode.None))
+            foreach (var h in FindObjectsByType<Health>())
             {
                 if (h == null || _watched.Contains(h)) continue;
                 _watched.Add(h);

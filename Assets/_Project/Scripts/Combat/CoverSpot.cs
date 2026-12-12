@@ -11,6 +11,9 @@ namespace Ecos.Combat
     {
         public static readonly List<CoverSpot> All = new();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic() => All.Clear();
+
         public bool Occupied { get; private set; }
 
         /// <summary>Onde o corpo fica (na altura do peito, atrás do obstáculo).</summary>

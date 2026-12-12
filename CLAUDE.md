@@ -12,37 +12,30 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
 - Código em `Assets/_Project/Scripts`, namespace `Ecos.*`, comentários e textos em português.
 - Toda classe/pasta nova leva o `.meta` com GUID único (gere com `uuid4().hex`).
 - A cena `Cap01_AChuva` é **gerada** por `Editor/PrototypeSceneBuilder.cs`; os prefabs de personagem e o
-  `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs`. Edite os geradores, não os assets.
-- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, e as regras de armas em `Weapons/Rules` + `SkinMath`) com testes
-  em `Scripts/Tests/EditMode`.
-- Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`. Armas, armas brancas, skins e teclas: `docs/ARMAS.md`
-  (código em `Scripts/Weapons`; armas e coletas saem de `Editor/PrototypeSceneBuilder.Weapons.cs`).
-- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, `SurfaceMath`, `EffectsMath`, `SfxSynth`) com testes
-  em `Scripts/Tests/EditMode`.
-- Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`. Efeitos (`Scripts/Effects`, entrada `EffectsDirector`):
-  `docs/EFEITOS.md`. Sons de impacto/cápsula/trovão são sintetizados (`SfxSynth`), sem arquivo.
-- Controle: estilo "câmera" (padrão, Max Payne) o corpo encara a câmera e só o modelo (filho) gira para o passo;
-  para trás recua com o andar ao contrário (`LocoDir` = -1). Estilo "livre" vira para onde anda. Opção na pausa
-  (`GameSettings`). Shift/B: toque esquiva, segurar corre. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
+  `Humanoid_Base.controller` por `Editor/CharacterPrefabBuilder.cs` + `Editor/GaboAppearanceBuilder.cs` (aparência
+  canônica do Gabo fiel ao livro `juninmd/ecos-de-baia-cinzenta`: sem fedora, cabelo escuro desgrenhado, barba cheia
+  grisalha, sobretudo bege aberto manchado de fuligem, camisa branca amarrotada, distintivo DPBC, jeans índigo e botas
+  voltadas para frente). Edite os geradores, não os assets.
+- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`,
+  `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`, `GaboAppearanceSpec`, `SurfaceMath`,
+  `EffectsMath`, `SfxSynth`, regras de armas em `Weapons/Rules` + `SkinMath`, e as regras de `AI/`, `Gameplay/` e
+  `Investigation/`) com testes em `Scripts/Tests/EditMode`.
+- Mapas de sistemas: `docs/ARQUITETURA.md`, armas (`Scripts/Weapons`, `Editor/PrototypeSceneBuilder.Weapons.cs`) em
+  `docs/ARMAS.md`, efeitos (`Scripts/Effects`, `EffectsDirector`, `SfxSynth`) em `docs/EFEITOS.md`, e mecânicas abertas
+  (`Editor/PrototypeSceneBuilder.Mechanics.cs`) em `docs/MECANICAS.md`. `MonoBehaviour` sempre em arquivo com o mesmo
+  nome da classe.
+- Controles sem colisão: estilo "câmera" (padrão, Max Payne) o corpo encara a câmera e só o modelo (filho) gira para o
+  passo (inclusive meia-volta; só com inimigo travado recua com `LocoDir` = -1). Estilo "livre" vira para onde anda
+  (`GameSettings` na pausa). `Shift`/`B`: toque esquiva, segurar corre. `Ctrl`/`L3` agacha (correndo, desliza); pulo perto
+  de obstáculo faz vault/escalada. Investigação (`GameplayInput`): `T` lanterna, `Z` modo detetive, `J` diário, `K` quadro
+  de dedução, `Q`/`Backspace` fecha painel. Armas extras (`WeaponInput`): `4–9` slots, `H` última arma, `M` (`LT + ↑`)
+  modo de tiro, `P` skin, `Y` segurar inspeciona. Código adaptado de terceiros: só MIT/Apache/CC0/MIT-0, registrado em
+  `THIRD_PARTY_NOTICES.md`. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
 - A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
-  Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
-  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, regras de armas e skins).
-  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `LookMath`, efeitos).
-- Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`, e as regras de `AI/`, `Gameplay/` e `Investigation/`) com testes
-  em `Scripts/Tests/EditMode`.
-- Mecânicas abertas (IA furtiva, combate, mundo, investigação): lista numerada em `docs/MECANICAS.md`; vitrine
-  em `Editor/PrototypeSceneBuilder.Mechanics.cs`. MonoBehaviour sempre em arquivo com o mesmo nome da classe.
-  Teclas novas ficam em `Gameplay/GameplayInput` (T lanterna, Z modo detetive, J diário, K quadro, Q fecha painel).
-- Mapa dos sistemas, setup e etapas: `docs/ARQUITETURA.md`.
-- Controle: estilo "câmera" (padrão, Max Payne) o corpo encara a câmera e só o modelo (filho) gira para o passo,
-  inclusive para trás (meia-volta: ele sempre encara para onde anda). Só com inimigo travado ele recua com o andar
-  ao contrário (`LocoDir` = -1). Estilo "livre" vira para onde anda. Opção na pausa
-  (`GameSettings`). Shift/B: toque esquiva, segurar corre. Ctrl/L3 agacha (correndo, desliza); pulo perto de
-  obstáculo faz vault/escalada. Código adaptado de terceiros: só MIT/Apache/CC0/MIT-0, registrado em `THIRD_PARTY_NOTICES.md`. HUD em tela virtual de 1080 de altura (`HudTheme.W/H`).
-- A nuvem não roda a Unity: jogar, testes de editor e prints são no PC do dono ou no CI (`build.yml`).
-  Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime contra assemblies de
-  referência da Unity 6000.6 e roda parte dos testes de regras (`FirstAid`, `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath` e as regras de IA, gameplay e investigação).
-  Ele não cobre `Scripts/Editor` nem os outros testes de EditMode: ali, revise APIs à mão.
+  Antes de todo commit de C#, rode `tools/typecheck/check.sh`: compila o runtime com 0 erros e 0 avisos contra
+  assemblies de referência da Unity 6000.6, roda todos os testes de regras puras (`logic.csproj`) e executa a checagem
+  de higiene (`hygiene.py`: `.meta`, GUIDs únicos, `MonoBehaviour`, `UNITY_VERSION` e teclas sem colisão).
+  Ele não cobre `Scripts/Editor` nem testes que instanciam `GameObject`: ali, revise APIs à mão.
 
 ## MCP da Unity (CoplayDev/unity-mcp)
 - Pacote `com.coplaydev.unity-mcp` preso em `#v10.3.0` no `Packages/manifest.json`; o servidor roda por

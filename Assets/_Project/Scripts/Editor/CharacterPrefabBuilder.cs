@@ -43,10 +43,13 @@ namespace Ecos.Editor
             };
         }
 
-        /// <summary>Cria os prefabs se ainda não existirem. Seguro chamar várias vezes (ex.: antes de montar a cena).</summary>
+        /// <summary>Cria ou atualiza os prefabs se faltarem ou estiverem na versão antiga (ex.: Gabo com fedora).</summary>
         public static bool EnsureCharacterPrefabs()
         {
-            if (File.Exists(PlayerPrefab) && File.Exists(EnemyPrefab) && File.Exists(BossPrefab) && ControllerUpToDate()) return true;
+            if (File.Exists(PlayerPrefab) && File.Exists(EnemyPrefab) && File.Exists(BossPrefab)
+                && File.ReadAllText(PlayerPrefab).Contains(GaboAppearanceBuilder.MarkerName)
+                && ControllerUpToDate())
+                return true;
             return Build();
         }
 
@@ -83,14 +86,14 @@ namespace Ecos.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(PlayerPrefab)!);
             Directory.CreateDirectory(MatDir);
             SavePrefab(model, controller, PlayerPrefab,
-                Mat("Pele", new Color(0.46f, 0.36f, 0.30f), 0.18f), Look.Player, true);
+                Mat("Pele", new Color(0.76f, 0.63f, 0.55f), 0.16f), Look.Player);
             SavePrefab(model, controller, EnemyPrefab,
                 Mat("Pele", new Color(0.42f, 0.33f, 0.28f), 0.18f), Look.Enemy);
             SavePrefab(model, controller, BossPrefab,
                 Mat("Pele", new Color(0.40f, 0.31f, 0.27f), 0.18f), Look.Boss);
 
             AssetDatabase.SaveAssets();
-            Debug.Log("[Ecos] Personagens gerados: Gabo_Visual, Capanga_Visual, Chefe_Visual e Humanoid_Base.controller.");
+            Debug.Log("[Ecos] Personagens gerados: Gabo_Visual (aparência canônica), Capanga_Visual, Chefe_Visual e Humanoid_Base.controller.");
             return true;
         }
 
@@ -328,7 +331,7 @@ namespace Ecos.Editor
         // ---------- Prefabs ----------
 
         private static void SavePrefab(GameObject model, RuntimeAnimatorController controller, string path,
-            Material mat, Look look, bool fedora = false)
+            Material mat, Look look)
         {
             var go = (GameObject)Object.Instantiate(model);
             go.name = Path.GetFileNameWithoutExtension(path);
@@ -340,21 +343,28 @@ namespace Ecos.Editor
             animator.applyRootMotion = false; // o CharacterController move o personagem
             animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-                r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
             foreach (var col in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
-            if (fedora) AddFedora(go);
-            AddGear(go, look);
+
+            if (look == Look.Player)
+            {
+                GaboAppearanceBuilder.ApplyCanonicalLook(go);
+            }
+            else
+            {
+                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                    r.sharedMaterials = Enumerable.Repeat(mat, r.sharedMaterials.Length).ToArray();
+                AddGear(go, look);
+            }
 
             PrefabUtility.SaveAsPrefabAsset(go, path);
             Object.DestroyImmediate(go);
         }
 
-        // ---------- Roupa e equipamento (silhueta) ----------
+        // ---------- Roupa e equipamento (silhueta de inimigos e chefe) ----------
 
         /// <summary>
-        /// Veste o manequim com peças presas aos ossos: mangas, calças, botas, luvas, sobretudo e gola.
-        /// Silhueta vestida (não manequim nu) sem asset novo — as peças seguem o osso e o eixo do mundo.
+        /// Veste capangas e chefe com peças presas aos ossos: mangas, calças, botas, luvas, sobretudo e gola.
+        /// O Gabo usa <see cref="GaboAppearanceBuilder"/> (aparência canônica fiel ao livro).
         /// </summary>
         private static void AddGear(GameObject root, Look look)
         {
@@ -363,10 +373,8 @@ namespace Ecos.Editor
             var neck = Bone(root, "neck_01");
             var head = Bone(root, "Head");
 
-            var coat = Mat("Gabo_Sobretudo", new Color(0.11f, 0.11f, 0.12f), 0.12f);
             var trousers = Mat("Calca", new Color(0.10f, 0.11f, 0.14f), 0.10f);
             var boots = Mat("Bota", new Color(0.06f, 0.06f, 0.07f), 0.25f);
-            var skin = Mat("Luva", new Color(0.10f, 0.08f, 0.07f), 0.2f);
             var leather = Mat("Coldre_Couro", new Color(0.13f, 0.10f, 0.08f), 0.3f);
             var vest = Mat("Capanga_Colete", new Color(0.14f, 0.12f, 0.10f), 0.22f);
             var shirt = Mat("Capanga_Camisa", new Color(0.20f, 0.19f, 0.18f), 0.12f);
@@ -378,17 +386,6 @@ namespace Ecos.Editor
 
             switch (look)
             {
-                case Look.Player:
-                    Limb(root, "upperarm_l", "lowerarm_l", 0.082f, coat, "Manga L");
-                    Limb(root, "upperarm_r", "lowerarm_r", 0.082f, coat, "Manga R");
-                    Limb(root, "lowerarm_l", "hand_l", 0.06f, coat, "Manga L2");
-                    Limb(root, "lowerarm_r", "hand_r", 0.06f, coat, "Manga R2");
-                    SkinnedCoat.Build(root, 0.34f, 0.26f, 0.22f, coat);
-                    Cloth(neck, "Gola", new Vector3(0f, 0.03f, 0f), new Vector3(0.22f, 0.04f, 0.22f), coat);
-                    Box(pelvis, "Coldre", new Vector3(0.22f, -0.04f, 0.02f), new Vector3(0.07f, 0.14f, 0.06f), leather);
-                    Hands(root, skin);
-                    break;
-
                 case Look.Enemy:
                     Limb(root, "upperarm_l", "lowerarm_l", 0.07f, shirt, "Manga L");
                     Limb(root, "upperarm_r", "lowerarm_r", 0.07f, shirt, "Manga R");
@@ -396,7 +393,7 @@ namespace Ecos.Editor
                     Limb(root, "lowerarm_r", "hand_r", 0.055f, shirt, "Manga R2");
                     Cloth(chest, "Colete", Vector3.zero, new Vector3(0.4f, 0.2f, 0.4f), vest);
                     if (head != null) Sphere(head, "Touca", new Vector3(0f, 0.05f, 0f), new Vector3(0.24f, 0.16f, 0.24f), beanie);
-                    Box(pelvis, "Bolsa", new Vector3(-0.22f, -0.06f, 0.05f), new Vector3(0.12f, 0.14f, 0.12f), leather);
+                    Box(pelvis, "Bolsa", new Vector3(0.22f, -0.06f, -0.02f), new Vector3(0.12f, 0.14f, 0.12f), leather);
                     break;
 
                 case Look.Boss:
@@ -411,24 +408,14 @@ namespace Ecos.Editor
             }
         }
 
-
         private static void Legs(GameObject root, Material trousers, Material boots)
         {
             Limb(root, "thigh_l", "calf_l", 0.085f, trousers, "Calça L");
             Limb(root, "thigh_r", "calf_r", 0.085f, trousers, "Calça R");
             Limb(root, "calf_l", "foot_l", 0.07f, trousers, "Calça L2");
             Limb(root, "calf_r", "foot_r", 0.07f, trousers, "Calça R2");
-            Boot(root, "foot_l", "Bota L", boots);
-            Boot(root, "foot_r", "Bota R", boots);
-        }
-
-        private static void Boot(GameObject root, string boneName, string name, Material mat)
-        {
-            var foot = Bone(root, boneName);
-            if (foot == null) return;
-            var go = Part(foot, PrimitiveType.Cube, name, new Vector3(0f, -0.02f, 0.05f),
-                new Vector3(0.13f, 0.1f, 0.26f), mat);
-            if (go != null) go.transform.rotation = Quaternion.identity;
+            GaboAppearanceBuilder.BuildForwardBoot(root, "foot_l", "Bota L", boots);
+            GaboAppearanceBuilder.BuildForwardBoot(root, "foot_r", "Bota R", boots);
         }
 
         private static void Hands(GameObject root, Material mat)
@@ -492,38 +479,6 @@ namespace Ecos.Editor
             go.transform.position = bone.position + offset;
             go.transform.rotation = Quaternion.identity;
             go.transform.localScale = scale;
-            go.GetComponent<Renderer>().sharedMaterial = mat;
-            return go;
-        }
-
-        private static void AddFedora(GameObject root)
-        {
-            var head = root.GetComponentsInChildren<Transform>(true)
-                .FirstOrDefault(t => t.name.Equals("Head", System.StringComparison.OrdinalIgnoreCase));
-            if (head == null) { Debug.LogWarning("[Ecos] Osso Head nao encontrado; chapeu ignorado."); return; }
-
-            var felt = Mat("Gabo_Fedora", new Color(0.11f, 0.11f, 0.12f), 0.18f);
-            var band = Mat("Gabo_Fita", new Color(0.22f, 0.13f, 0.09f), 0.3f);
-
-            var brim = HatPart(PrimitiveType.Cylinder, "Fedora - aba", head, felt,
-                new Vector3(0f, 0.10f, 0f), new Vector3(0.42f, 0.006f, 0.42f));
-            HatPart(PrimitiveType.Cylinder, "Fedora - copa", head, felt,
-                new Vector3(0f, 0.15f, 0f), new Vector3(0.2f, 0.045f, 0.2f));
-            HatPart(PrimitiveType.Cylinder, "Fedora - fita", head, band,
-                new Vector3(0f, 0.112f, 0f), new Vector3(0.245f, 0.012f, 0.245f));
-            brim.transform.localRotation = Quaternion.identity;
-        }
-
-        private static GameObject HatPart(PrimitiveType type, string name, Transform parent, Material mat,
-            Vector3 localPosition, Vector3 localScale)
-        {
-            var go = GameObject.CreatePrimitive(type);
-            go.name = name;
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            go.transform.localRotation = Quaternion.identity;
-            go.transform.localScale = localScale;
             go.GetComponent<Renderer>().sharedMaterial = mat;
             return go;
         }

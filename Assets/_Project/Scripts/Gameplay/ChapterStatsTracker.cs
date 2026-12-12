@@ -35,9 +35,9 @@ namespace Ecos.Gameplay
             _parry = PlayerRef.Get<PerfectParry>();
             TakedownTarget.Performed += OnTakedown;
             EnemyMorale.Neutralized += OnNeutralized;
-            Stats.CluesTotal = FindObjectsByType<ClueObject>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length
-                               + FindObjectsByType<AnalyzeSpot>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length
-                               + FindObjectsByType<InspectableObject>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+            Stats.CluesTotal = FindObjectsByType<ClueObject>(FindObjectsInactive.Include).Length
+                               + FindObjectsByType<AnalyzeSpot>(FindObjectsInactive.Include).Length
+                               + FindObjectsByType<InspectableObject>(FindObjectsInactive.Include).Length;
         }
 
         private void OnTakedown(TakedownTarget t, bool silent) => Stats.Takedowns++;

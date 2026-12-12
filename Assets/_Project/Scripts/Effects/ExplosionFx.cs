@@ -79,7 +79,7 @@ namespace Ecos.Effects
         private void Deafen(Camera cam, float near)
         {
             var listener = cam.GetComponent<AudioListener>();
-            if (listener == null) listener = FindFirstObjectByType<AudioListener>();
+            if (listener == null) listener = FindAnyObjectByType<AudioListener>();
             if (listener != null && _muffle == null) _muffle = listener.gameObject.AddComponent<AudioLowPassFilter>();
             _muffleStart = Time.unscaledTime;
             _muffleSeconds = Mathf.Lerp(1.5f, 3.5f, near);

@@ -41,6 +41,7 @@ namespace Ecos.Chapter
         [SerializeField] private TriggerZone arenaTrigger;
 
         private readonly Dictionary<string, ClueObject> _clueObjects = new();
+        private Health _bossHealth;
 
         public Stage Current { get; private set; } = Stage.Intro;
         public IReadOnlyList<string> RequiredClueIds => requiredClueIds;
@@ -68,6 +69,7 @@ namespace Ecos.Chapter
         {
             if (CaseFile.Instance != null) CaseFile.Instance.ClueAdded -= OnClueAdded;
             if (arenaTrigger != null) arenaTrigger.Entered -= OnArenaEntered;
+            if (_bossHealth != null) _bossHealth.Died -= OnBossDied;
             if (Instance == this) Instance = null;
         }
 
@@ -207,7 +209,12 @@ namespace Ecos.Chapter
             if (boss != null)
             {
                 boss.SetActive(true);
-                if (boss.TryGetComponent(out Health h)) h.Died += OnBossDied;
+                if (boss.TryGetComponent(out Health h))
+                {
+                    if (_bossHealth != null) _bossHealth.Died -= OnBossDied;
+                    _bossHealth = h;
+                    _bossHealth.Died += OnBossDied;
+                }
             }
             Play(bossIntro, null);
         }
@@ -227,8 +234,10 @@ namespace Ecos.Chapter
         private static IEnumerator AfterDelay(float seconds, System.Action action)
         {
             yield return new WaitForSecondsRealtime(seconds);
-            // A espera é em tempo real: sem isto, uma cutscene começaria por cima do menu de pausa.
-            while (GameManager.Instance != null && GameManager.Instance.State is GameState.Paused or GameState.Dead) yield return null;
+            // A espera é em tempo real: sem isto, uma cutscene começaria por cima da pausa, conversa ou painel.
+            while (GameManager.Instance != null
+                && GameManager.Instance.State is GameState.Paused or GameState.Dead or GameState.Dialogue or GameState.Investigating)
+                yield return null;
             action();
         }
 

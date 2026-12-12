@@ -93,7 +93,7 @@ namespace Ecos.Gameplay
         private DeductionBoardScreen _board;
         private int FindDeductions()
         {
-            if (_board == null) _board = FindFirstObjectByType<DeductionBoardScreen>();
+            if (_board == null) _board = FindAnyObjectByType<DeductionBoardScreen>();
             return _board != null ? _board.Board.SolvedCount : 0;
         }
 

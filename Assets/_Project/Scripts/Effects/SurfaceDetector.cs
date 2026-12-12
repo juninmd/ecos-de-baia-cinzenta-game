@@ -10,12 +10,15 @@ namespace Ecos.Effects
     /// </summary>
     public static class SurfaceDetector
     {
-        private static readonly Dictionary<int, SurfaceKind> Cache = new();
+        private static readonly Dictionary<EntityId, SurfaceKind> Cache = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic() => Cache.Clear();
 
         public static SurfaceKind Resolve(Collider collider)
         {
             if (collider == null) return SurfaceKind.Concrete;
-            int id = collider.GetInstanceID();
+            EntityId id = collider.GetEntityId();
             if (Cache.TryGetValue(id, out var cached)) return cached;
             var kind = Compute(collider);
             if (Cache.Count > 4096) Cache.Clear(); // cena recarregada várias vezes: não cresce para sempre
