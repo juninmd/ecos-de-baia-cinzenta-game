@@ -106,11 +106,11 @@ namespace Ecos.Editor
                     new Vector3(0f, -0.01f, -0.02f), new Vector3(0.34f, 0.11f, 0.24f), jeansMat);
             }
 
-            // Coxas e canelas afuniladas.
-            Limb(root, "thigh_l", "calf_l", 0.088f, jeansMat, "Jeans L");
-            Limb(root, "thigh_r", "calf_r", 0.088f, jeansMat, "Jeans R");
-            Limb(root, "calf_l", "foot_l", 0.068f, jeansMat, "Jeans L2");
-            Limb(root, "calf_r", "foot_r", 0.068f, jeansMat, "Jeans R2");
+            // Coxas e canelas afuniladas com folga sobre o UAL1 (sem pele vazando nos joelhos/panturrilhas).
+            Limb(root, "thigh_l", "calf_l", 0.106f, jeansMat, "Jeans L");
+            Limb(root, "thigh_r", "calf_r", 0.106f, jeansMat, "Jeans R");
+            Limb(root, "calf_l", "foot_l", 0.095f, jeansMat, "Jeans L2");
+            Limb(root, "calf_r", "foot_r", 0.095f, jeansMat, "Jeans R2");
 
             // Botas escuras voltadas para frente (corrige orientação antiga que apontava para o calcanhar).
             BuildForwardBoot(root, "foot_l", "Bota L", bootMat);
@@ -222,41 +222,44 @@ namespace Ecos.Editor
             {
                 // Em spine_03 local: +Z é frente, +X é direita, -X é esquerda, +Y é cima.
                 LocalPart(chest, PrimitiveType.Cube, "Lapela R",
-                    new Vector3(0.118f, 0.035f, 0.148f), Quaternion.Euler(6f, 22f, 16f),
-                    new Vector3(0.088f, 0.21f, 0.022f), lapelMat);
+                    new Vector3(0.122f, 0.035f, 0.162f), Quaternion.Euler(6f, 22f, 16f),
+                    new Vector3(0.090f, 0.21f, 0.022f), lapelMat);
                 LocalPart(chest, PrimitiveType.Cube, "Lapela L",
-                    new Vector3(-0.118f, 0.035f, 0.148f), Quaternion.Euler(6f, -22f, -16f),
-                    new Vector3(0.088f, 0.21f, 0.022f), lapelMat);
+                    new Vector3(-0.122f, 0.035f, 0.162f), Quaternion.Euler(6f, -22f, -16f),
+                    new Vector3(0.090f, 0.21f, 0.022f), lapelMat);
                 // Aba corta-vento (gun flap) no peito direito.
                 LocalPart(chest, PrimitiveType.Cube, "Aba peito R",
-                    new Vector3(0.135f, 0.055f, 0.132f), Quaternion.Euler(4f, 18f, 0f),
-                    new Vector3(0.105f, 0.11f, 0.016f), lapelMat);
-                // Pala traseira (storm flap) nas costas — icônica na câmera em terceira pessoa!
+                    new Vector3(0.140f, 0.055f, 0.148f), Quaternion.Euler(4f, 18f, 0f),
+                    new Vector3(0.108f, 0.11f, 0.016f), lapelMat);
+                // Pala traseira (storm flap) + pala alta dos ombros nas costas — icônicas em 3ª pessoa.
                 LocalPart(chest, PrimitiveType.Cube, "Pala costas",
-                    new Vector3(0f, 0.045f, -0.172f), Quaternion.Euler(-4f, 0f, 0f),
-                    new Vector3(0.32f, 0.18f, 0.024f), lapelMat);
+                    new Vector3(0f, 0.055f, -0.186f), Quaternion.Euler(-4f, 0f, 0f),
+                    new Vector3(0.36f, 0.22f, 0.028f), lapelMat);
+                LocalPart(chest, PrimitiveType.Cylinder, "Pala ombros",
+                    new Vector3(0f, 0.145f, -0.085f), Quaternion.Euler(0f, 0f, 90f),
+                    new Vector3(0.15f, 0.21f, 0.13f), coatMat);
 
                 // Botões escuros duplos no peito.
-                AddButton(chest, "Botão peito R1", new Vector3(0.115f, -0.035f, 0.158f), buttonMat);
-                AddButton(chest, "Botão peito L1", new Vector3(-0.115f, -0.035f, 0.158f), buttonMat);
+                AddButton(chest, "Botão peito R1", new Vector3(0.120f, -0.035f, 0.172f), buttonMat);
+                AddButton(chest, "Botão peito L1", new Vector3(-0.120f, -0.035f, 0.172f), buttonMat);
             }
 
             if (spine2 != null)
             {
-                AddButton(spine2, "Botão cintura R2", new Vector3(0.125f, 0.01f, 0.152f), buttonMat);
-                AddButton(spine2, "Botão cintura L2", new Vector3(-0.125f, 0.01f, 0.152f), buttonMat);
+                AddButton(spine2, "Botão cintura R2", new Vector3(0.130f, 0.01f, 0.166f), buttonMat);
+                AddButton(spine2, "Botão cintura L2", new Vector3(-0.130f, 0.01f, 0.166f), buttonMat);
             }
 
             if (spine1 != null)
             {
-                AddButton(spine1, "Botão baixo R3", new Vector3(0.132f, -0.02f, 0.150f), buttonMat);
-                AddButton(spine1, "Botão baixo L3", new Vector3(-0.132f, -0.02f, 0.150f), buttonMat);
+                AddButton(spine1, "Botão baixo R3", new Vector3(0.136f, -0.02f, 0.164f), buttonMat);
+                AddButton(spine1, "Botão baixo L3", new Vector3(-0.136f, -0.02f, 0.164f), buttonMat);
                 // Faixa/cinto traseiro do sobretudo amarrado nas costas (visível na câmera sobre o ombro).
                 LocalPart(spine1, PrimitiveType.Cube, "Faixa costas",
-                    new Vector3(0f, 0.01f, -0.168f), Quaternion.identity,
-                    new Vector3(0.31f, 0.046f, 0.022f), lapelMat);
+                    new Vector3(0f, 0.01f, -0.182f), Quaternion.identity,
+                    new Vector3(0.33f, 0.046f, 0.024f), lapelMat);
                 LocalPart(spine1, PrimitiveType.Cube, "Fivela faixa",
-                    new Vector3(0f, 0.01f, -0.180f), Quaternion.identity,
+                    new Vector3(0f, 0.01f, -0.194f), Quaternion.identity,
                     new Vector3(0.055f, 0.052f, 0.014f), leatherMat);
             }
         }
@@ -307,18 +310,18 @@ namespace Ecos.Editor
 
             // Corrente prateada em V descendo do pescoço até o distintivo no peito (+Z local de spine_03).
             LocalPart(chest, PrimitiveType.Cylinder, "Corrente L",
-                new Vector3(-0.032f, 0.055f, 0.132f), Quaternion.Euler(6f, 0f, 16f),
+                new Vector3(-0.032f, 0.055f, 0.148f), Quaternion.Euler(6f, 0f, 16f),
                 new Vector3(0.004f, 0.095f, 0.004f), chainMat);
             LocalPart(chest, PrimitiveType.Cylinder, "Corrente R",
-                new Vector3(0.032f, 0.055f, 0.132f), Quaternion.Euler(6f, 0f, -16f),
+                new Vector3(0.032f, 0.055f, 0.148f), Quaternion.Euler(6f, 0f, -16f),
                 new Vector3(0.004f, 0.095f, 0.004f), chainMat);
 
             // Base de couro marrom do distintivo + escudo frontal texturizado (DPBC).
             LocalPart(chest, PrimitiveType.Cube, "Distintivo - couro",
-                new Vector3(0f, -0.048f, 0.140f), Quaternion.Euler(4f, 0f, 0f),
+                new Vector3(0f, -0.048f, 0.158f), Quaternion.Euler(4f, 0f, 0f),
                 new Vector3(0.068f, 0.084f, 0.010f), leatherMat);
             LocalPart(chest, PrimitiveType.Quad, "Distintivo - escudo",
-                new Vector3(0f, -0.048f, 0.146f), Quaternion.Euler(4f, 180f, 0f),
+                new Vector3(0f, -0.048f, 0.164f), Quaternion.Euler(4f, 180f, 0f),
                 new Vector3(0.062f, 0.076f, 1f), badgeMat);
         }
 
@@ -355,13 +358,16 @@ namespace Ecos.Editor
             var hairMesh = BuildSculptedHairMesh();
             AttachMesh(head, "Cabelo - Gabo", hairMesh, hairMat, Vector3.zero, Quaternion.identity);
 
-            // Mechas soltas laterais/frontais para silhueta desgrenhada reconhecível de frente e de costas.
-            LocalPart(head, PrimitiveType.Capsule, "Mecha fronte L",
-                new Vector3(-0.068f, 0.210f, 0.068f), Quaternion.Euler(28f, -15f, 32f),
-                new Vector3(0.036f, 0.055f, 0.026f), hairMat);
-            LocalPart(head, PrimitiveType.Capsule, "Mecha fronte R",
-                new Vector3(0.065f, 0.215f, 0.064f), Quaternion.Euler(24f, 18f, -28f),
-                new Vector3(0.038f, 0.052f, 0.026f), hairMat);
+            // Mechas soltas penteadas para trás nas têmporas e nuca (sem pontas erguidas na testa).
+            LocalPart(head, PrimitiveType.Capsule, "Mecha têmpora L",
+                new Vector3(-0.088f, 0.185f, 0.025f), Quaternion.Euler(-55f, -18f, 12f),
+                new Vector3(0.032f, 0.060f, 0.028f), hairMat);
+            LocalPart(head, PrimitiveType.Capsule, "Mecha têmpora R",
+                new Vector3(0.088f, 0.185f, 0.025f), Quaternion.Euler(-55f, 18f, -12f),
+                new Vector3(0.032f, 0.060f, 0.028f), hairMat);
+            LocalPart(head, PrimitiveType.Capsule, "Mecha topo",
+                new Vector3(-0.015f, 0.252f, 0.020f), Quaternion.Euler(78f, 10f, -12f),
+                new Vector3(0.055f, 0.072f, 0.032f), hairMat);
             LocalPart(head, PrimitiveType.Capsule, "Mecha nuca L",
                 new Vector3(-0.052f, 0.065f, -0.098f), Quaternion.Euler(-16f, -10f, 14f),
                 new Vector3(0.044f, 0.065f, 0.032f), hairMat);
@@ -398,21 +404,21 @@ namespace Ecos.Editor
                 string tag = side < 0 ? "L" : "R";
                 float ex = side * 0.032f;
 
-                // Olheira severa (anel escuro sob o olho).
+                // Olheira severa (sombra escura sob a pálpebra inferior, sem engolir a esclera).
                 LocalPart(head, PrimitiveType.Sphere, $"Olheira {tag}",
-                    new Vector3(ex, 0.136f, 0.098f), Quaternion.identity,
-                    new Vector3(0.038f, 0.026f, 0.018f), circleMat);
-                // Esclera discreta + íris castanho quase preto.
+                    new Vector3(ex, 0.135f, 0.099f), Quaternion.identity,
+                    new Vector3(0.036f, 0.017f, 0.014f), circleMat);
+                // Esclera visível + íris castanho quase preto.
                 LocalPart(head, PrimitiveType.Sphere, $"Esclera {tag}",
-                    new Vector3(ex, 0.145f, 0.100f), Quaternion.identity,
-                    new Vector3(0.024f, 0.014f, 0.014f), scleraMat);
+                    new Vector3(ex, 0.145f, 0.104f), Quaternion.identity,
+                    new Vector3(0.026f, 0.014f, 0.013f), scleraMat);
                 LocalPart(head, PrimitiveType.Sphere, $"Olho {tag}",
-                    new Vector3(ex, 0.145f, 0.105f), Quaternion.identity,
-                    new Vector3(0.013f, 0.013f, 0.010f), eyeMat);
+                    new Vector3(ex, 0.145f, 0.109f), Quaternion.identity,
+                    new Vector3(0.013f, 0.013f, 0.009f), eyeMat);
                 // Sobrancelha densa levemente franzida.
                 LocalPart(head, PrimitiveType.Cube, $"Sobrancelha {tag}",
-                    new Vector3(side * 0.033f, 0.162f, 0.105f), Quaternion.Euler(0f, side * -12f, side * 9f),
-                    new Vector3(0.038f, 0.011f, 0.016f), hairMat);
+                    new Vector3(side * 0.033f, 0.161f, 0.107f), Quaternion.Euler(0f, side * -12f, side * 9f),
+                    new Vector3(0.038f, 0.011f, 0.015f), hairMat);
                 // Orelhas discretas aparecendo sob o cabelo.
                 LocalPart(head, PrimitiveType.Sphere, $"Orelha {tag}",
                     new Vector3(side * 0.089f, 0.132f, 0.002f), Quaternion.identity,

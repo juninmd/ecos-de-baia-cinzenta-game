@@ -83,9 +83,9 @@ namespace Ecos.Characters
             // t=0.00 barra (Z≈0.46), t=0.28 coxa (Z≈0.74), t=0.47 quadril (Z≈0.93),
             // t=0.64 cintura (Z≈1.10), t=0.84 peito (Z≈1.30), t=1.00 ombro (Z≈1.46)
             float[] ts = { 0.00f, 0.28f, 0.47f, 0.64f, 0.84f, 1.00f };
-            float[] rx = { 0.275f, 0.238f, 0.215f, 0.192f, 0.215f, 0.242f };
-            float[] ry = { 0.225f, 0.185f, 0.162f, 0.155f, 0.175f, 0.165f };
-            float[] cy = { 0.015f, 0.010f, 0.005f, 0.000f, 0.015f, 0.025f };
+            float[] rx = { 0.285f, 0.245f, 0.222f, 0.200f, 0.224f, 0.248f };
+            float[] ry = { 0.230f, 0.192f, 0.172f, 0.168f, 0.186f, 0.182f };
+            float[] cy = { 0.015f, 0.010f, 0.008f, 0.008f, 0.022f, 0.032f };
 
             radiusX = SamplePiecewise(ts, rx, t);
             radiusY = SamplePiecewise(ts, ry, t);

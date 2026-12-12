@@ -102,7 +102,7 @@ namespace Ecos.Editor
             Vector3 neckPos = idx.Neck >= 0 ? Local(body, bones, idx.Neck) : chestPos + new Vector3(0f, 0f, 0.17f);
             Vector3 thighPos = idx.ThighL >= 0 ? Local(body, bones, idx.ThighL) : pelvisPos;
 
-            float topZ = Mathf.Min(neckPos.z - 0.02f, 1.46f);
+            float topZ = Mathf.Min(neckPos.z + 0.015f, 1.50f);
             float bottomZ = Mathf.Max(0.45f, Mathf.Min(pelvisPos.z - 0.47f, thighPos.z - 0.44f));
             float hipZ = pelvisPos.z + 0.02f;
 
@@ -197,7 +197,7 @@ namespace Ecos.Editor
 
         /// <summary>
         /// Camisa social branca amarrotada do Gabo sob o sobretudo: malha skinnada do quadril (Z ≈ 0,90 m)
-        /// até a base do pescoço (Z ≈ 1,46 m), com decote em V aberto na frente (-Y) para mostrar a pele
+        /// até a base do pescoço (Z ≈ 1,49 m), com decote em V aberto na frente (-Y) para mostrar a pele
         /// e o colar sob o distintivo.
         /// </summary>
         public static SkinnedMeshRenderer BuildOpenCollarShirt(GameObject root, Material shirtMaterial)
@@ -209,7 +209,7 @@ namespace Ecos.Editor
             Vector3 neckPos = idx.Neck >= 0 ? Local(body, bones, idx.Neck) : chestPos + new Vector3(0f, 0f, 0.17f);
 
             float bottomZ = pelvisPos.z - 0.02f;
-            float topZ = Mathf.Min(neckPos.z - 0.01f, 1.47f);
+            float topZ = Mathf.Min(neckPos.z + 0.01f, 1.49f);
             float hipZ = pelvisPos.z + 0.02f;
 
             int[] weightBones = CollectWeightBones(idx);
@@ -225,10 +225,10 @@ namespace Ecos.Editor
             for (int r = 0; r < ShirtRings; r++)
             {
                 float t = r / (float)(ShirtRings - 1);
-                // Ajustado aos cortes do torso do UAL1_Standard (sem vazar fora do sobretudo)
-                float rx = Mathf.Lerp(0.174f, 0.190f, t) - 0.018f * Mathf.Sin(t * Mathf.PI);
-                float ry = Mathf.Lerp(0.118f, 0.144f, t);
-                float cy = Mathf.Lerp(0.002f, 0.014f, t);
+                // Folga anatômica sobre o tronco do UAL1_Standard (evita pele vazando no peito/barriga).
+                float rx = Mathf.Lerp(0.180f, 0.205f, t) - 0.012f * Mathf.Sin(t * Mathf.PI);
+                float ry = Mathf.Lerp(0.140f, 0.160f, t);
+                float cy = Mathf.Lerp(0.002f, 0.016f, t);
 
                 for (int s = 0; s < cols; s++)
                 {
@@ -238,8 +238,8 @@ namespace Ecos.Editor
                     float sa = Mathf.Sin(angle);
 
                     // Decote em V aberto na frente (-Y, onde sa ≈ -1): rebaixa o topo no centro do peito.
-                    float frontFactor = Mathf.Clamp01((-sa - 0.72f) / 0.28f);
-                    float z = Mathf.Lerp(bottomZ, topZ, t) - 0.11f * frontFactor * t * t;
+                    float frontFactor = Mathf.Clamp01((-sa - 0.78f) / 0.22f);
+                    float z = Mathf.Lerp(bottomZ, topZ, t) - 0.115f * frontFactor * t * t;
 
                     var vertex = new Vector3(pelvisPos.x + ca * rx, cy + sa * ry, z);
                     vertices.Add(vertex);
