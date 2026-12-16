@@ -12,6 +12,9 @@ namespace Ecos.Combat
     {
         public static readonly List<Combatant> All = new();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic() => All.Clear();
+
         [SerializeField] private string displayName = "Capanga";
         [SerializeField] private bool isBoss;
         [SerializeField] private Vector3 aimOffset = new(0f, 1.2f, 0f);

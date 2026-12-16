@@ -17,7 +17,7 @@ namespace Ecos.AI
         {
             if (Time.time >= _refreshAt)
             {
-                _lights = Object.FindObjectsByType<Light>(FindObjectsSortMode.None);
+                _lights = Object.FindObjectsByType<Light>();
                 _refreshAt = Time.time + 3f;
             }
             float sum = Ambient;

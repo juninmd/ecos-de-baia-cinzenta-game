@@ -105,8 +105,10 @@ namespace Ecos.UI
         private void Update()
         {
             bool talking = GameManager.Instance != null && GameManager.Instance.State == GameState.Dialogue;
-            bool canOpenCaseFile = GameManager.Instance == null
-                || GameManager.Instance.State is GameState.Exploring or GameState.Investigating;
+            bool otherModalOpen = Ecos.Gameplay.ModalPanel.Open;
+            bool canOpenCaseFile = !otherModalOpen && (GameManager.Instance == null
+                || GameManager.Instance.State == GameState.Exploring
+                || (_showCaseFile && GameManager.Instance.State == GameState.Investigating));
             if (GameInput.CaseFilePressed() && !talking && canOpenCaseFile)
             {
                 _showCaseFile = !_showCaseFile;

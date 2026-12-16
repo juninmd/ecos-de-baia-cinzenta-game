@@ -10,12 +10,12 @@ gerador `Editor/PrototypeSceneBuilder.Weapons.cs`. O código é nosso; os modelo
 | Ação | Teclado | Controle |
 | --- | --- | --- |
 | Armas extras | 4 a 9 | — |
-| Última arma | Z | — |
-| Modo de tiro (semi / rajada / auto) | T | direcional para cima |
+| Última arma | H | — |
+| Modo de tiro (semi / rajada / auto) | M | LT + direcional ↑ |
 | Coronhada (mirando) | F | RB |
 | Destravar arma emperrada | R | direcional para baixo |
-| Próxima skin (sem mirar) | K | — |
-| Inspecionar a arma (segurar) | J | — |
+| Próxima skin (sem mirar) | P | — |
+| Inspecionar a arma (segurar) | Y | — |
 | Pegar arma do chão | E | (o mesmo de interagir) |
 
 ## Lista

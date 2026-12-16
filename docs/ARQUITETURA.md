@@ -14,7 +14,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | `HealthAndHealingSystem` | `Combat/Health` + `HealthPool` (vida de jogador e inimigos), `Items/FirstAid` (regras) + `Items/FirstAidKit` (analgésico, curativo, sangramento) | pronto |
 | `IInteractable` + `PlayerInteractor` | `Investigation/IInteractable` + `Investigation/Interactor` (proximidade, aviso `[E]` no HUD) | pronto |
 | Pistas e dossiê | `Investigation/ClueData` (ScriptableObject), `ClueObject`, `CaseFile` | pronto |
-| Conversa com NPC e exame de pista (retrato + caixa de texto) | `Dialogue/DialogueRunner` + `DialogueCursor` (regras), caixa em `UI/PrototypeHud.Dialogue` | pronto; o retrato é um bloco com a inicial até haver arte |
+| Conversa com NPC e exame de pista (retrato + caixa de texto) | `Dialogue/DialogueRunner` + `DialogueCursor` (regras), caixa em `UI/PrototypeHud.Dialogue`, retrato canônico do Gabo em `Art/Sprites/Portrait_Gabo.png` | pronto (retrato do Gabo canônico; demais NPCs com inicial) |
 | HUD que orienta | `UI/PrototypeHud.Guidance`: marcador do objetivo com distância, lista de pistas da cena, aviso de contra-ataque / esquiva, aviso de progresso salvo | pronto |
 | Coletar itens | `Items/Pickup` (analgésico e curativo) | pronto; munição pendente |
 | Câmera sobre o ombro com mira | `Camera/CameraTargetRig` (Cinemachine 3 `ThirdPersonFollow`, uma câmera só que afasta em combate) + `LookMath` (giro igual em qualquer FPS) | pronto |
@@ -374,7 +374,7 @@ continua dono do disparo (agora `partial`; coronhada, armas achadas e skins em `
 `MeleeWeaponHolder`, que o `MeleeCombat` consulta. Skins pintam por `MaterialPropertyBlock`, por papel
 (metal, cabo, detalhe) lido da cor original do material, e ficam no `PlayerPrefs` (são do jogador, não do save).
 Teclas novas em `Weapons/WeaponInput`, fora do `GameInput`. Lista completa e controles: `docs/ARMAS.md`.
-## 17. Decisão: movimentação "de jogo de verdade" a partir de projetos abertos
+## 19. Decisão: movimentação "de jogo de verdade" a partir de projetos abertos
 
 **Contexto.** O pedido foi deixar o andar realista, aproveitando scripts gratuitos e jogos abertos. O
 `PlayerController` já tinha pulo com coyote/buffer, mergulho e cobertura, mas flutuava em escada,
@@ -399,7 +399,7 @@ e portar só as mecânicas, reescritas em `Ecos.*`, com as contas em `Player/Mov
 - Escalada e vault não têm IK de mão nem match target: a pose da UAL é aproximada da trajetória.
 - Nada disso foi jogado ainda (sem Unity na nuvem): os números são chute inicial para o playtest.
 
-## 18. Decisão: mecânicas abertas de IA, combate, mundo e investigação
+## 20. Decisão: mecânicas abertas de IA, combate, mundo e investigação
 
 **Contexto.** Pedido: o máximo de mecânicas de projetos abertos (meta de 100 junto com armas e VFX).
 
@@ -420,4 +420,25 @@ e portar só as mecânicas, reescritas em `Ecos.*`, com as contas em `Player/Mov
 **Trocas.** Nada foi jogado. A vitrine (`PrototypeSceneBuilder.Mechanics`) usa formas simples; textos
 de Tonho, ficha e recortes são provisórios. Papéis de esquadrão, flanco, BT/FSM/GOAP/utilidade ainda não
 mandam no `EnemyBrain`: estão prontos e testados para a próxima etapa da IA. Lista completa: `docs/MECANICAS.md`.
+
+## 21. Decisão: base sólida (Unity 6.6) e aparência canônica fiel do Gabo
+
+**Contexto.** Após integrar os PRs #32–#35, o runtime falhava em Unity 6000.6 (`GetInstanceID` e `SceneHandle`
+obsoletos), havia 31 avisos `CS0618`, colisões de teclas entre `WeaponInput` (`Z/T/K/J/↑`) e `GameplayInput`/`GameInput`,
+vazamento de `GUI.matrix` no `WeaponToast`, sobreposição no HUD, registros estáticos sem reset entre sessões e o
+modelo do Gabo ainda usava sobretudo preto e fedora — oposto ao cânone de `juninmd/ecos-de-baia-cinzenta`.
+
+**Decisão.**
+- **Base sólida:** migração para `EntityId`, `SceneHandle.GetRawData()`, `FindAnyObjectByType` e `FindObjectsByType`
+  sem `FindObjectsSortMode` (**0 erros, 0 avisos** com `-warnaserror`); desambiguação total de teclas (`WeaponInput` em
+  `H`/`M`/`P`/`Y` e `LT + ↑`); proteções em `WeaponToast`, `WeaponVisuals`, `PrototypeHud` (`ModalPanel`), `GameplayHud`,
+  `HudTheme` e `Cap01Director`; reset `[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]` nos registros estáticos;
+  ampliação dos testes headless (`157` testes passando em `logic.csproj`) + portão de higiene `tools/typecheck/hygiene.py`.
+- **Aparência canônica do Gabo:** especificação pura testada (`Characters/GaboAppearanceSpec`) e gerador dedicado
+  (`Editor/GaboAppearanceBuilder` + `Editor/SkinnedCoat`), removendo o fedora e construindo cabelo escuro desgrenhado,
+  barba cheia grisalha, olheiras severas, olhos castanhos escuros, cicatriz na sobrancelha esquerda, sobretudo bege
+  aberto manchado de fuligem com forro escuro, lapelas, dragonas e pala traseira, camisa social branca amarrotada
+  desabotoada com Colar de Sol, distintivo DPBC em corrente prateada, jeans índigo, botas apontadas para frente (-Z),
+  mãos nuas, coldre à direita, altura de 1,75 m e retrato canônico (`Art/Sprites/Portrait_Gabo.png`) nos diálogos e dossiê.
+
 

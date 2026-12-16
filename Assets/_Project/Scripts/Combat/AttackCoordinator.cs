@@ -24,5 +24,8 @@ namespace Ecos.Combat
         public static void Release(object attacker) => Holders.Remove(attacker);
 
         public static void Clear() => Holders.Clear();
+
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic() => Holders.Clear();
     }
 }

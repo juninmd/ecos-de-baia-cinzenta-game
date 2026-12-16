@@ -29,7 +29,7 @@ namespace Ecos.Fx
         {
             var loops = new List<AudioSource>();
             var bases = new List<float>();
-            foreach (var source in FindObjectsByType<AudioSource>(FindObjectsSortMode.None))
+            foreach (var source in FindObjectsByType<AudioSource>())
             {
                 if (source == null || !source.loop) continue;
                 loops.Add(source);

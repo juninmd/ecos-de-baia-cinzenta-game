@@ -10,7 +10,14 @@ namespace Ecos.Effects
     public static class PuddleRegistry
     {
         private static readonly List<Bounds> Puddles = new();
-        private static int _sceneHandle = -1;
+        private static ulong _sceneHandle = ulong.MaxValue;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic()
+        {
+            Puddles.Clear();
+            _sceneHandle = ulong.MaxValue;
+        }
 
         public static IReadOnlyList<Bounds> All { get { Ensure(); return Puddles; } }
 
@@ -27,11 +34,11 @@ namespace Ecos.Effects
 
         private static void Ensure()
         {
-            int handle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle;
+            ulong handle = UnityEngine.SceneManagement.SceneManager.GetActiveScene().handle.GetRawData();
             if (handle == _sceneHandle) return;
             _sceneHandle = handle;
             Puddles.Clear();
-            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>())
                 if (r != null && SurfaceMath.Classify(r.name) == SurfaceKind.Water)
                     Puddles.Add(r.bounds);
         }

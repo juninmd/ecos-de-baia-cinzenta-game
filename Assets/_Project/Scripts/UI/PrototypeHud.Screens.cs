@@ -20,17 +20,26 @@ namespace Ecos.UI
             HudTheme.Panel(panel, 0.93f);
             HudTheme.AccentTick(panel, HudTheme.Accent);
 
-            GUI.Label(new Rect(panel.x + 26f, panel.y + 18f, 500f, 34f), "DOSSIÊ DO CASO",
+            float headerX = panel.x + 26f;
+            if (gaboPortrait != null)
+            {
+                var photo = new Rect(panel.x + 26f, panel.y + 16f, 54f, 70f);
+                HudTheme.Fill(photo, HudTheme.Ink);
+                GUI.DrawTexture(photo, gaboPortrait, ScaleMode.ScaleAndCrop);
+                HudTheme.Border(photo, new Color(HudTheme.Accent.r, HudTheme.Accent.g, HudTheme.Accent.b, 0.65f), 1.5f);
+                headerX = photo.xMax + 16f;
+            }
+            GUI.Label(new Rect(headerX, panel.y + 18f, 520f, 34f), "DOSSIÊ DO CASO",
                 HudTheme.Style(24, HudTheme.Paper, FontStyle.Bold));
-            GUI.Label(new Rect(panel.x + 26f, panel.y + 50f, 520f, 18f), "OLHOS DE VIDRO · PARTIDA 04-117",
-                _tiny);
+            GUI.Label(new Rect(headerX, panel.y + 50f, 560f, 18f),
+                "OLHOS DE VIDRO · INSP. GABRIEL \"GABO\" MORETTI · DPBC", _tiny);
             GUI.Label(new Rect(panel.xMax - 220f, panel.y + 22f, 194f, 18f), "[I] FECHAR", _right);
 
             var cf = CaseFile.Instance;
             int total = cf != null ? cf.Clues.Count : 0;
-            GUI.Label(new Rect(panel.x + 26f, panel.y + 74f, 200f, 16f), $"PISTAS · {total:00}", _tiny);
+            GUI.Label(new Rect(headerX, panel.y + 72f, 200f, 16f), $"PISTAS · {total:00}", _tiny);
 
-            float y = panel.y + 100f;
+            float y = panel.y + 104f;
             if (cf == null || total == 0)
             {
                 GUI.Label(new Rect(panel.x + 26f, y, w - 52f, 24f),
@@ -130,22 +139,23 @@ namespace Ecos.UI
             HudTheme.Fill(new Rect(cx, cy + 22f, 36f, 2f), HudTheme.Accent);
             var keys = new (string k, string v)[]
             {
-                ("WASD", "Mover"), ("Shift (toque)", "Esquivar"), ("Shift (segurar)", "Correr"),
-                ("Espaço", "Pular"), ("Mouse", "Câmera"), ("E", "Examinar / falar"), ("I", "Dossiê"),
-                ("Caps", "Bullet time"), ("Botão dir.", "Mirar"), ("Clique esq.", "Atirar / golpe"),
-                ("F", "Golpe forte"), ("V", "Contra-ataque"), ("Q", "Defender"), ("R", "Recarregar"),
-                ("Botão do meio", "Travar alvo"), ("C / B", "Analgésico / curativo"),
+                ("WASD", "Mover"), ("Shift", "Esquivar / correr"), ("Ctrl", "Agachar / deslizar"),
+                ("Espaço", "Pular / escalar"), ("X / G", "Cobertura / granada"), ("E / I", "Examinar / dossiê"),
+                ("T / Z", "Lanterna / detetive"), ("J / K", "Diário / dedução"),
+                ("Tab", "Bullet time"), ("Botão dir.", "Mirar"), ("Clique esq.", "Atirar / golpe"),
+                ("F / V / Q", "Forte / contra / def."), ("1-9 / H", "Armas / trocar"), ("M / R", "Modo tiro / recarr."),
+                ("P / Y", "Skin / inspecionar"), ("C / B", "Analgésico / curat."),
             };
             var keyStyle = HudTheme.Style(14, HudTheme.Accent, FontStyle.Bold);
             var valStyle = HudTheme.Style(14, HudTheme.Paper);
             for (int i = 0; i < keys.Length; i++)
             {
-                float colX = cx + (i / 8) * 270f;
+                float colX = cx + (i / 8) * 280f;
                 float rowY = cy + 36f + (i % 8) * 26f;
-                HudTheme.Text(new Rect(colX, rowY, 120f, 22f), keys[i].k, keyStyle);
-                HudTheme.Text(new Rect(colX + 122f, rowY, 150f, 22f), keys[i].v, valStyle);
+                HudTheme.Text(new Rect(colX, rowY, 118f, 22f), keys[i].k, keyStyle);
+                HudTheme.Text(new Rect(colX + 120f, rowY, 158f, 22f), keys[i].v, valStyle);
             }
-            HudTheme.Text(new Rect(cx, cy + 36f + 8f * 26f + 12f, 540f, 40f),
+            HudTheme.Text(new Rect(cx, cy + 36f + 8f * 26f + 12f, 560f, 40f),
                 "Contra-ataque no aviso amarelo. Esquiva no vermelho — o Vigia não perdoa.",
                 HudTheme.Style(14, HudTheme.Dim, FontStyle.Italic, TextAnchor.UpperLeft, true));
 

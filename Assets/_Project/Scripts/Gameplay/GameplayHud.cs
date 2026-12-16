@@ -44,7 +44,8 @@ namespace Ecos.Gameplay
 
         private void DrawGauges()
         {
-            float x = 48f, y = HudTheme.H - 168f;
+            // Fica acima do bloco de vida/Foco/sangramento do PrototypeHud (evita sobreposição).
+            float x = 48f, y = HudTheme.H - 236f;
             if (_stamina != null && _stamina.Visible)
             {
                 HudTheme.Line(new Rect(x, y, 220f, 4f), _stamina.Pool.Normalized, _stamina.Pool.Exhausted ? HudTheme.Danger : HudTheme.Paper);

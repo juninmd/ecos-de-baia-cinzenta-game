@@ -29,12 +29,16 @@ build não alcança os sites originais. As texturas foram recomprimidas (JPG q85
 | `Audio/SFX/Weapons/*` | Tiro de pistola, rajada | OpenGameArt "Gunshot sound effect", "Random gunfire SFX" | github.com/zuujis-cc0/opengameart-sound-effect-3 | CC0 |
 | `Audio/SFX/Vehicles/*` | Carro: portas, motor, buzina | OpenGameArt "Car sound effects pack" | github.com/zuujis-cc0/opengameart-sound-effect-8 | CC0 |
 | `Audio/SFX/Foley/*` | 50 sons RPG: passos, roupa, portas, gavetas, metal, faca | Kenney, https://kenney.nl/assets/rpg-audio | github.com/zuujis-cc0/opengameart-kenney-sound-effect | CC0 |
+| `Art/Sprites/Portrait_Gabo.png` | Retrato canônico de Gabriel "Gabo" Moretti (usado nos diálogos e no dossiê) | Antonio Carlos (`juninmd/ecos-de-baia-cinzenta`, `docs/public/cenas/gabo-cansado.jpeg`) | github.com/juninmd/ecos-de-baia-cinzenta | ISC |
 
 Pacote de importação: **glTFast** (`com.unity.cloud.gltfast`, Unity Technologies, Apache 2.0),
 para importar os modelos glTF do Poly Haven.
 
 O código das armas, armas brancas e skins (`Scripts/Weapons`) é original deste repositório; não copia
 código de terceiros.
+Texturas PBR do Gabo (`Art/Textures/Characters/Gabo_*.png` — sobretudo bege com fuligem, camisa branca
+amarrotada, jeans índigo, cabelo/barba grisalhos, pele e distintivo DPBC) são **geradas proceduralmente**
+para este repositório, sem arquivo de terceiros.
 Efeitos (`Scripts/Effects`): texturas de partícula (fumaça, faísca, caco, sangue, trinca) e os 24 sons
 sintetizados (impactos, cápsulas, ricochete, raspão, trovão, batimento...) são **gerados em código**, sem
 arquivo de terceiros. A técnica de síntese segue a ideia do sfxr (DrPetter) / jsfxr (MIT): receitas de

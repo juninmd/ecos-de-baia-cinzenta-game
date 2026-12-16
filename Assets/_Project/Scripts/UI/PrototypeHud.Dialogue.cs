@@ -3,9 +3,14 @@ using UnityEngine;
 
 namespace Ecos.UI
 {
-    /// <summary>Caixa de conversa: retrato (bloco com a inicial, até haver arte), nome e fala letra a letra.</summary>
+    /// <summary>Caixa de conversa: retrato canônico do Gabo (ou inicial para outros NPCs), nome e fala letra a letra.</summary>
     public partial class PrototypeHud
     {
+        [SerializeField] private Texture2D gaboPortrait;
+
+        /// <summary>Define o retrato do Gabo usado nos diálogos e no dossiê.</summary>
+        public void ConfigurePortrait(Texture2D portrait) => gaboPortrait = portrait;
+
         /// <summary>Desenha a conversa; devolve falso se não há fala na tela.</summary>
         private bool DrawDialogue()
         {
@@ -21,11 +26,21 @@ namespace Ecos.UI
             HudTheme.AccentTick(panel, tone);
 
             var portrait = new Rect(panel.x + 20f, panel.y + 20f, 100f, 132f);
-            HudTheme.Fill(portrait, new Color(tone.r, tone.g, tone.b, 0.16f));
-            HudTheme.Border(portrait, new Color(tone.r, tone.g, tone.b, 0.6f));
             string speaker = line.speaker ?? "";
-            GUI.Label(portrait, speaker.Length > 0 ? speaker.Substring(0, 1).ToUpperInvariant() : "?",
-                HudTheme.Style(44, tone, FontStyle.Bold, TextAnchor.MiddleCenter));
+            Texture2D photo = PortraitFor(speaker);
+            if (photo != null)
+            {
+                HudTheme.Fill(portrait, HudTheme.Ink);
+                GUI.DrawTexture(portrait, photo, ScaleMode.ScaleAndCrop);
+                HudTheme.Border(portrait, new Color(tone.r, tone.g, tone.b, 0.7f), 1.5f);
+            }
+            else
+            {
+                HudTheme.Fill(portrait, new Color(tone.r, tone.g, tone.b, 0.16f));
+                HudTheme.Border(portrait, new Color(tone.r, tone.g, tone.b, 0.6f));
+                GUI.Label(portrait, speaker.Length > 0 ? speaker.Substring(0, 1).ToUpperInvariant() : "?",
+                    HudTheme.Style(44, tone, FontStyle.Bold, TextAnchor.MiddleCenter));
+            }
 
             float tx = portrait.xMax + 18f;
             float tw = panel.xMax - tx - 20f;
@@ -48,10 +63,17 @@ namespace Ecos.UI
             return true;
         }
 
+        private Texture2D PortraitFor(string speaker)
+        {
+            if (string.IsNullOrEmpty(speaker)) return null;
+            if (speaker.StartsWith("Gabo") || speaker.Contains("Moretti")) return gaboPortrait;
+            return null;
+        }
+
         private static Color SpeakerColor(string speaker)
         {
             if (string.IsNullOrEmpty(speaker)) return HudTheme.Dim;
-            if (speaker.StartsWith("Gabo")) return HudTheme.Accent;
+            if (speaker.StartsWith("Gabo") || speaker.Contains("Moretti")) return HudTheme.Accent;
             if (speaker.Contains("Silva")) return new Color(0.5f, 0.72f, 1f);
             return HudTheme.Paper;
         }

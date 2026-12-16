@@ -36,7 +36,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v19";
+        private const string SceneMarker = "_Capitulo01_v20";
 
         static PrototypeSceneBuilder()
         {
@@ -151,12 +151,14 @@ namespace Ecos.Editor
             hud.ConfigureLastStand(player.GetComponent<LastStand>());
             hud.ConfigureCover(player.GetComponent<PlayerCover>());
             hud.ConfigureGrenades(player.GetComponent<GrenadeThrower>());
+            hud.ConfigurePortrait(AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Sprites/Portrait_Gabo.png"));
             systems.AddComponent<Impacts>().Configure(sparkMat);
             systems.AddComponent<Tracers>().Configure(tracerMat);
             systems.AddComponent<BulletHoles>().Configure(holeMat);
             systems.AddComponent<SlowMotionAudio>();
             BuildEffects(systems);
-            systems.AddComponent<TutorialHints>();            systems.AddComponent<HintDirector>().Configure(
+            systems.AddComponent<TutorialHints>();
+            systems.AddComponent<HintDirector>().Configure(
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), player.GetComponent<PlayerCover>());
             systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
             systems.AddComponent<SfxBank>().Configure(
@@ -279,7 +281,7 @@ namespace Ecos.Editor
             cc.skinWidth = 0.04f;
             cc.minMoveDistance = 0f;
 
-            AttachVisual(player, PlayerVisualPrefab, Mat("Gabo", new Color(0.3f, 0.28f, 0.26f), 0.18f), "Player", -1f);
+            AttachVisual(player, PlayerVisualPrefab, Mat("Gabo", new Color(0.64f, 0.56f, 0.44f), 0.18f), "Player", -1f);
             AttachWeapon(player.transform.Find("Visual")?.gameObject, "hand_r", "service_pistol");
 
             var rim = PointLight("Recorte do Gabo", Vector3.zero, new Color(0.5f, 0.72f, 1f), 1f, 2.8f);

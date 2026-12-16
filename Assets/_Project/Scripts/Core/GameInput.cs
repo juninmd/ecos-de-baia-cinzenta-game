@@ -28,6 +28,17 @@ namespace Ecos.Core
         private static int _lookSkipFrames = 2;
         private static CursorLockMode _lastLock;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic()
+        {
+            _rightTriggerWasDown = false;
+            _evadeFrame = -1;
+            _evadeHeld = _evadeTap = _evadeDown = false;
+            _evadeDownAt = 0f;
+            _lookSkipFrames = 2;
+            _lastLock = CursorLockMode.None;
+        }
+
         public static Vector2 Move()
         {
             Vector2 v = Vector2.zero;

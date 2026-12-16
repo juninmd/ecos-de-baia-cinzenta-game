@@ -17,6 +17,14 @@ namespace Ecos.Combat
         /// <summary>Granadas no ar (o HUD e a cobertura consultam).</summary>
         public static readonly List<Grenade> Live = new();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic()
+        {
+            Live.Clear();
+            Spawned = null;
+            Exploded = null;
+        }
+
         /// <summary>Granada jogada: o HUD acende o aviso.</summary>
         public static event Action<Grenade> Spawned;
 
@@ -124,7 +132,7 @@ namespace Ecos.Combat
             _exploded = true;
             Vector3 at = transform.position;
 
-            foreach (var health in FindObjectsByType<Health>(FindObjectsSortMode.None))
+            foreach (var health in FindObjectsByType<Health>())
             {
                 if (health == null || health.IsDead || health.Team == _team) continue;
                 float distance = Vector3.Distance(health.transform.position, at);
@@ -142,7 +150,7 @@ namespace Ecos.Combat
                 float t = Mathf.Clamp01(Vector3.Distance(body.position, at) / radius);
                 body.AddExplosionForce(knockback * (1f - t), at, radius, 0.6f, ForceMode.VelocityChange);
             }
-            var player = FindFirstObjectByType<PlayerController>();
+            var player = FindAnyObjectByType<PlayerController>();
             if (player != null)
             {
                 float distance = Vector3.Distance(player.transform.position, at);

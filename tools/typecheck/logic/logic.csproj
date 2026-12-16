@@ -11,19 +11,68 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Stubs.cs" />
-    <Compile Include="$(Scripts)/Combat/HealthPool.cs;$(Scripts)/Combat/DamageInfo.cs;$(Scripts)/Items/FirstAid.cs" />
-    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Camera/LookMath.cs" />
-    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs" />
-    <Compile Include="$(Scripts)/Weapons/Rules/*.cs;$(Scripts)/Weapons/Skins/SkinMath.cs" />
-    <Compile Include="$(Scripts)/Tests/EditMode/WeaponRulesTests.cs;$(Scripts)/Tests/EditMode/SkinMathTests.cs" />
-    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Camera/LookMath.cs;$(Scripts)/Effects/SurfaceMath.cs;$(Scripts)/Effects/EffectsMath.cs;$(Scripts)/Effects/SfxSynth.cs" />
-    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/EffectsRulesTests.cs" />
-    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs;$(Scripts)/Dialogue/DialogueCursor.cs;$(Scripts)/UI/WaypointMath.cs;$(Scripts)/Player/LocomotionMath.cs;$(Scripts)/Player/MovementMath.cs;$(Scripts)/Camera/LookMath.cs" />
-    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs;$(Scripts)/Tests/EditMode/DialogueCursorTests.cs;$(Scripts)/Tests/EditMode/WaypointMathTests.cs;$(Scripts)/Tests/EditMode/LocomotionMathTests.cs;$(Scripts)/Tests/EditMode/MovementMathTests.cs" />
-    <Compile Include="$(Scripts)/AI/BehaviorTree.cs;$(Scripts)/AI/StateMachine.cs;$(Scripts)/AI/Blackboard.cs;$(Scripts)/AI/GoapPlanner.cs;$(Scripts)/AI/UtilityAI.cs;$(Scripts)/AI/PerceptionMath.cs;$(Scripts)/AI/SquadTactics.cs" />
-    <Compile Include="$(Scripts)/Gameplay/CombatRules.cs;$(Scripts)/Gameplay/ThrowMath.cs;$(Scripts)/Gameplay/Inventory.cs;$(Scripts)/Gameplay/PuzzleRules.cs;$(Scripts)/Gameplay/Easing.cs;$(Scripts)/Gameplay/Timers.cs;$(Scripts)/Gameplay/ProgressionRules.cs;$(Scripts)/Gameplay/ObjectPool.cs" />
-    <Compile Include="$(Scripts)/Investigation/DeductionRules.cs;$(Scripts)/Investigation/CaseRules.cs" />
-    <Compile Include="$(Scripts)/Tests/EditMode/AiRulesTests.cs;$(Scripts)/Tests/EditMode/GameplayRulesTests.cs;$(Scripts)/Tests/EditMode/InvestigationRulesTests.cs" />
+
+    <!-- Regras puras -->
+    <Compile Include="$(Scripts)/Characters/GaboAppearanceSpec.cs" />
+    <Compile Include="$(Scripts)/Combat/HealthPool.cs" />
+    <Compile Include="$(Scripts)/Combat/DamageInfo.cs" />
+    <Compile Include="$(Scripts)/Combat/EnemyAim.cs" />
+    <Compile Include="$(Scripts)/Combat/FocusMeter.cs" />
+    <Compile Include="$(Scripts)/Combat/LastStandMath.cs" />
+    <Compile Include="$(Scripts)/Combat/Magazine.cs" />
+    <Compile Include="$(Scripts)/Core/JumpMath.cs" />
+    <Compile Include="$(Scripts)/Fx/AudioPitchMath.cs" />
+    <Compile Include="$(Scripts)/Items/FirstAid.cs" />
+    <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs" />
+    <Compile Include="$(Scripts)/Dialogue/DialogueCursor.cs" />
+    <Compile Include="$(Scripts)/UI/WaypointMath.cs" />
+    <Compile Include="$(Scripts)/Player/LocomotionMath.cs" />
+    <Compile Include="$(Scripts)/Player/MovementMath.cs" />
+    <Compile Include="$(Scripts)/Player/DiveMath.cs" />
+    <Compile Include="$(Scripts)/Camera/LookMath.cs" />
+    <Compile Include="$(Scripts)/Weapons/Rules/*.cs" />
+    <Compile Include="$(Scripts)/Weapons/Skins/SkinMath.cs" />
+    <Compile Include="$(Scripts)/Effects/SurfaceMath.cs" />
+    <Compile Include="$(Scripts)/Effects/EffectsMath.cs" />
+    <Compile Include="$(Scripts)/Effects/SfxSynth.cs" />
+    <Compile Include="$(Scripts)/AI/BehaviorTree.cs" />
+    <Compile Include="$(Scripts)/AI/StateMachine.cs" />
+    <Compile Include="$(Scripts)/AI/Blackboard.cs" />
+    <Compile Include="$(Scripts)/AI/GoapPlanner.cs" />
+    <Compile Include="$(Scripts)/AI/UtilityAI.cs" />
+    <Compile Include="$(Scripts)/AI/PerceptionMath.cs" />
+    <Compile Include="$(Scripts)/AI/SquadTactics.cs" />
+    <Compile Include="$(Scripts)/Gameplay/CombatRules.cs" />
+    <Compile Include="$(Scripts)/Gameplay/ThrowMath.cs" />
+    <Compile Include="$(Scripts)/Gameplay/Inventory.cs" />
+    <Compile Include="$(Scripts)/Gameplay/PuzzleRules.cs" />
+    <Compile Include="$(Scripts)/Gameplay/Easing.cs" />
+    <Compile Include="$(Scripts)/Gameplay/Timers.cs" />
+    <Compile Include="$(Scripts)/Gameplay/ProgressionRules.cs" />
+    <Compile Include="$(Scripts)/Gameplay/ObjectPool.cs" />
+    <Compile Include="$(Scripts)/Investigation/DeductionRules.cs" />
+    <Compile Include="$(Scripts)/Investigation/CaseRules.cs" />
+
+    <!-- Testes das regras puras -->
+    <Compile Include="$(Scripts)/Tests/EditMode/GaboAppearanceTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/AudioPitchMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/DiveMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/EnemyAimTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/JumpMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/LastStandTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/MagazineTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/FirstAidTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/DialogueCursorTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/WaypointMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/LocomotionMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/MovementMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/WeaponRulesTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/SkinMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/EffectsRulesTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/AiRulesTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/GameplayRulesTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/InvestigationRulesTests.cs" />
+
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />

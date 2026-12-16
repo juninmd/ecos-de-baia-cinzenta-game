@@ -8,6 +8,9 @@ namespace Ecos.Gameplay
     {
         private static PlayerController _pc;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatic() => _pc = null;
+
         public static PlayerController Controller
         {
             get
@@ -15,7 +18,7 @@ namespace Ecos.Gameplay
                 if (_pc != null) return _pc;
                 var go = GameObject.FindWithTag("Player");
                 if (go != null) _pc = go.GetComponentInParent<PlayerController>();
-                if (_pc == null) _pc = Object.FindFirstObjectByType<PlayerController>();
+                if (_pc == null) _pc = Object.FindAnyObjectByType<PlayerController>();
                 return _pc;
             }
         }
