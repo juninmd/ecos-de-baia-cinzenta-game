@@ -60,7 +60,11 @@ namespace Ecos.Investigation
             var gm = Ecos.Core.GameManager.Instance;
             if (!_open && GameplayInput.JournalPressed() && ModalPanel.TryOpen(this)) { _open = true; return; }
             if (_open && (GameplayInput.JournalPressed() || GameplayInput.CancelPressed())) { _open = false; ModalPanel.Close(this); }
-            if (_open && gm != null && gm.State != Ecos.Core.GameState.Investigating) _open = false; // pausou por cima
+            if (_open && gm != null && gm.State != Ecos.Core.GameState.Investigating)
+            {
+                _open = false;
+                ModalPanel.Close(this); // não deixa o diário preso como dono do modal
+            }
         }
 
         private void OnGUI()

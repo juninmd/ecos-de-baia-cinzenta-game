@@ -45,8 +45,9 @@ namespace Ecos.Core
 
         private void Update()
         {
-            if (GameInput.PausePressed() && State is not (GameState.Dead or GameState.Cutscene or GameState.ChapterEnd))
-                TogglePause();
+            if (!GameInput.PausePressed()) return;
+            if (State is GameState.Dead or GameState.Cutscene or GameState.ChapterEnd or GameState.Investigating) return;
+            TogglePause();
         }
 
         public void SetState(GameState next)

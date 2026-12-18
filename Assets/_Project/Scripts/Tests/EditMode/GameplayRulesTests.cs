@@ -300,6 +300,22 @@ namespace Ecos.Tests
         }
 
         [Test]
+        public void Barramento_DesinscreverDurantePublicacaoNaoDuplica()
+        {
+            EventBus<PuzzleSolved>.Clear();
+            var got = new List<string>();
+            System.Action<PuzzleSolved> a = e => got.Add("a:" + e.Id);
+            System.Action<PuzzleSolved> b = null;
+            b = e => { got.Add("b:" + e.Id); EventBus<PuzzleSolved>.Unsubscribe(a); };
+            EventBus<PuzzleSolved>.Subscribe(a);
+            EventBus<PuzzleSolved>.Subscribe(b);
+            EventBus<PuzzleSolved>.Publish(new PuzzleSolved { Id = "x" });
+            EventBus<PuzzleSolved>.Clear();
+            Assert.AreEqual(2, got.Count, "cada assinante recebe uma vez");
+            CollectionAssert.AreEquivalent(new[] { "a:x", "b:x" }, got);
+        }
+
+        [Test]
         public void Barramento_EntregaETiraAssinante()
         {
             EventBus<PuzzleSolved>.Clear();

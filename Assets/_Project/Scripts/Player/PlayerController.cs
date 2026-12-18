@@ -148,6 +148,8 @@ namespace Ecos.Player
         private Ecos.Gameplay.PlayerStamina _stamina;
 
         public float CurrentSpeed { get; private set; }
+        /// <summary>Correndo de verdade neste quadro (não só segurando Shift): o fôlego lê isto.</summary>
+        public bool IsSprinting { get; private set; }
         public bool IsGrounded => _grounded;
         public bool IsAirborne => !_grounded;
         public bool IsJumping => _jumping;
@@ -299,6 +301,7 @@ namespace Ecos.Player
         private void Update()
         {
             ResolveCamera();
+            IsSprinting = false;
             if (Traversing)
             {
                 UpdateTraverse();
@@ -472,6 +475,7 @@ namespace Ecos.Player
                 if (!Sliding) CurrentSpeed = _planarVelocity.magnitude;
             }
             _anim.Float("Speed", CurrentSpeed);
+            IsSprinting = sprinting && CurrentSpeed > walkSpeed;
 
             if (!_wasGrounded && _grounded) TouchGround();
             if (_grounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
