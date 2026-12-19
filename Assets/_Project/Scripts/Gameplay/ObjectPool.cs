@@ -57,11 +57,10 @@ namespace Ecos.Gameplay
 
         public static void Publish(T evt)
         {
-            for (int i = Listeners.Count - 1; i >= 0; i--)
-            {
-                if (i >= Listeners.Count) continue;
-                Listeners[i](evt);
-            }
+            if (Listeners.Count == 0) return;
+            var snapshot = Listeners.ToArray();
+            for (int i = snapshot.Length - 1; i >= 0; i--)
+                snapshot[i](evt);
         }
 
         public static void Clear() => Listeners.Clear();

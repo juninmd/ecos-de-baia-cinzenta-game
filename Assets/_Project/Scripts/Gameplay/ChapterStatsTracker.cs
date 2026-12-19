@@ -51,7 +51,8 @@ namespace Ecos.Gameplay
             _nextPoll = Time.unscaledTime + 0.5f;
             foreach (var c in Combatant.All)
                 if (c != null && !c.Alive) _dead.Add(c);
-            Stats.Kills = Mathf.Max(0, _dead.Count - Stats.Neutralized); // algemado sai da luta, mas não morreu
+            // Algemados saem de Combatant.All ao serem neutralizados; o que fica aqui é abate real.
+            Stats.Kills = _dead.Count;
             Stats.CluesFound = CaseFile.Instance != null ? CaseFile.Instance.Clues.Count : 0;
             Stats.Collectibles = Collectible.Found;
             Stats.CollectiblesTotal = Collectible.All.Count;

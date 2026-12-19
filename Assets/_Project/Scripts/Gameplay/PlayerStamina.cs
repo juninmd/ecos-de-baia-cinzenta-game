@@ -13,7 +13,6 @@ namespace Ecos.Gameplay
         [SerializeField] private float sprintPerSecond = 14f;
         [SerializeField] private float dodgeCost = 22f;
         [SerializeField] private float heavyCost = 18f;
-        [SerializeField] private float sprintSpeed = 5.5f;
 
         private StaminaPool _pool;
         private PlayerController _pc;
@@ -27,7 +26,7 @@ namespace Ecos.Gameplay
 
         private void Update()
         {
-            if (_pc != null && _pc.IsGrounded && _pc.CurrentSpeed > sprintSpeed) Pool.Drain(sprintPerSecond, Time.deltaTime);
+            if (_pc != null && _pc.IsGrounded && _pc.IsSprinting) Pool.Drain(sprintPerSecond, Time.deltaTime);
             else Pool.Tick(Time.deltaTime);
         }
 
