@@ -134,9 +134,11 @@ namespace Ecos.Effects
             if (ps == null || count <= 0) return;
             var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
             Vector3 n = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.up;
+            bool sphere = spreadDeg >= 179f;
+            Quaternion rot = sphere ? default : Quaternion.LookRotation(n);
             for (int i = 0; i < count; i++)
             {
-                Vector3 d = Cone(n, spreadDeg);
+                Vector3 d = sphere ? Random.onUnitSphere : ConeWith(rot, spreadDeg);
                 emit.position = at;
                 emit.velocity = d * Random.Range(speed.x, speed.y);
                 emit.startLifetime = Random.Range(life.x, life.y);
@@ -148,10 +150,11 @@ namespace Ecos.Effects
         }
 
         /// <summary>Direção aleatória dentro de um cone de <paramref name="spreadDeg"/> graus.</summary>
-        public static Vector3 Cone(Vector3 axis, float spreadDeg)
+        public static Vector3 Cone(Vector3 axis, float spreadDeg) =>
+            spreadDeg >= 179f ? Random.onUnitSphere : ConeWith(Quaternion.LookRotation(axis), spreadDeg);
+
+        private static Vector3 ConeWith(Quaternion rot, float spreadDeg)
         {
-            if (spreadDeg >= 179f) return Random.onUnitSphere;
-            var rot = Quaternion.LookRotation(axis);
             float angle = Random.Range(0f, spreadDeg * 0.5f) * Mathf.Deg2Rad;
             float spin = Random.Range(0f, Mathf.PI * 2f);
             var local = new Vector3(Mathf.Sin(angle) * Mathf.Cos(spin), Mathf.Sin(angle) * Mathf.Sin(spin), Mathf.Cos(angle));
