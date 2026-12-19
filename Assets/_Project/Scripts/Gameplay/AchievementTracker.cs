@@ -81,13 +81,19 @@ namespace Ecos.Gameplay
             Journal.Instance?.Objectives.Complete("recortes");
         }
 
+        private int _checkedJournalEntries = -1;
+
         private void Update()
         {
             var j = Journal.Instance;
             if (j == null) return;
             if (!Book.IsUnlocked("dedutivo") && FindDeductions() > 0) Book.Add("dedutivo");
-            foreach (var e in j.Log.Entries)
-                if (e.Title.StartsWith("Confissão")) { Book.Add("confissao"); break; }
+            if (Book.IsUnlocked("confissao")) return;
+            var entries = j.Log.Entries;
+            if (entries.Count == _checkedJournalEntries) return;
+            _checkedJournalEntries = entries.Count;
+            for (int i = entries.Count - 1; i >= 0; i--)
+                if (entries[i].Title.StartsWith("Confissão")) { Book.Add("confissao"); break; }
         }
 
         private DeductionBoardScreen _board;
