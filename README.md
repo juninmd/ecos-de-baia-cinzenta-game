@@ -95,6 +95,18 @@ Com `-ecosVideo` o tour também salva um quadro a cada 0,34 s em `Prints/video/`
 desktop para capturar a janela); o clipe de referência está em `docs/prints/playtest_tour.mp4`.
 No CI, o job *Prints automáticos* publica os prints como artefato `prints-cap01`.
 
+## Prints
+
+![Tour automático do Capítulo 1 — Olhos de Vidro](docs/prints/cap01_tour.jpg)
+
+*Frames reais do tour automático (`-ecosTour`) pelo Capítulo 1.*
+
+![Antes e depois da iluminação e pós-processamento](docs/prints/antes_depois.jpg)
+
+*Comparação antes/depois da iluminação e do pós-processamento na cena do crime.*
+
+Vídeo de referência do tour: [docs/prints/playtest_tour.mp4](docs/prints/playtest_tour.mp4).
+
 ## Estrutura
 
 ```
@@ -124,7 +136,7 @@ Assets/_Project/
 Assets/_Smoke/      testes de fumaça do protótipo
 tools/typecheck/    compilação C# headless (runtime/) e testes de regras puras (logic/)
 docs/               gameplay, mecânicas, armas, efeitos, arquitetura, build, assets, tuning, skills e prints
-.github/workflows/  validate.yml, ci.yml (testes + builds) e build.yml (testes + builds + prints + release + Pages)
+.github/workflows/  validate.yml, security-scan.yml, sast.yml, comments-scan.yml, ci.yml (testes + builds) e build.yml (testes + builds + prints + release + Pages)
 .agents/skills/     10 skills de Unity escritos para este jogo
 .claude/skills/     skill de personagens/física
 vendor/             catálogo oficial de skills da Unity (35, ativados sob demanda)
