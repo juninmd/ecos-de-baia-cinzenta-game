@@ -61,7 +61,7 @@ Unity -batchmode -projectPath . -executeMethod Ecos.Editor.BuildScript.BuildWind
 - `.agents/skills/`: 10 repo-authored portable Unity skills (`README.md` has the index and authoring rules).
 - `.claude/skills/personagens-fisica/`: character physics, ragdoll, IK, hit-stop, and slow-motion guidance.
 - `vendor/unity-skills/`: 35 vendored official Unity skills (loaded on demand via `tools/unity-skills.ps1`).
-- `.github/workflows/`: `validate.yml` (reusable from `juninmd/base-actions`), `ci.yml` (GameCI tests + builds), `build.yml` (GameCI tests + builds + `-ecosTour` prints + GitHub Releases + GitHub Pages).
+- `.github/workflows/`: `validate.yml`, `security-scan.yml`, `sast.yml`, `comments-scan.yml` (reusable guardrails from `juninmd/base-actions`), `ci.yml` (GameCI tests + builds), `build.yml` (GameCI tests + builds + `-ecosTour` prints + GitHub Releases + GitHub Pages).
 - `opencode.json`: MCP for Unity (`unityMCP`) stdio launcher configuration.
 - `CREDITS.md` & `THIRD_PARTY_NOTICES.md`: mandatory attribution logs for assets and adapted third-party code.
 

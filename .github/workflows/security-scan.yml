@@ -1,0 +1,23 @@
+# Varredura de segredos no histórico git (Gitleaks + TruffleHog) em push, PR e sob demanda.
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    uses: juninmd/base-actions/.github/workflows/reusable-security-scan.yml@main
+    with:
+      fail-on-findings: true
+      trufflehog: true
+      trufflehog-verify: true
