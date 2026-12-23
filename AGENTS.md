@@ -26,6 +26,13 @@ Language rule: comments, documentation, Unity menu labels, and in-game text are 
 ./tools/typecheck/check.sh                # compiles runtime C# against Unity 6000.6 stubs + runs pure-logic tests
 ```
 
+### CI scripts (no Unity needed)
+
+```bash
+tools/ci/test-run-tour.sh                      # run-tour.sh against a fake player: crash/timeout/exit 2/no prints must fail the step
+python3 tools/ci/check-workflow-permissions.py # GITHUB_TOKEN least privilege: read at workflow level, writes only per job (needs PyYAML)
+```
+
 ### Skills management
 
 ```powershell
@@ -56,6 +63,7 @@ Unity -batchmode -projectPath . -executeMethod Ecos.Editor.BuildScript.BuildWind
 - `Assets/_Project/Scripts/Editor/`: scene, prefab, material, diagnostic, and build generators (`PrototypeSceneBuilder*.cs`, `CharacterPrefabBuilder.cs`, `SkinnedCoat.cs`, `MaterialGenerator.cs`, `BuildScript.cs`, `CoatDiagnostics.cs`).
 - `Assets/_Project/Scripts/Tests/EditMode/`: unit tests for pure logic and data rules.
 - `Assets/_Project/Art/`, `Assets/_Project/Prefabs/`, `Assets/_Project/Scenes/`: 3D models, PBR textures, sprites, and generated prefabs/scenes.
+- `tools/ci/`: `run-tour.sh` (runs the `-ecosTour` player in CI and fails on crash, timeout, exit 2, no PNG or missing `[Tour] Quit(0)`), its fake-player tests, and the workflow permissions check.
 - `tools/typecheck/`: headless Roslyn compiler (`runtime/`) and pure-logic test suite (`logic/`), invoked by `tools/typecheck/check.sh`.
 - `docs/`: architecture and design maps — `ARQUITETURA.md`, `ARMAS.md`, `EFEITOS.md`, `MECANICAS.md`, `GAMEPLAY.md`, `ASSETS.md`, `BUILD.md`, `SKILLS.md`, `TUNING.md`, `ROADMAP.md`, `COMPARATIVO.md`, and historical captures in `docs/prints/`.
 - `.agents/skills/`: 10 repo-authored portable Unity skills (`README.md` has the index and authoring rules).
