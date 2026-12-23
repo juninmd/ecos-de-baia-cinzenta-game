@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: read
-  checks: write
 
 # Versão do Unity fixada (6000.6.11f1: release de 26/11/2026, inclui as correções Brotli/eMudhra). Igual a ProjectSettings/ProjectVersion.txt.
 env:
@@ -48,6 +47,10 @@ jobs:
     if: needs.licenca.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Só este job publica check run (githubToken do unity-test-runner); licenca e build ficam só com leitura.
+    permissions:
+      contents: read
+      checks: write
     strategy:
       fail-fast: false
       # playmode entra quando existir teste de play mode: hoje só há EditMode

@@ -51,6 +51,11 @@ jobs:
     if: needs.licenca.outputs.ok == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # O unity-test-runner publica o check "Resultado dos testes" com o githubToken: sem checks: write
+    # a API responde 403 e o passo reprova mesmo com todos os testes verdes.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Lista de arquivos LFS
@@ -161,11 +166,9 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libglu1-mesa mesa-utils > /dev/null
           exe=$(find build/StandaloneLinux64 -maxdepth 2 -name 'EcosDeBaiaCinzenta*' -type f -perm -u+x | head -1)
-          chmod +x "$exe"
-          mkdir -p prints
-          timeout 600 xvfb-run -a -s "-screen 0 1600x900x24" "$exe" -force-glcore -ecosTour "$PWD/prints" \
-            -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -logFile "$PWD/prints/player.log" || true
-          ls -la prints
+          # Reprova em crash, timeout, saída 2 do tour, pasta sem PNG ou log sem "[Tour] Quit(0)".
+          # Os prints e o player.log sobem mesmo na falha (upload com if: always()).
+          tools/ci/run-tour.sh "$exe" prints 600
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
