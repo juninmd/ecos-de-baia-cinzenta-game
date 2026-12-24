@@ -18,6 +18,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Não depende da licença da Unity: sem os segredos, é o único job que testa o jogo no PR.
+  regras:
+    name: Regras puras e higiene (sem Unity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Testes das regras puras
+        run: |
+          dotnet restore tools/typecheck/logic/logic.csproj --locked-mode
+          dotnet test tools/typecheck/logic/logic.csproj --no-restore --nologo
+
+      - name: Higiene do projeto
+        run: python3 tools/typecheck/hygiene.py
+
+      - name: Script do tour de prints
+        run: bash tools/ci/test-run-tour.sh
+
   licenca:
     name: Verificar licença Unity
     runs-on: ubuntu-latest
