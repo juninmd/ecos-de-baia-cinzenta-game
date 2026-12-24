@@ -6,6 +6,7 @@ Verificação de higiene do projeto Unity (roda dentro de tools/typecheck/check.
 3. Todo MonoBehaviour público está num arquivo com o mesmo nome da classe.
 4. UNITY_VERSION nos workflows (.github/workflows/*.yml) bate com ProjectSettings/ProjectVersion.txt.
 5. Sem colisão de teclas entre GameInput, GameplayInput e WeaponInput.
+6. Todo arquivo de Tests/EditMode/ roda em logic/logic.csproj ou está em ONLY_IN_UNITY com o motivo.
 """
 import collections
 import glob
@@ -15,6 +16,15 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 errors = []
+
+# Testes que ainda dependem de classes presas a MonoBehaviour ou à serialização da Unity.
+ONLY_IN_UNITY = {
+    "CharacterPhysicsTests.cs": "usa RagdollRig (MonoBehaviour) e TimeMath, que mora em TimeController.cs",
+    "CombatRulesTests.cs": "usa TimeMath, que mora em TimeController.cs (MonoBehaviour)",
+    "EffectsGeometryTests.cs": "usa EnemyShotFx, que chama os efeitos da cena",
+    "HintMathTests.cs": "usa HintMath, que mora em TutorialHints.cs (MonoBehaviour)",
+    "SaveDataTests.cs": "usa JsonUtility e Application.persistentDataPath",
+}
 
 
 def check_metas_and_guids():
@@ -107,10 +117,22 @@ def check_input_key_collisions():
             errors.append(f"Colisão de teclas entre {name_a} e {name_b}: {', '.join(overlap)}")
 
 
+def check_logic_tests_are_wired():
+    tests_dir = os.path.join(ROOT, "Assets", "_Project", "Scripts", "Tests", "EditMode")
+    with open(os.path.join(ROOT, "tools", "typecheck", "logic", "logic.csproj"), "r") as fp:
+        wired = set(re.findall(r"Tests/EditMode/(\w+\.cs)", fp.read()))
+    present = {os.path.basename(p) for p in glob.glob(os.path.join(tests_dir, "*.cs"))}
+    for name in sorted(present - wired - set(ONLY_IN_UNITY)):
+        errors.append(f"{name} não roda sem a Unity: inclua em logic.csproj ou explique em ONLY_IN_UNITY (hygiene.py)")
+    for name in sorted(set(ONLY_IN_UNITY) - (present - wired)):
+        errors.append(f"{name} está em ONLY_IN_UNITY, mas não existe mais ou já roda em logic.csproj")
+
+
 check_metas_and_guids()
 check_monobehaviour_filenames()
 check_unity_version_pin()
 check_input_key_collisions()
+check_logic_tests_are_wired()
 
 if errors:
     print("== higiene: FALHOU ==")
@@ -118,4 +140,4 @@ if errors:
         print("  ERRO:", e)
     sys.exit(1)
 
-print("higiene: OK (.meta, GUIDs, MonoBehaviours, UNITY_VERSION, teclas sem colisão)")
+print("higiene: OK (.meta, GUIDs, MonoBehaviours, UNITY_VERSION, teclas sem colisão, testes ligados)")
