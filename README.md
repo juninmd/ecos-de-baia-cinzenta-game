@@ -4,7 +4,11 @@ Adaptação jogável de [*Ecos de Baía Cinzenta*](https://github.com/juninmd/ec
 
 Gênero: **investigação noir em terceira pessoa, com ação** — cenas do crime, dossiê e dedução, intercaladas com lutas corpo a corpo, tiroteios raros e boss fights. Max Payne 1 inspira o clima e o *Foco* (câmera lenta), não o loop principal. Primeiro alvo jogável: **Parte I · A Chuva (caps. 1–4)** — o corpo com lentes no lugar dos olhos e o pendrive com a Aria.
 
-**Jogar:** baixe a última versão em [Releases](../../releases) (Windows) ou jogue no navegador pelo GitHub Pages do repositório. Os builds são gerados automaticamente pelo GitHub Actions — ver [docs/BUILD.md](docs/BUILD.md).
+![Tour automático do Capítulo 1: cena do crime, cobertura, emboscada, galpão, chefe e fim do capítulo](docs/prints/cap01_tour.jpg)
+
+*Quadros reais do tour automático (`-ecosTour`) pelo Capítulo 1, de uma versão anterior: o Gabo ainda usava chapéu.* Vídeo: [playtest_tour.mp4](docs/prints/playtest_tour.mp4).
+
+**Estado atual:** protótipo jogável do Capítulo 1 dentro do editor da Unity. **Ainda não há versão pronta para baixar nem para jogar no navegador**: o GitHub Actions só gera os builds depois que os segredos da licença da Unity forem cadastrados. O passo a passo está em [docs/BUILD.md](docs/BUILD.md). Até lá, siga os [primeiros passos](#primeiros-passos).
 
 Regras do projeto: repositório público, só recursos gratuitos com licença que permita redistribuir (CC0), todo o código feito por IA.
 
@@ -93,19 +97,11 @@ material. Os números e o porquê de cada uma estão em [docs/GAMEPLAY.md](docs/
 capítulo sozinho e salva os prints em `Prints/`. No jogo já compilado: `EcosDeBaiaCinzenta.exe -ecosTour Prints`.
 Com `-ecosVideo` o tour também salva um quadro a cada 0,34 s em `Prints/video/` (o ambiente de build não tem
 desktop para capturar a janela); o clipe de referência está em `docs/prints/playtest_tour.mp4`.
-No CI, o job *Prints automáticos* publica os prints como artefato `prints-cap01`.
+No CI, o job *Prints automáticos* publica os prints como artefato `prints-cap01` (quando há licença da Unity).
 
-## Prints
+![Antes e depois da iluminação e do pós-processamento na cena do crime](docs/prints/antes_depois.jpg)
 
-![Tour automático do Capítulo 1 — Olhos de Vidro](docs/prints/cap01_tour.jpg)
-
-*Frames reais do tour automático (`-ecosTour`) pelo Capítulo 1.*
-
-![Antes e depois da iluminação e pós-processamento](docs/prints/antes_depois.jpg)
-
-*Comparação antes/depois da iluminação e do pós-processamento na cena do crime.*
-
-Vídeo de referência do tour: [docs/prints/playtest_tour.mp4](docs/prints/playtest_tour.mp4).
+*Antes e depois da iluminação e do pós-processamento na cena do crime.*
 
 ## Estrutura
 
