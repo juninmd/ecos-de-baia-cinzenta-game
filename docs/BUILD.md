@@ -7,6 +7,9 @@ Cada push na `main` compila o jogo na nuvem (GitHub Actions + [GameCI](https://g
 
 Pull requests também compilam e rodam os testes, mas não publicam nada.
 
+O job *Regras puras e higiene (sem Unity)*, do `ci.yml`, roda em todo PR e push, com ou sem licença:
+testa as regras em C# com o .NET, confere `.meta`/GUIDs/teclas e testa o script do tour.
+
 ## Configuração única (feita pelo dono do repositório, sem código)
 
 1. Crie uma conta Unity e instale o [Unity Hub](https://unity.com/download) com o editor **6000.6.11f1** (versão fixada no projeto e nos workflows, com as correções de segurança do Brotli, eMudhra e HarfBuzz; ao trocar, atualize `ProjectSettings/ProjectVersion.txt` e `UNITY_VERSION` nos workflows juntos).
@@ -22,7 +25,7 @@ Pull requests também compilam e rodam os testes, mas não publicam nada.
    - `UNITY_PASSWORD` — a senha da conta Unity.
 4. Para a versão web: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Sem os segredos, o workflow só mostra um aviso e não compila (não quebra nada).
+Sem os segredos, os jobs da Unity mostram um aviso e são pulados (não quebra nada); o job sem Unity continua rodando.
 
 Fonte: [documentação de ativação do GameCI](https://github.com/game-ci/documentation/blob/main/docs/03-github/02-activation.mdx).
 
