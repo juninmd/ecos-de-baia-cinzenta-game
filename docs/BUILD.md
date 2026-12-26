@@ -54,7 +54,7 @@ Use uma conta dedicada:
 ## Limites do plano gratuito
 
 - Repositório público: minutos de Actions gratuitos.
-- Git LFS: 1 GB de armazenamento e 1 GB/mês de banda. O workflow guarda os arquivos LFS em cache para não baixar tudo a cada build.
+- O projeto não usa Git LFS: texturas, modelos e áudio vão direto no Git (ver [ASSETS.md](ASSETS.md)). Mantenha-os leves.
 
 ## Build local (opcional)
 
