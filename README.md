@@ -33,7 +33,7 @@ Regras do projeto: repositório público, só recursos gratuitos com licença qu
 ./tools/typecheck/check.sh
 ```
 
-O script compila o runtime C# contra as assemblies de referência da Unity 6000.6 com `warnaserror`, roda os testes NUnit das regras puras e confere a higiene do projeto (`.meta`/GUIDs, `MonoBehaviour` no arquivo certo, `UNITY_VERSION` nos workflows e colisão de teclas). Scripts de `Editor/` e testes que instanciam `GameObject` ficam para o Test Runner da Unity (`Window ▸ General ▸ Test Runner ▸ EditMode`).
+O script roda os testes NUnit das regras puras, confere a higiene do projeto (`.meta`/GUIDs, `MonoBehaviour` no arquivo certo, `UNITY_VERSION` nos workflows, colisão de teclas e teste esquecido fora da lista) e compila o runtime C# contra as assemblies de referência da Unity 6000.6 com `warnaserror`. Scripts de `Editor/` e testes que instanciam `GameObject` ficam para o Test Runner da Unity (`Window ▸ General ▸ Test Runner ▸ EditMode`).
 
 Controles (teclado / controle):
 
