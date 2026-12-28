@@ -138,19 +138,20 @@ o Gabo observar, o Silva responder.
 
 ## 7. Conferir o código sem a Unity
 
-`tools/typecheck/check.sh` (precisa do .NET SDK 8) faz duas coisas:
+`tools/typecheck/check.sh` (precisa do .NET SDK 8 e do Python 3) faz três coisas, nesta ordem:
 
-1. Compila todo o runtime (`Scripts/` menos `Editor/` e `Tests/`) contra as assemblies de referência
+1. Roda com NUnit os testes de regras puras de `Tests/EditMode/`. Usa só pacotes do nuget.org.
+   Os poucos testes que ainda dependem do motor estão em `ONLY_IN_UNITY`, no `hygiene.py`, cada um com o motivo.
+2. Confere a higiene do projeto (`hygiene.py`), inclusive se algum teste novo ficou fora do passo 1.
+3. Compila todo o runtime (`Scripts/` menos `Editor/` e `Tests/`) contra as assemblies de referência
    da Unity 6000.6.6 e do Input System 1.5.0 (o projeto usa 6000.6.11 e 1.20.1: próximas, não idênticas).
-   Cinemachine e Volume entram como stubs mínimos.
-2. Roda com NUnit os testes de `FirstAid`, `DialogueCursor` e `WaypointMath`. Os outros testes de
-   EditMode dependem do motor e só rodam no editor.
+   Cinemachine e Volume entram como stubs mínimos. É o único passo que precisa do feed `nuget.bepinex.dev`.
 
 Limites: o código de `Editor/` não é conferido (não há `UnityEditor` de referência), nada é executado
 dentro do motor e os stubs só provam o que eles declaram. As assemblies de referência vêm do feed
 público `nuget.bepinex.dev` (só assinaturas, sem código); não entram no jogo nem no repositório.
 Cada pacote está preso à sua fonte (`packageSourceMapping`) e às versões de `packages.lock.json`.
-Não está ligado ao CI: é uma decisão do dono depender desse feed em todo PR.
+O script inteiro não está ligado ao CI: é uma decisão do dono depender desse feed em todo PR.
 
 ## 8. Referências de design
 

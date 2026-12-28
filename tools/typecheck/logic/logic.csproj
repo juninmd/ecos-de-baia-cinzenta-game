@@ -15,6 +15,9 @@
     <!-- Regras puras -->
     <Compile Include="$(Scripts)/Characters/GaboAppearanceSpec.cs" />
     <Compile Include="$(Scripts)/Combat/HealthPool.cs" />
+    <Compile Include="$(Scripts)/Combat/GrenadeMath.cs" />
+    <Compile Include="$(Scripts)/Combat/WeaponStats.cs" />
+    <Compile Include="$(Scripts)/Combat/WeaponData.cs" />
     <Compile Include="$(Scripts)/Combat/DamageInfo.cs" />
     <Compile Include="$(Scripts)/Combat/EnemyAim.cs" />
     <Compile Include="$(Scripts)/Combat/FocusMeter.cs" />
@@ -26,9 +29,11 @@
     <Compile Include="$(Scripts)/Dialogue/DialogueLine.cs" />
     <Compile Include="$(Scripts)/Dialogue/DialogueCursor.cs" />
     <Compile Include="$(Scripts)/UI/WaypointMath.cs" />
+    <Compile Include="$(Scripts)/UI/DamageDirection.cs" />
     <Compile Include="$(Scripts)/Player/LocomotionMath.cs" />
     <Compile Include="$(Scripts)/Player/MovementMath.cs" />
     <Compile Include="$(Scripts)/Player/DiveMath.cs" />
+    <Compile Include="$(Scripts)/Player/CoverMath.cs" />
     <Compile Include="$(Scripts)/Camera/LookMath.cs" />
     <Compile Include="$(Scripts)/Weapons/Rules/*.cs" />
     <Compile Include="$(Scripts)/Weapons/Skins/SkinMath.cs" />
@@ -56,8 +61,11 @@
     <!-- Testes das regras puras -->
     <Compile Include="$(Scripts)/Tests/EditMode/GaboAppearanceTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/AudioPitchMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/CoverMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/DamageDirectionTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/DiveMathTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/EnemyAimTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/GrenadeMathTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/JumpMathTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/LastStandTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/MagazineTests.cs" />
@@ -67,6 +75,7 @@
     <Compile Include="$(Scripts)/Tests/EditMode/LocomotionMathTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/MovementMathTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/WeaponRulesTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/WeaponStatsTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/SkinMathTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/EffectsRulesTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/AiRulesTests.cs" />
