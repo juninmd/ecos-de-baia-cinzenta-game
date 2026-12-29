@@ -17,6 +17,13 @@ namespace Ecos.Editor
             noir.priority = 0;
             noir.sharedProfile = NoirProfile();
 
+            // Peso 0 na rua; o AtmosphereDirector abre conforme a câmera entra num lugar coberto.
+            var inside = new GameObject("Pós · Interior").AddComponent<Volume>();
+            inside.isGlobal = true;
+            inside.priority = 5;
+            inside.weight = 0f;
+            inside.sharedProfile = InteriorProfile();
+
             var foco = new GameObject("Pós · Foco").AddComponent<Volume>();
             foco.isGlobal = true;
             foco.priority = 10;
@@ -79,6 +86,27 @@ namespace Ecos.Editor
             grain.type.Override(FilmGrainLookup.Medium3);
             grain.intensity.Override(0.4f);
 
+            EditorUtility.SetDirty(p);
+            AssetDatabase.SaveAssets();
+            return p;
+        }
+
+        /// <summary>Dentro de casa o azul da chuva recua: lâmpada quente, preto fechado e cantos mais escuros.</summary>
+        private static VolumeProfile InteriorProfile()
+        {
+            var p = NewProfile("Volume_Interior");
+            var color = AddOverride<ColorAdjustments>(p);
+            // AddOverride liga todos os campos: o que não for dito aqui volta ao padrão e apaga o noir.
+            color.postExposure.Override(0.85f);
+            color.contrast.Override(30f);
+            color.saturation.Override(-24f);
+            color.colorFilter.Override(new Color(1f, 0.95f, 0.87f));
+            var balance = AddOverride<WhiteBalance>(p);
+            balance.temperature.Override(6f);
+            balance.tint.Override(6f);
+            var vignette = AddOverride<Vignette>(p);
+            vignette.intensity.Override(0.48f);
+            vignette.smoothness.Override(0.45f);
             EditorUtility.SetDirty(p);
             AssetDatabase.SaveAssets();
             return p;

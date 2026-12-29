@@ -15,6 +15,7 @@ namespace UnityEngine
         public static float Exp(float a) => System.MathF.Exp(a);
         public static float Tan(float a) => System.MathF.Tan(a);
         public static float Sin(float a) => System.MathF.Sin(a);
+        public static float Atan2(float y, float x) => System.MathF.Atan2(y, x);
         public static float Cos(float a) => System.MathF.Cos(a);
         public static float Clamp(float v, float lo, float hi) => v < lo ? lo : v > hi ? hi : v;
         public static int Clamp(int v, int lo, int hi) => v < lo ? lo : v > hi ? hi : v;
@@ -39,6 +40,18 @@ namespace UnityEngine
     public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject, new() => new T(); }
     public class GameObject : Object { }
     public static class Physics { public static Vector3 gravity => new(0f, -9.81f, 0f); }
+
+    public struct Color
+    {
+        public float r, g, b, a;
+        public Color(float r, float g, float b, float a = 1f) { this.r = r; this.g = g; this.b = b; this.a = a; }
+        public static Color operator *(Color c, float k) => new(c.r * k, c.g * k, c.b * k, c.a * k);
+        public static Color Lerp(Color x, Color y, float t)
+        {
+            t = Mathf.Clamp01(t);
+            return new Color(x.r + (y.r - x.r) * t, x.g + (y.g - x.g) * t, x.b + (y.b - x.b) * t, x.a + (y.a - x.a) * t);
+        }
+    }
 
     /// <summary>Só as operações que as regras puras usam, com as mesmas tolerâncias da Unity.</summary>
     public struct Vector3 : System.IEquatable<Vector3>

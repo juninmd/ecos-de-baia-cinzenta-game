@@ -74,9 +74,17 @@ vida; errando, morre.
 
 **Estilo de controle:** em **Esc ▸ opções** (↑/↓ escolhe, ←/→ muda) dá para alternar entre o estilo *câmera*
 (padrão, Max Payne: o corpo encara a câmera e só o modelo gira para o passo — para trás ele recua andando de
-costas) e o estilo *livre* (vira para onde anda), além de sensibilidade e inversão vertical.
+costas) e o estilo *livre* (vira para onde anda), além de sensibilidade, inversão vertical e volume da música.
 
 > A cena `Cap01_AChuva.unity` é gerada pelo código. Ao abrir o projeto, se ela estiver desatualizada, o editor gera de novo sozinho; o menu **Ecos ▸ Criar cena protótipo** faz o mesmo na mão.
+
+### Ambiente noir e níveis novos
+
+![Prévia do cenário: rua, beco e galpão do Capítulo 1 e o quarteirão modelo](docs/prints/previa_cenario.jpg)
+
+*Prévia desenhada no navegador a partir das plantas, sem a Unity: o cenário e as luzes são os do jogo, mas o
+acabamento final e os personagens não.* O menu **Ecos ▸ Níveis ▸ Criar quarteirão noir (modelo)** abre um nível jogável
+vazio para começar o próximo capítulo. Como funciona: [docs/AMBIENTE.md](docs/AMBIENTE.md).
 
 ### POC do Capítulo 1 · Olhos de Vidro
 

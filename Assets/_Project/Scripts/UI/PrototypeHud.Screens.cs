@@ -78,6 +78,8 @@ namespace Ecos.UI
 
         private int _pauseRow;
 
+        private const int PauseRows = 4;
+
         /// <summary>Opções na pausa: ↑/↓ escolhe, ←/→ ou Enter muda. Gamepad: direcional e A.</summary>
         private void UpdatePauseOptions()
         {
@@ -90,8 +92,8 @@ namespace Ecos.UI
             bool right = (kb?.rightArrowKey.wasPressedThisFrame ?? false) || (kb?.dKey.wasPressedThisFrame ?? false) || (pad?.dpad.right.wasPressedThisFrame ?? false);
             bool confirm = (kb?.enterKey.wasPressedThisFrame ?? false) || (pad?.buttonSouth.wasPressedThisFrame ?? false);
 
-            if (up) _pauseRow = (_pauseRow + 2) % 3;
-            if (down) _pauseRow = (_pauseRow + 1) % 3;
+            if (up) _pauseRow = (_pauseRow + PauseRows - 1) % PauseRows;
+            if (down) _pauseRow = (_pauseRow + 1) % PauseRows;
             if (!left && !right && !confirm) return;
             int dir = left ? -1 : 1;
             switch (_pauseRow)
@@ -104,6 +106,9 @@ namespace Ecos.UI
                     break;
                 case 2:
                     GameSettings.InvertY = !GameSettings.InvertY;
+                    break;
+                case 3:
+                    GameSettings.MusicVolume = Mathf.Round((GameSettings.MusicVolume + 0.1f * dir) * 10f) / 10f;
                     break;
             }
             SfxBank.Ui();
@@ -130,11 +135,12 @@ namespace Ecos.UI
             Option(x, oy, 0, "Estilo de controle", facing);
             Option(x, oy + 40f, 1, "Sensibilidade da câmera", $"{GameSettings.Sensitivity:0.0}×");
             Option(x, oy + 80f, 2, "Inverter eixo vertical", GameSettings.InvertY ? "Sim" : "Não");
-            HudTheme.Text(new Rect(x, oy + 124f, 600f, 18f), "↑ ↓ escolher    ← → mudar", HudTheme.Style(13, HudTheme.Dim));
+            Option(x, oy + 120f, 3, "Volume da música", $"{GameSettings.MusicVolume * 100f:0}%");
+            HudTheme.Text(new Rect(x, oy + 164f, 600f, 18f), "↑ ↓ escolher    ← → mudar", HudTheme.Style(13, HudTheme.Dim));
 
             // Controles, em duas colunas à direita.
             float cx = Mathf.Max(x + 720f, W * 0.55f), cy = y + 150f;
-            if (cx + 540f > W - Margin) { cx = x; cy = oy + 170f; }
+            if (cx + 540f > W - Margin) { cx = x; cy = oy + 210f; }
             HudTheme.Text(new Rect(cx, cy, 400f, 16f), HudTheme.Spaced("CONTROLES"), _tiny);
             HudTheme.Fill(new Rect(cx, cy + 22f, 36f, 2f), HudTheme.Accent);
             var keys = new (string k, string v)[]

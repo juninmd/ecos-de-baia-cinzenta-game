@@ -1,0 +1,133 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/tools/preview/node_modules/three/build/three.module.js","three/addons/":"/tools/preview/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Aproximação da cena: mesma geometria, mesmos modelos e as mesmas posições de luz da planta.
+// Não é o render da Unity: serve para achar peça torta, fora de escala, no lugar errado ou canto escuro.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const q = new URLSearchParams(location.search);
+const { blueprint: bp, moods } = await (await fetch(q.get('json'))).json();
+const ART = '/Assets/_Project/Art';
+const lightBoost = +(q.get('boost') ?? 1), flat = q.has('flat');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+// EV 0,85 do volume noir. O ACES do three já multiplica por 1/0,6; a Unity não.
+renderer.toneMappingExposure = 2 ** (+(q.get('ev') ?? 0.85)) * 0.6;
+renderer.domElement.style.filter = 'saturate(.75) contrast(1.12)'; // ColorAdjustments aproximado
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene();
+
+// Unity é mão esquerda; three (como o glTF) é mão direita: espelha o X.
+const V = p => new THREE.Vector3(-p.x, p.y, p.z);
+const rot = (yaw, pitch = 0) => new THREE.Euler(pitch * Math.PI / 180, -yaw * Math.PI / 180, 0, 'YXZ');
+const C = c => new THREE.Color(c.r, c.g, c.b);
+const S = c => C(c).convertSRGBToLinear();
+const texLoader = new THREE.TextureLoader();
+const pending = [];
+const tex = (url, srgb, tiling) => {
+  const t = texLoader.load(url);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(tiling.X, tiling.Y);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
+const mats = new Map();
+function material(f) {
+  const key = JSON.stringify(f);
+  if (mats.has(key)) return mats.get(key);
+  const m = new THREE.MeshStandardMaterial({ roughness: 1 - f.Smoothness, metalness: 0 });
+  if (f.Texture) {
+    const base = `${ART}/Textures/ambientCG/Materials/${f.Texture}/${f.Texture}`;
+    m.map = tex(`${base}_Color.jpg`, true, f.Tiling);
+    m.normalMap = tex(`${base}_NormalGL.jpg`, false, f.Tiling);
+    m.roughness = 0.75;
+    if (f.Wet) { m.color.setRGB(.55, .55, .6, THREE.SRGBColorSpace); m.roughness = .22; }
+  } else m.color = C(f.Color).convertSRGBToLinear();
+  if (f.Glow) { m.emissiveMap = m.map; m.emissive = new THREE.Color(f.Glow, f.Glow, f.Glow); m.color.setScalar(.05); m.normalMap = null; }
+  else if (f.Emission.r + f.Emission.g + f.Emission.b > 0) m.emissive = C(f.Emission);
+  mats.set(key, m);
+  return m;
+}
+const loader = new GLTFLoader();
+const models = new Map();
+const load = n => models.get(n) ?? models.set(n, loader.loadAsync(`${ART}/Models/PolyHaven/${n}/${n}_1k.gltf`)).get(n);
+const problems = [];
+for (const p of bp.Pieces) {
+  if (p.Kind < 3) {
+    const g = p.Kind === 0 ? new THREE.BoxGeometry(p.Size.x, p.Size.y, p.Size.z)
+      : p.Kind === 2 ? new THREE.ShapeGeometry(new THREE.Shape(p.Outline.map(o => new THREE.Vector2(-o.x, -o.z)))).rotateX(-Math.PI / 2)
+      : new THREE.PlaneGeometry(p.Size.x, p.Size.z).rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, material(p.Finish));
+    m.position.copy(V(p.Position)); m.rotation.copy(rot(p.Yaw, p.Pitch));
+    scene.add(m);
+    continue;
+  }
+  const { scene: src, parser } = await load(p.Model);
+  const holder = new THREE.Group();
+  holder.position.copy(V(p.Position)); holder.rotation.copy(rot(p.Yaw, p.Pitch));
+  if (p.Kind === 3) { holder.add(src.clone()); holder.scale.set(p.Size.x, p.Size.y, p.Size.z); }
+  else for (const name of p.Nodes) {
+    const n = src.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(name));
+    if (!n) { problems.push(`${p.Model}: sem a parte ${name}`); continue; }
+    const c = n.clone();
+    c.position.sub(new THREE.Vector3(p.Pivot.x, p.Pivot.y, p.Pivot.z));
+    holder.add(c);
+  }
+  scene.add(holder);
+}
+for (const s of bp.Signs) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
+  const x = cv.getContext('2d'); x.fillStyle = `rgb(${s.Color.r * 255},${s.Color.g * 255},${s.Color.b * 255})`;
+  x.font = '90px sans-serif'; x.textAlign = 'center';
+  const lines = s.Text.split('\n'); lines.forEach((l, i) => x.fillText(l, 512, 110 + i * 100));
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  // Altura da letra do TextMesh: characterSize × fontSize / 10.
+  const h = s.Size * 6.4 * 256 / 90, w = h * 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }));
+  // O TextMesh se lê olhando para +Z local, ou seja, a frente dele é -Z.
+  m.position.copy(V(s.Position)); m.rotation.copy(rot(s.Yaw + 180)); scene.add(m);
+}
+
+// Clima do ponto da câmera (pega a primeira zona coberta que contém, senão a aberta, senão a base).
+const eye = q.get('eye').split(',').map(Number), look = q.get('look').split(',').map(Number);
+const inside = z => ['x', 'y', 'z'].every((k, i) => Math.abs(eye[i] - z.Center[k]) <= z.Size[k] / 2);
+const zone = bp.Zones.filter(inside).sort((a, b) => b.Roofed - a.Roofed)[0];
+const mood = moods[zone ? zone.Mood : bp.BaseMood];
+if (flat) scene.add(new THREE.AmbientLight(0xffffff, 2.5));
+else {
+  scene.fog = new THREE.FogExp2(S(mood.Fog), mood.FogDensity);
+  scene.background = S(mood.Fog);
+  scene.add(new THREE.AmbientLight(S(mood.Ambient), Math.PI));
+  const moon = new THREE.DirectionalLight(S({ r: .5, g: .6, b: .8 }), mood.Moon * Math.PI);
+  moon.position.set(4, 10, -6); scene.add(moon);
+  for (const l of bp.Lights) {
+    const k = l.Intensity * Math.PI * lightBoost;
+    const o = l.Spot ? new THREE.SpotLight(C(l.Color).convertSRGBToLinear(), k, l.Range, l.Angle * Math.PI / 360, .5) : new THREE.PointLight(C(l.Color).convertSRGBToLinear(), k, l.Range);
+    o.position.copy(V(l.Position)); scene.add(o);
+    if (l.Spot) {
+      const y = l.Yaw * Math.PI / 180, t = l.Pitch * Math.PI / 180;
+      const d = { x: Math.sin(y) * Math.cos(t), y: -Math.sin(t), z: Math.cos(y) * Math.cos(t) };
+      o.target.position.copy(V({ x: l.Position.x + d.x, y: l.Position.y + d.y, z: l.Position.z + d.z })); scene.add(o.target);
+    }
+  }
+}
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') ?? 50), innerWidth / innerHeight, .08, 200);
+cam.position.copy(V({ x: eye[0], y: eye[1], z: eye[2] }));
+cam.lookAt(V({ x: look[0], y: look[1], z: look[2] }));
+// Boneco de 1,8 m para dar escala.
+if (q.has('man')) {
+  const [x, z] = q.get('man').split(',').map(Number);
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(.3, 1.2), new THREE.MeshStandardMaterial({ color: 0x8f7d60, roughness: .8 }));
+  m.position.copy(V({ x, y: .9, z })); scene.add(m);
+}
+THREE.DefaultLoadingManager.onLoad = () => {};
+await new Promise(r => setTimeout(r, 1500));
+renderer.render(scene, cam);
+window.preview = { problems, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls,
+  shot(e, l, man) { cam.position.copy(V({ x: e[0], y: e[1], z: e[2] })); cam.lookAt(V({ x: l[0], y: l[1], z: l[2] })); renderer.render(scene, cam); } };
+</script>

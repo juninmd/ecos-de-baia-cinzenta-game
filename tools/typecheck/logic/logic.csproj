@@ -57,6 +57,11 @@
     <Compile Include="$(Scripts)/Gameplay/ObjectPool.cs" />
     <Compile Include="$(Scripts)/Investigation/DeductionRules.cs" />
     <Compile Include="$(Scripts)/Investigation/CaseRules.cs" />
+    <Compile Include="$(Scripts)/Level/*.cs" />
+    <Compile Include="$(Scripts)/Atmosphere/Moods.cs" />
+    <Compile Include="$(Scripts)/Atmosphere/AtmosphereMath.cs" />
+    <Compile Include="$(Scripts)/Audio/ScoreMath.cs" />
+    <Compile Include="$(Scripts)/Audio/NoirScoreSynth.cs" />
 
     <!-- Testes das regras puras -->
     <Compile Include="$(Scripts)/Tests/EditMode/GaboAppearanceTests.cs" />
@@ -81,6 +86,9 @@
     <Compile Include="$(Scripts)/Tests/EditMode/AiRulesTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/GameplayRulesTests.cs" />
     <Compile Include="$(Scripts)/Tests/EditMode/InvestigationRulesTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/LevelBlueprintTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/AtmosphereMathTests.cs" />
+    <Compile Include="$(Scripts)/Tests/EditMode/NoirScoreTests.cs" />
 
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="NUnit" Version="3.14.0" />

@@ -7,7 +7,8 @@ namespace Ecos.Effects
     {
         CasingTink, ShellThud, Ricochet, BulletWhiz, BulletCrack, GlassShatter, Heartbeat, Tinnitus,
         ImpactConcrete, ImpactMetal, ImpactWood, ImpactFlesh, ImpactWater, ImpactSoft, ElectricCrackle,
-        SteamHiss, Thunder, GunTail, FocusIn, FocusOut, KillThump, DryClick, WaterDrip, BodyFall
+        SteamHiss, Thunder, GunTail, FocusIn, FocusOut, KillThump, DryClick, WaterDrip, BodyFall,
+        FogHorn, DistantSiren, TrainRumble, MetalGroan
     }
 
     /// <summary>
@@ -45,6 +46,10 @@ namespace Ecos.Effects
             SynthSound.DryClick => 0.08f,
             SynthSound.WaterDrip => 0.18f,
             SynthSound.BodyFall => 0.4f,
+            SynthSound.FogHorn => 5f,
+            SynthSound.DistantSiren => 7f,
+            SynthSound.TrainRumble => 8f,
+            SynthSound.MetalGroan => 3f,
             _ => 0.3f
         };
 
@@ -261,6 +266,44 @@ namespace Ecos.Effects
                         s = (low * 2.5f + Sin(60f, t) * 0.5f) * e;
                         break;
                     }
+                    case SynthSound.FogHorn:
+                    {
+                        // Buzina de navio no porto: duas notas graves com sopro, entra e sai devagar.
+                        float f = 73.4f - variant * 4f;
+                        low += (noise - low) * 0.03f;
+                        float e = Swell(t, 5f, 0.5f, 1.6f);
+                        s = (Sin(f, t) * 0.5f + Sin(f * 1.498f, t) * 0.25f + Sin(f * 2.003f, t) * 0.22f
+                             + Sin(f * 3.01f, t) * 0.1f + low * 0.7f) * e;
+                        break;
+                    }
+                    case SynthSound.DistantSiren:
+                    {
+                        // Sirene a quarteirões daqui: sobe e desce, passa e vai embora.
+                        float f = 560f + 210f * (float)Math.Sin(2 * Math.PI * (0.28f + variant * 0.05f) * t - 1.2f);
+                        phase += 2 * Math.PI * f / Rate;
+                        s = ((float)Math.Sin(phase) * 0.7f + (float)Math.Sin(phase * 2) * 0.12f) * Swell(t, 7f, 2.4f, 3f);
+                        break;
+                    }
+                    case SynthSound.TrainRumble:
+                    {
+                        // Trem elevado: ronco grave com a batida dupla dos trilhos.
+                        low += (noise - low) * 0.012f;
+                        band += (noise - band) * 0.09f;
+                        float beat = (t * (1.5f + variant * 0.1f)) % 1f;
+                        float clack = Hit(beat, 0f, 22f) + 0.7f * Hit(beat, 0.2f, 22f);
+                        s = (low * 5.5f + band * clack * 0.8f) * Swell(t, 8f, 2.6f, 3.2f);
+                        break;
+                    }
+                    case SynthSound.MetalGroan:
+                    {
+                        // Chapa e viga cedendo no vento: parciais graves que escorregam de tom.
+                        float f = 96f + variant * 13f + 9f * (float)Math.Sin(t * 1.9f);
+                        phase += 2 * Math.PI * f / Rate;
+                        low += (noise - low) * 0.05f;
+                        s = ((float)Math.Sin(phase) * 0.45f + (float)Math.Sin(phase * 2.71) * 0.3f
+                             + (float)Math.Sin(phase * 4.13) * 0.14f + low * 0.5f) * Swell(t, 3f, 0.7f, 1.3f);
+                        break;
+                    }
                     default:
                         s = 0f;
                         break;
@@ -286,6 +329,13 @@ namespace Ecos.Effects
         }
 
         private static float Sin(float f, float t) => (float)Math.Sin(2 * Math.PI * f * t);
+        /// <summary>Entra em <paramref name="attack"/> s, segura e some nos últimos <paramref name="release"/> s.</summary>
+        private static float Swell(float t, float length, float attack, float release)
+        {
+            float k = Math.Min(1f, Math.Min(t / attack, (length - t) / release));
+            return k <= 0f ? 0f : k * k * (3f - 2f * k);
+        }
+
         private static float Saw(float f, float t) { double x = f * t; return (float)(2 * (x - Math.Floor(x + 0.5))); }
         private static float Env(float t, float attack, float decay) => EffectsMath.Envelope(t, attack, decay);
         private static float Hit(float t, float start, float decay) => t < start ? 0f : (float)Math.Exp(-(t - start) * decay);
