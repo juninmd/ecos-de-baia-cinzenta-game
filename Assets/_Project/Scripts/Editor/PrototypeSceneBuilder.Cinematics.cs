@@ -93,7 +93,7 @@ namespace Ecos.Editor
             var head = BossPos + new Vector3(0f, 0.85f, 0f);
             c.shots = new[]
             {
-                ShotOf(4.5f, new Vector3(0f, 3f, 26.5f), new Vector3(0f, 2.6f, 28.5f), BossPos + Vector3.up * 0.5f, BossPos + Vector3.up * 0.7f,
+                ShotOf(4.5f, new Vector3(0f, 3f, 28.7f), new Vector3(0f, 2.6f, 29.6f), BossPos + Vector3.up * 0.5f, BossPos + Vector3.up * 0.7f,
                     "Gabo", "O sinal termina aqui. Num galpão sem nome, debaixo de um neon que ninguém paga.", 45f)
                     .WithActor(gabo, g0, g1),
                 ShotOf(4.5f, BossPos + new Vector3(1.4f, -0.3f, -3.6f), BossPos + new Vector3(0.9f, -0.2f, -2.9f), head, head,

@@ -78,7 +78,8 @@ namespace Ecos.UI
 
         private int _pauseRow;
 
-        private const int PauseRows = 4;
+        private const int PauseRows = 5;
+        private float _restartArmedUntil;
 
         /// <summary>Opções na pausa: ↑/↓ escolhe, ←/→ ou Enter muda. Gamepad: direcional e A.</summary>
         private void UpdatePauseOptions()
@@ -110,6 +111,11 @@ namespace Ecos.UI
                 case 3:
                     GameSettings.MusicVolume = Mathf.Round((GameSettings.MusicVolume + 0.1f * dir) * 10f) / 10f;
                     break;
+                case 4:
+                    if (!confirm) return; // só Enter/A, e duas vezes: apaga o checkpoint
+                    if (Time.unscaledTime < _restartArmedUntil && Cap01Director.Instance != null) Cap01Director.Instance.Restart();
+                    else _restartArmedUntil = Time.unscaledTime + 4f;
+                    break;
             }
             SfxBank.Ui();
         }
@@ -136,11 +142,13 @@ namespace Ecos.UI
             Option(x, oy + 40f, 1, "Sensibilidade da câmera", $"{GameSettings.Sensitivity:0.0}×");
             Option(x, oy + 80f, 2, "Inverter eixo vertical", GameSettings.InvertY ? "Sim" : "Não");
             Option(x, oy + 120f, 3, "Volume da música", $"{GameSettings.MusicVolume * 100f:0}%");
-            HudTheme.Text(new Rect(x, oy + 164f, 600f, 18f), "↑ ↓ escolher    ← → mudar", HudTheme.Style(13, HudTheme.Dim));
+            Option(x, oy + 160f, 4, "Recomeçar o capítulo",
+                Time.unscaledTime < _restartArmedUntil ? "Confirme de novo: o checkpoint será apagado" : "Confirmar (Enter / A)");
+            HudTheme.Text(new Rect(x, oy + 204f, 600f, 18f), "↑ ↓ escolher    ← → mudar", HudTheme.Style(13, HudTheme.Dim));
 
             // Controles, em duas colunas à direita.
             float cx = Mathf.Max(x + 720f, W * 0.55f), cy = y + 150f;
-            if (cx + 540f > W - Margin) { cx = x; cy = oy + 210f; }
+            if (cx + 540f > W - Margin) { cx = x; cy = oy + 250f; }
             HudTheme.Text(new Rect(cx, cy, 400f, 16f), HudTheme.Spaced("CONTROLES"), _tiny);
             HudTheme.Fill(new Rect(cx, cy + 22f, 36f, 2f), HudTheme.Accent);
             var keys = new (string k, string v)[]

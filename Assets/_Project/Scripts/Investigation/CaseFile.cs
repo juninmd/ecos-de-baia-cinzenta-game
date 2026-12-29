@@ -40,6 +40,14 @@ namespace Ecos.Investigation
             foreach (var id in ids) if (!string.IsNullOrEmpty(id)) _ids.Add(id);
         }
 
+        /// <summary>Devolve ao dossiê uma pista que já estava no save, sem avisar ninguém.</summary>
+        public void Restore(ClueData clue)
+        {
+            if (clue == null || _clues.Contains(clue)) return;
+            _clues.Add(clue);
+            if (!string.IsNullOrEmpty(clue.id)) _ids.Add(clue.id);
+        }
+
         public void Add(ClueData clue)
         {
             if (clue == null || Has(clue)) return;

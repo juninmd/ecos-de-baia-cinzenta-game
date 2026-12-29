@@ -5,6 +5,8 @@ mas original. Foco: **investigação**, com lutas corpo a corpo e boss fights (t
 Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código é feito por IA; o dono só joga.
 
 ## Regras
+- **História linear com checkpoints**, nunca mapa aberto: um caminho só por capítulo, portões que abrem quando a etapa
+  acaba (`Chapter/ChapterGate.cs`) e um checkpoint no começo de cada etapa (`Chapter/ChapterFlow.cs`).
 - Repo **público**: só assets CC0/CC-BY redistribuíveis (Quaternius, Kenney, Poly Haven, ambientCG).
   Nada de Mixamo nem Asset Store. Créditos em `CREDITS.md`, guia em `docs/ASSETS.md`.
 - **Sem Git LFS**: binários vão direto no git.

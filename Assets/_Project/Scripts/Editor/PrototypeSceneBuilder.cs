@@ -37,7 +37,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v21";
+        private const string SceneMarker = "_Capitulo01_v22";
 
         static PrototypeSceneBuilder()
         {
@@ -168,7 +168,7 @@ namespace Ecos.Editor
 
             // Ação: barreira, checkpoints, capangas, gatilho da arena e o chefe
             var barrier = BuildBarrier();
-            CreateCheckpoint("beco", new Vector3(0f, 1f, BarrierZ + 2f));
+            var gate = BuildWarehouseGate();
             var gang = new[]
             {
                 CreateEnemy("Capanga", new Vector3(-2.5f, 1f, 19f), 40f, false),
@@ -183,7 +183,6 @@ namespace Ecos.Editor
                 CreateEnemy("Capanga armado", new Vector3(-1.4f, 1f, 43.2f), 55f, false, gunner: true),
             };
             CreateCoverSpots();
-            CreateCheckpoint("arena", new Vector3(0f, 1f, 28.5f));
             var arena = CreateTrigger("Gatilho - arena", new Vector3(0f, 1.5f, 30.5f), new Vector3(20.4f, 3f, 2f)); // largura do galpão: não dá para contornar
             var boss = CreateEnemy("O Vigia das Lentes", BossPos, 220f, true);
             AddBossEyes(boss);
@@ -202,7 +201,7 @@ namespace Ecos.Editor
             boss.SetActive(false);
             pendrive.SetActive(false);
             new GameObject(SceneMarker).AddComponent<Cap01Director>()
-                .Configure(intro, ambush, bossCut, ending, pendrive, gang, boss, barrier, arena, warehouse);
+                .Configure(intro, ambush, bossCut, ending, pendrive, gang, boss, barrier, arena, warehouse, gate);
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath)!);
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -245,7 +244,7 @@ namespace Ecos.Editor
             systems.AddComponent<CaseFile>();
             systems.AddComponent<DialogueRunner>();
             var checkpoints = systems.AddComponent<CheckpointManager>();
-            SetBool(checkpoints, "loadOnStart", false); // POC: o capítulo sempre começa do início
+            SetBool(checkpoints, "loadOnStart", false); // quem decide continuar o save é o roteiro (Cap01Director)
             var hud = systems.AddComponent<PrototypeHud>();
             hud.Configure(
                 player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), lockOn,
@@ -497,16 +496,6 @@ namespace Ecos.Editor
             var l = PointLight("Brilho das lentes", Vector3.zero, new Color(1f, 0.15f, 0.05f), 1.5f, 3f);
             l.transform.SetParent(boss.transform, false);
             l.transform.localPosition = new Vector3(0f, 0.62f, 0.3f);
-        }
-
-        private static void CreateCheckpoint(string id, Vector3 pos)
-        {
-            var go = new GameObject($"Checkpoint - {id}");
-            go.transform.position = pos;
-            var box = go.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.size = new Vector3(16f, 3f, 1f);
-            go.AddComponent<Checkpoint>().Configure(id);
         }
 
         /// <summary>Pontos de cobertura atrás dos caixotes e barreiras do galpão e do beco.</summary>
