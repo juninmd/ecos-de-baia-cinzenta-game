@@ -47,6 +47,7 @@ pwsh tools/unity-skills.ps1 remove <name> # remove an upstream-installed skill (
 - `Ecos ▸ Assets ▸ Gerar personagens (prefabs + Animator)` — rebuild character prefabs & `Humanoid_Base.controller` (`CharacterPrefabBuilder.cs`)
 - `Ecos ▸ Configurar URP` — configure URP pipeline & post-processing (`PrototypeSceneBuilder.cs`)
 - `Ecos ▸ Criar cena protótipo (Cap. 1 · A Chuva)` — regenerate `Cap01_AChuva` scene (`PrototypeSceneBuilder.cs`)
+- `Ecos ▸ Níveis ▸ Criar quarteirão noir (modelo)` — generate the playable noir template level (`LevelTemplates.cs`, blueprint in `Level/NoirBlockBlueprint.cs`)
 - `Ecos ▸ Diagnóstico ▸ Personagem (rig e espaço)` — inspect UAL1 bone orientations & bounds (`CoatDiagnostics.cs`)
 - `Ecos ▸ Build ▸ Windows` / `Ecos ▸ Build ▸ WebGL` — local player builds into `Builds/` (gitignored)
 - `Ecos ▸ Build ▸ Windows + prints automáticos` — build Windows player and run `-ecosTour` saving screenshots to `Prints/` (gitignored)
@@ -65,7 +66,8 @@ Unity -batchmode -projectPath . -executeMethod Ecos.Editor.BuildScript.BuildWind
 - `Assets/_Project/Art/`, `Assets/_Project/Prefabs/`, `Assets/_Project/Scenes/`: 3D models, PBR textures, sprites, and generated prefabs/scenes.
 - `tools/ci/`: `run-tour.sh` (runs the `-ecosTour` player in CI and fails on crash, timeout, exit 2, no PNG or missing `[Tour] Quit(0)`), its fake-player tests, and the workflow permissions check.
 - `tools/typecheck/`: headless Roslyn compiler (`runtime/`) and pure-logic test suite (`logic/`), invoked by `tools/typecheck/check.sh`.
-- `docs/`: architecture and design maps — `ARQUITETURA.md`, `ARMAS.md`, `EFEITOS.md`, `MECANICAS.md`, `GAMEPLAY.md`, `ASSETS.md`, `BUILD.md`, `SKILLS.md`, `TUNING.md`, `ROADMAP.md`, `COMPARATIVO.md`, and historical captures in `docs/prints/`.
+- `tools/preview/`: renders level blueprints in headless Chromium without Unity (`node tools/preview/shoot.cjs cap01 <dir>`) and checks model bounds (`check_catalog.py`).
+- `docs/`: architecture and design maps — `ARQUITETURA.md`, `ARMAS.md`, `EFEITOS.md`, `MECANICAS.md`, `GAMEPLAY.md`, `AMBIENTE.md`, `ASSETS.md`, `BUILD.md`, `SKILLS.md`, `TUNING.md`, `ROADMAP.md`, `COMPARATIVO.md`, and historical captures in `docs/prints/`.
 - `.agents/skills/`: 10 repo-authored portable Unity skills (`README.md` has the index and authoring rules).
 - `.claude/skills/personagens-fisica/`: character physics, ragdoll, IK, hit-stop, and slow-motion guidance.
 - `vendor/unity-skills/`: 35 vendored official Unity skills (loaded on demand via `tools/unity-skills.ps1`).

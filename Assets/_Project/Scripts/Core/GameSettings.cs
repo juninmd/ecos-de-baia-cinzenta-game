@@ -12,7 +12,7 @@ namespace Ecos.Core
     }
 
     /// <summary>
-    /// Opções do jogador, salvas no PlayerPrefs: estilo de controle, sensibilidade e eixo Y.
+    /// Opções do jogador, salvas no PlayerPrefs: estilo de controle, sensibilidade, eixo Y e música.
     /// Alteradas na tela de pausa.
     /// </summary>
     public static class GameSettings
@@ -20,6 +20,7 @@ namespace Ecos.Core
         private const string FacingKey = "ecos.controle.estilo";
         private const string SensitivityKey = "ecos.camera.sensibilidade";
         private const string InvertKey = "ecos.camera.inverterY";
+        private const string MusicKey = "ecos.audio.musica";
 
         public const float MinSensitivity = 0.3f;
         public const float MaxSensitivity = 3f;
@@ -29,6 +30,7 @@ namespace Ecos.Core
         private static FacingStyle _facing;
         private static float _sensitivity;
         private static bool _invertY;
+        private static float _music;
 
         public static FacingStyle Facing
         {
@@ -53,6 +55,13 @@ namespace Ecos.Core
             set { _invertY = value; PlayerPrefs.SetInt(InvertKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Volume da trilha, 0 a 1.</summary>
+        public static float MusicVolume
+        {
+            get { Load(); return _music; }
+            set { _music = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MusicKey, _music); PlayerPrefs.Save(); }
+        }
+
         private static void Load()
         {
             if (_loaded) return;
@@ -60,6 +69,7 @@ namespace Ecos.Core
             _facing = (FacingStyle)PlayerPrefs.GetInt(FacingKey, (int)FacingStyle.Camera);
             _sensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey, 1f), MinSensitivity, MaxSensitivity);
             _invertY = PlayerPrefs.GetInt(InvertKey, 0) == 1;
+            _music = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicKey, 0.7f));
         }
     }
 }

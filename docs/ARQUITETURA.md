@@ -25,6 +25,7 @@ estrutura de pastas, checklist de setup, plano em etapas e onde mora cada sistem
 | Último recurso (last man standing do Max Payne 3) | `Combat/LastStand` + `LastStandMath` (regras puras), aviso em `UI/PrototypeHud.LastStand` | pronto (seção 9) |
 | Efeitos de tiro e ambiente (impacto por material, sangue, cápsulas, cano, bala lenta, explosão, chuva reativa, relâmpago, sons sintetizados) | `Effects/*` com `EffectsDirector` como entrada; regras puras em `SurfaceMath`, `EffectsMath`, `SfxSynth`. Lista numerada em `docs/EFEITOS.md` | pronto, não testado no editor |
 | Cena de teste noir | `Editor/PrototypeSceneBuilder` (gera `Cap01_AChuva`) | pronto |
+| Cenário, clima e trilha noir reutilizáveis | `Level/*` (plantas + `NoirKit` + `BlueprintRules`), `Atmosphere/*` (clima por zona), `Audio/NoirScore` e `CityAmbience`; montagem em `Editor/PrototypeSceneBuilder.Blueprint` e `Editor/LevelTemplates`. Guia em `docs/AMBIENTE.md` | pronto, não testado no editor |
 | Armas em `ScriptableObject` (3 armas, recuo, decals), decals, IA com NavMesh | `Combat/Arsenal` + `Combat/WeaponData` + `Combat/WeaponStats`: pistola, escopeta e submetralhadora, reserva por arma, dispersão e recuo. `Combat/EnemyGunner`: capanga armado com rajada e flanco. Mecânicas de arma, armas brancas e skins em `Weapons/` (ver `docs/ARMAS.md`). Decals e NavMesh ainda pendentes | seções 11, 12 e 18 |
 
 Os nomes do pedido não foram criados como classes novas: os sistemas já existiam com outro nome e
@@ -44,6 +45,8 @@ Assets/_Project/
     Characters/            ragdoll, IK, reação a golpe
     Chapter/  Cinematics/  roteiro do capítulo e cutscenes
     Save/  UI/  Fx/  Audio/  Tools/
+    Level/                 plantas dos níveis (só dados), kit de peças noir e regras
+    Atmosphere/            clima por zona: névoa, luz, chuva e pós de interior
     Effects/               efeitos por material, sangue, cápsulas, bullet time visual, sons sintetizados
     Editor/                geradores de cena, prefabs e build
     Tests/EditMode/        testes das regras puras

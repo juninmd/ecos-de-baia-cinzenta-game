@@ -11,6 +11,7 @@ using Ecos.Dialogue;
 using Ecos.Fx;
 using Ecos.Investigation;
 using Ecos.Items;
+using Ecos.Level;
 using Ecos.Player;
 using Ecos.Save;
 using Ecos.Tools;
@@ -36,7 +37,7 @@ namespace Ecos.Editor
     public static partial class PrototypeSceneBuilder
     {
         /// <summary>Marca no YAML da cena; subir quando o layout mudar para regenerar sozinho.</summary>
-        private const string SceneMarker = "_Capitulo01_v20";
+        private const string SceneMarker = "_Capitulo01_v21";
 
         static PrototypeSceneBuilder()
         {
@@ -65,7 +66,7 @@ namespace Ecos.Editor
         private static readonly Vector3 GaboAfterIntro = new(0.3f, 1f, -1.5f);
         private static readonly Vector3 SilvaPos = new(1.6f, 0f, 2.2f);
         private static readonly Vector3 BodyPos = new(5.6f, 0f, 6.4f);
-        private static readonly Vector3 PayphonePos = new(-9.2f, 0f, 42f);
+        private static readonly Vector3 PayphonePos = Cap01Blueprint.Payphone;
         private static readonly Vector3 BossPos = new(0f, 1.3f, 39f);
         private const float BarrierZ = 12f;
 
@@ -103,6 +104,15 @@ namespace Ecos.Editor
                 EditorUtility.SetDirty(pipeline);
             }
 
+            // Espaço Linear: em Gamma as luzes somam errado e o contraste noir vira cinza chapado.
+            if (PlayerSettings.colorSpace != ColorSpace.Linear) PlayerSettings.colorSpace = ColorSpace.Linear;
+            // Rua com poste, neon e viatura juntos: com 4 luzes por objeto alguma apagava de repente.
+            if (pipeline.maxAdditionalLightsCount < 8)
+            {
+                pipeline.maxAdditionalLightsCount = 8;
+                EditorUtility.SetDirty(pipeline);
+            }
+
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
             AssetDatabase.SaveAssets();
@@ -119,59 +129,8 @@ namespace Ecos.Editor
         /// <summary>Gera e salva a cena sem perguntar nada (usado pelo build automático).</summary>
         public static void Build()
         {
-            SetupUrp();
-            EnsureCharacterPrefabs();
-            MaterialGenerator.GenerateAll();
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
-            BuildAtmosphere();
-            BuildStreet();
-            BuildProps();
-
-            var player = BuildPlayer(out var camTarget);
-            var (tracerMat, sparkMat, holeMat) = BuildFxMaterials();
-            player.GetComponent<Arsenal>().Configure(tracerMat);
-            var lockOn = player.GetComponent<LockOnTargeting>();
-            var cutsceneCam = BuildCameras(player, camTarget, lockOn);
-            BuildPostProcessing(player.GetComponent<FocusAbility>());
-
-            // Sistemas
-            var systems = new GameObject("_Sistemas");
-            systems.AddComponent<TimeController>();
-            systems.AddComponent<GameManager>();
-            systems.AddComponent<CaseFile>();
-            systems.AddComponent<DialogueRunner>();
-            var checkpoints = systems.AddComponent<CheckpointManager>();
-            SetBool(checkpoints, "loadOnStart", false); // POC: o capítulo sempre começa do início
-            var hud = systems.AddComponent<PrototypeHud>();
-            hud.Configure(
-                player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), lockOn,
-                player.GetComponent<Interactor>(), player.GetComponent<Arsenal>());
-            hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
-            hud.ConfigureLastStand(player.GetComponent<LastStand>());
-            hud.ConfigureCover(player.GetComponent<PlayerCover>());
-            hud.ConfigureGrenades(player.GetComponent<GrenadeThrower>());
-            hud.ConfigurePortrait(AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Sprites/Portrait_Gabo.png"));
-            systems.AddComponent<Impacts>().Configure(sparkMat);
-            systems.AddComponent<Tracers>().Configure(tracerMat);
-            systems.AddComponent<BulletHoles>().Configure(holeMat);
-            systems.AddComponent<SlowMotionAudio>();
-            BuildEffects(systems);
-            systems.AddComponent<TutorialHints>();
-            systems.AddComponent<HintDirector>().Configure(
-                player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), player.GetComponent<PlayerCover>());
-            systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
-            systems.AddComponent<SfxBank>().Configure(
-                Clips("Audio/SFX/Foley/knifeSlice.ogg", "Audio/SFX/Foley/knifeSlice2.ogg",
-                    "Audio/SFX/Foley/drawKnife1.ogg", "Audio/SFX/Foley/drawKnife2.ogg"),
-                Clips("Audio/SFX/Foley/chop.ogg", "Audio/SFX/Foley/metalPot1.ogg",
-                    "Audio/SFX/Foley/metalPot2.ogg", "Audio/SFX/Foley/metalPot3.ogg"),
-                Clips("Audio/SFX/Foley/metalLatch.ogg", "Audio/SFX/Foley/metalClick.ogg"),
-                Clips("Audio/SFX/Foley/cloth1.ogg", "Audio/SFX/Foley/cloth2.ogg", "Audio/SFX/Foley/cloth3.ogg"),
-                Clips("Audio/SFX/Foley/bookFlip1.ogg", "Audio/SFX/Foley/bookFlip2.ogg", "Audio/SFX/Foley/metalClick.ogg"),
-                Clips("Audio/SFX/Weapons/gunshot_01.ogg", "Audio/SFX/Weapons/gunfire_burst.ogg"),
-                Clips("Audio/SFX/Foley/metalLatch.ogg", "Audio/SFX/Foley/metalClick.ogg"));
-            AddMechanicSystems(systems);
+            var player = BuildPlayable(Cap01Blueprint.Build(), out var scene, out _);
+            BuildCap01Effects();
             new GameObject("_Ferramentas (tour de prints)").AddComponent<ScreenshotTour>();
 
             // Pessoas na cena
@@ -220,7 +179,7 @@ namespace Ecos.Editor
             var warehouse = new[]
             {
                 CreateEnemy("Capanga armado", new Vector3(-5.4f, 1f, 34.5f), 55f, false, gunner: true),
-                CreateEnemy("Capanga armado", new Vector3(5.2f, 1f, 36.8f), 55f, false, gunner: true),
+                CreateEnemy("Capanga armado", new Vector3(4.6f, 1f, 38f), 55f, false, gunner: true),
                 CreateEnemy("Capanga armado", new Vector3(-1.4f, 1f, 43.2f), 55f, false, gunner: true),
             };
             CreateCoverSpots();
@@ -252,6 +211,74 @@ namespace Ecos.Editor
             Debug.Log($"[Ecos] Cena criada em {ScenePath}. Aperte Play.");
         }
 
+        /// <summary>Cena jogável só com a planta e a base do jogo (ver <see cref="LevelTemplates"/>).</summary>
+        public static UnityEngine.SceneManagement.Scene BuildLevel(LevelBlueprint bp)
+        {
+            BuildPlayable(bp, out var scene, out _);
+            return scene;
+        }
+
+        /// <summary>
+        /// Base de qualquer nível: cenário da planta, clima, Gabo com câmera e arsenal, HUD, efeitos e som.
+        /// Falta só o que é da história (gente, pistas, inimigos, roteiro).
+        /// </summary>
+        private static GameObject BuildPlayable(LevelBlueprint bp, out UnityEngine.SceneManagement.Scene scene, out GameObject systems)
+        {
+            SetupUrp();
+            EnsureCharacterPrefabs();
+            MaterialGenerator.GenerateAll();
+            scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BuildAtmosphere(bp);
+            WriteBlueprint(bp);
+
+            var player = BuildPlayer(bp, out var camTarget);
+            var (tracerMat, sparkMat, holeMat) = BuildFxMaterials();
+            player.GetComponent<Arsenal>().Configure(tracerMat);
+            var lockOn = player.GetComponent<LockOnTargeting>();
+            var cutsceneCam = BuildCameras(player, camTarget, lockOn);
+            BuildPostProcessing(player.GetComponent<FocusAbility>());
+
+            // Sistemas
+            systems = new GameObject("_Sistemas");
+            systems.AddComponent<TimeController>();
+            systems.AddComponent<GameManager>();
+            systems.AddComponent<CaseFile>();
+            systems.AddComponent<DialogueRunner>();
+            var checkpoints = systems.AddComponent<CheckpointManager>();
+            SetBool(checkpoints, "loadOnStart", false); // POC: o capítulo sempre começa do início
+            var hud = systems.AddComponent<PrototypeHud>();
+            hud.Configure(
+                player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), lockOn,
+                player.GetComponent<Interactor>(), player.GetComponent<Arsenal>());
+            hud.ConfigureFirstAid(player.GetComponent<FirstAidKit>());
+            hud.ConfigureLastStand(player.GetComponent<LastStand>());
+            hud.ConfigureCover(player.GetComponent<PlayerCover>());
+            hud.ConfigureGrenades(player.GetComponent<GrenadeThrower>());
+            hud.ConfigurePortrait(AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Art/Sprites/Portrait_Gabo.png"));
+            systems.AddComponent<Impacts>().Configure(sparkMat);
+            systems.AddComponent<Tracers>().Configure(tracerMat);
+            systems.AddComponent<BulletHoles>().Configure(holeMat);
+            systems.AddComponent<SlowMotionAudio>();
+            BuildEffects(systems);
+            BuildClimate(systems, bp);
+            systems.AddComponent<TutorialHints>();
+            systems.AddComponent<HintDirector>().Configure(
+                player.GetComponent<Health>(), player.GetComponent<FocusAbility>(), player.GetComponent<PlayerCover>());
+            systems.AddComponent<CutscenePlayer>().Configure(cutsceneCam);
+            systems.AddComponent<SfxBank>().Configure(
+                Clips("Audio/SFX/Foley/knifeSlice.ogg", "Audio/SFX/Foley/knifeSlice2.ogg",
+                    "Audio/SFX/Foley/drawKnife1.ogg", "Audio/SFX/Foley/drawKnife2.ogg"),
+                Clips("Audio/SFX/Foley/chop.ogg", "Audio/SFX/Foley/metalPot1.ogg",
+                    "Audio/SFX/Foley/metalPot2.ogg", "Audio/SFX/Foley/metalPot3.ogg"),
+                Clips("Audio/SFX/Foley/metalLatch.ogg", "Audio/SFX/Foley/metalClick.ogg"),
+                Clips("Audio/SFX/Foley/cloth1.ogg", "Audio/SFX/Foley/cloth2.ogg", "Audio/SFX/Foley/cloth3.ogg"),
+                Clips("Audio/SFX/Foley/bookFlip1.ogg", "Audio/SFX/Foley/bookFlip2.ogg", "Audio/SFX/Foley/metalClick.ogg"),
+                Clips("Audio/SFX/Weapons/gunshot_01.ogg", "Audio/SFX/Weapons/gunfire_burst.ogg"),
+                Clips("Audio/SFX/Foley/metalLatch.ogg", "Audio/SFX/Foley/metalClick.ogg"));
+            AddMechanicSystems(systems);
+            return player;
+        }
+
         /// <summary>
         /// Gera os prefabs dos personagens (CharacterPrefabBuilder) se esse gerador existir no projeto.
         /// Chamado por reflexão para não depender da ordem dos PRs.
@@ -268,10 +295,10 @@ namespace Ecos.Editor
 
         // ---------------------------------------------------------------- Personagens
 
-        private static GameObject BuildPlayer(out Transform camTarget)
+        private static GameObject BuildPlayer(LevelBlueprint bp, out Transform camTarget)
         {
             var player = new GameObject("Gabo") { tag = "Player" };
-            player.transform.SetPositionAndRotation(GaboStart, Quaternion.identity);
+            player.transform.SetPositionAndRotation(bp.Spawn, Quaternion.Euler(0f, bp.SpawnYaw, 0f));
             var cc = player.AddComponent<CharacterController>();
             cc.center = Vector3.zero;
             cc.height = 2f;
@@ -395,7 +422,7 @@ namespace Ecos.Editor
             camGo.AddComponent<CameraShake>();
             var brain = camGo.AddComponent<CinemachineBrain>();
             brain.DefaultBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.EaseInOut, 1.2f);
-            camGo.transform.position = GaboStart + new Vector3(0f, 2f, -4f);
+            camGo.transform.position = player.transform.TransformPoint(new Vector3(0f, 2f, -4f));
 
             var explore = VirtualCamera("CM Explorar", camTarget, 50f, 4.3f, 0.85f, 10);
             var combat = VirtualCamera("CM Combate", camTarget, 47f, 5.1f, 0.65f, 5);
@@ -491,9 +518,9 @@ namespace Ecos.Editor
                 new(4.6f, 0f, 33.5f),   // atrás do caixote da direita
                 new(-4.0f, 0f, 34.3f),  // atrás da barreira esquerda
                 new(4.0f, 0f, 37.3f),   // atrás da barreira direita
-                new(9.0f, 0f, 33.9f),   // atrás do caixote plástico
-                new(5.0f, 0f, 17.2f),   // beco: caixote novo da direita
-                new(-4.6f, 0f, 23.2f),  // beco: caixote novo da esquerda
+                new(5.4f, 0f, 44.1f),   // atrás do caixote plástico do fundo
+                new(4.6f, 0f, 17.5f),   // beco: pilha da direita
+                new(-4.6f, 0f, 23.2f),  // beco: pilha da esquerda
             };
             foreach (var pos in spots)
             {

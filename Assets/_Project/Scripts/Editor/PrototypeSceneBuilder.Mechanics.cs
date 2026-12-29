@@ -78,7 +78,7 @@ namespace Ecos.Editor
                 new Vector3(-8.9f, 0.16f, -6.2f), paper);
             Clipping(root, "recorte_01", "Recorte: 'O caso do parque'", new Vector3(-9.4f, 0.55f, 3.5f), paper);
             Clipping(root, "recorte_02", "Recorte: 'Detetive desaparece'", new Vector3(9.3f, 0.55f, 11.2f), paper);
-            Clipping(root, "recorte_03", "Recorte: 'Lentes roubadas'", new Vector3(9.4f, 3.0f, 45.6f), paper); // na passarela
+            Clipping(root, "recorte_03", "Recorte: 'Lentes roubadas'", new Vector3(9.4f, 3.0f, 43.4f), paper); // na passarela
 
             // --- Guarita: porta com chave (a chave está na mala da viatura) ---
             var booth = new GameObject("Guarita").transform;
@@ -203,7 +203,7 @@ namespace Ecos.Editor
             Barrel(root, new Vector3(4.2f, 0.6f, 39.8f), red);
             Crate(root, new Vector3(5.4f, 0.4f, 20.2f), wood);
             Crate(root, new Vector3(5.9f, 0.4f, 21.0f), wood);
-            Bulb(root, new Vector3(7.4f, 4.4f, 16.6f)); // lâmpada que dá para estourar no tiro: escurece o beco
+            Bulb(root, new Vector3(4.16f, 5.33f, 19.1f)); // pendurada na fiação: lâmpada que dá para estourar no tiro: escurece o beco
 
             // --- Furtividade na porta do galpão: vigia com rota e câmera de segurança ---
             var guard = CreateEnemy("Vigia da porta", new Vector3(-4.5f, 1f, 25.6f), 40f, false);

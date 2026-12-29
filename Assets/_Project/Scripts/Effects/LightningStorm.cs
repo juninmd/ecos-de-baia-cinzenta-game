@@ -20,13 +20,25 @@ namespace Ecos.Effects
         private float _thunderAt = -1f;
         private float _thunderVolume;
         private bool _started;
+        private bool _baseGiven;
 
         public void Configure(Light moonLight) => moon = moonLight;
 
+        /// <summary>Clima de baixo do clarão: o <c>AtmosphereDirector</c> atualiza conforme o lugar.</summary>
+        public void SetBase(Color ambient, float moonIntensity)
+        {
+            _baseAmbient = ambient;
+            _baseIntensity = moonIntensity;
+            _baseGiven = true;
+        }
+
         private void Start()
         {
-            if (moon != null) _baseIntensity = moon.intensity;
-            _baseAmbient = RenderSettings.ambientLight;
+            if (!_baseGiven)
+            {
+                if (moon != null) _baseIntensity = moon.intensity;
+                _baseAmbient = RenderSettings.ambientLight;
+            }
             _next = Time.time + Random.Range(6f, 14f);
             _started = true;
         }

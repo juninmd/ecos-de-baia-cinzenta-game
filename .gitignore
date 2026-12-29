@@ -42,3 +42,10 @@ tools/typecheck/**/bin/
 tools/typecheck/**/obj/
 !tools/typecheck/**/*.csproj
 !tools/typecheck/**/packages.lock.json
+
+# Prévia do cenário sem Unity (tools/preview)
+tools/preview/node_modules
+tools/preview/out/
+tools/preview/export/bin/
+tools/preview/export/obj/
+!tools/preview/export/export.csproj

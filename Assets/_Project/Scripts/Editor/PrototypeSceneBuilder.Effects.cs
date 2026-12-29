@@ -21,13 +21,18 @@ namespace Ecos.Editor
             var moon = GameObject.Find("Luz da Lua");
             systems.AddComponent<LightningStorm>().Configure(moon != null ? moon.GetComponent<Light>() : null);
 
+        }
+
+        /// <summary>O que reage a tiro e a acústica do Capítulo 1.</summary>
+        private static void BuildCap01Effects()
+        {
             var root = new GameObject("Efeitos do cenário").transform;
 
             // Cenário que reage a bala (os props desses pontos não têm collider próprio).
             var pawnNeon = GameObject.Find("Neon do penhor");
-            ReactiveZone(root, "Caixa de força (faísca no tiro)", new Vector3(-9.9f, 1.6f, 26f), new Vector3(0.35f, 1f, 0.8f),
+            ReactiveZone(root, "Caixa de força (faísca no tiro)", new Vector3(-9.95f, 1.6f, 21.9f), new Vector3(0.35f, 1f, 0.8f),
                 ShotReactiveProp.Reaction.Sparks, SurfaceKind.Metal, pawnNeon != null ? pawnNeon.GetComponent<Light>() : null);
-            ReactiveZone(root, "Canos (vazam vapor no tiro)", new Vector3(9.9f, 2.4f, 20f), new Vector3(0.4f, 1.2f, 2f),
+            ReactiveZone(root, "Canos (vazam vapor no tiro)", new Vector3(9.95f, 2f, 21.1f), new Vector3(0.4f, 2f, 0.8f),
                 ShotReactiveProp.Reaction.Steam, SurfaceKind.Metal, null);
             ReactiveZone(root, "Ar-condicionado (vaza água no tiro)", new Vector3(9.8f, 2.4f, -1f), new Vector3(0.6f, 0.8f, 1f),
                 ShotReactiveProp.Reaction.Water, SurfaceKind.Metal, null);
@@ -38,11 +43,9 @@ namespace Ecos.Editor
             GlassPane(root, new Vector3(10.16f, 1.6f, 10.6f), new Vector3(0.04f, 1.1f, 1.4f), glass);
             GlassPane(root, new Vector3(-10.16f, 1.6f, 18f), new Vector3(0.04f, 1.1f, 1.4f), glass);
 
-            // Ambiente.
-            Ambient(root, "Vapor do bueiro 1", new Vector3(0.6f, 0.05f, 8f), AmbientVfx.Kind.ManholeSteam, Vector3.one);
-            Ambient(root, "Vapor do bueiro 2", new Vector3(-2.8f, 0.05f, 25.2f), AmbientVfx.Kind.ManholeSteam, Vector3.one);
-            Ambient(root, "Poeira no facho do galpão", new Vector3(0f, 3f, 36f), AmbientVfx.Kind.DustMotes, new Vector3(6f, 5f, 6f));
-            Ambient(root, "Névoa rasteira do beco", new Vector3(0f, 0.25f, 20f), AmbientVfx.Kind.GroundMist, new Vector3(16f, 0.2f, 34f));
+            // Estalo do neon e do quadro elétrico, perto de quem faz o barulho.
+            Audio(root, "Zumbido do neon", "Ambience/neon_crackle_loop.ogg", 0.6f, new Vector3(9f, 4f, 6f), true);
+            Audio(root, "Estalo elétrico do galpão", "Ambience/electric_snap_loop.ogg", 0.5f, new Vector3(0f, 4f, 42f), true);
 
             // Reverberação: rua estreita (beco) e galpão de metal.
             Reverb(root, "Reverb da rua", new Vector3(0f, 2f, 8f), 10f, 22f, AudioReverbPreset.Alley);

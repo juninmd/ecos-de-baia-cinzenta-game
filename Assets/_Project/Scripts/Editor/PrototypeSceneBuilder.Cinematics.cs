@@ -71,7 +71,7 @@ namespace Ecos.Editor
             var c = NewCutscene(parent, "cap01_emboscada", "Emboscada");
             var spotFrom = new Vector3(1.6f, 1f, 8.4f);
             var spot = new Vector3(1.2f, 1f, 9.4f);
-            var camWall = new Vector3(6.9f, 3.1f, 9.2f);
+            var camWall = new Vector3(9.95f, 2.7f, 9.2f); // a câmera de verdade, na parede
             c.shots = new[]
             {
                 ShotOf(4.5f, new Vector3(5f, 2.4f, 7.6f), new Vector3(5.4f, 2.7f, 8.4f), camWall, camWall,
@@ -121,9 +121,9 @@ namespace Ecos.Editor
                     .WithActor(gabo, g0, g1),
                 ShotOf(4.5f, PayphonePos + new Vector3(0.4f, 1.7f, -0.9f), PayphonePos + new Vector3(0.45f, 1.65f, -0.6f), g1 + new Vector3(0f, 0.6f, 0f), g1 + new Vector3(0f, 0.6f, 0f),
                     "???", "Olá, Gabriel. Eu estava esperando você.", 35f),
-                ShotOf(6f, PayphonePos + new Vector3(3.5f, 2f, -4f), new Vector3(0f, 9f, 30f), g1, g1,
+                ShotOf(6f, PayphonePos + new Vector3(3.5f, 2f, -4f), new Vector3(0f, 3.4f, 33f), g1, g1,
                     "Aria", "Meu nome é Aria. E o homem da sua fotografia... ainda não terminou de olhar para você.", 45f),
-                ShotOf(3.5f, new Vector3(0f, 9f, 30f), new Vector3(0f, 12f, 26f), new Vector3(0f, 1f, 40f), new Vector3(0f, 1f, 40f),
+                ShotOf(3.5f, new Vector3(0f, 2.6f, 21f), new Vector3(0f, 6.5f, 13f), new Vector3(0f, 3.8f, 28f), new Vector3(0f, 6f, 30f),
                     "", "ECOS DE BAÍA CINZENTA  ·  CAPÍTULO 1 — OLHOS DE VIDRO", 50f),
             };
             return c;

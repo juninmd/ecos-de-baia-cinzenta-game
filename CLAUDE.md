@@ -16,9 +16,13 @@ Lore e capítulos: repositório `juninmd/ecos-de-baia-cinzenta`. Todo o código 
   canônica do Gabo fiel ao livro `juninmd/ecos-de-baia-cinzenta`: sem fedora, cabelo escuro desgrenhado, barba cheia
   grisalha, sobretudo bege aberto manchado de fuligem, camisa branca amarrotada, distintivo DPBC, jeans índigo e botas
   voltadas para frente). Edite os geradores, não os assets.
+- O **cenário** (blocos, props, luzes, letreiros, zonas de clima) mora em plantas de dados: `Scripts/Level/Cap01Blueprint.cs`
+  e o modelo `NoirBlockBlueprint.cs`, montadas com as peças de `NoirKit`. Kit `modular_*` nunca entra inteiro: use
+  `Module` com as partes. Veja a planta sem Unity com `node tools/preview/shoot.cjs cap01 <pasta>` antes do commit.
+  Clima por lugar em `Atmosphere/Moods.cs`; trilha em `Audio/NoirScoreSynth.cs`. Guia: `docs/AMBIENTE.md`.
 - Lógica pura (contas) em classes sem `MonoBehaviour`, testáveis (`TimeMath`, `RagdollMath`, `HealthPool`, `FirstAid`,
   `DialogueCursor`, `WaypointMath`, `LocomotionMath`, `MovementMath`, `LookMath`, `GaboAppearanceSpec`, `SurfaceMath`,
-  `EffectsMath`, `SfxSynth`, regras de armas em `Weapons/Rules` + `SkinMath`, e as regras de `AI/`, `Gameplay/` e
+  `EffectsMath`, `SfxSynth`, `BlueprintRules`, `AtmosphereMath`, `ScoreMath`, `NoirScoreSynth`, regras de armas em `Weapons/Rules` + `SkinMath`, e as regras de `AI/`, `Gameplay/` e
   `Investigation/`) com testes em `Scripts/Tests/EditMode`.
 - Mapas de sistemas: `docs/ARQUITETURA.md`, armas (`Scripts/Weapons`, `Editor/PrototypeSceneBuilder.Weapons.cs`) em
   `docs/ARMAS.md`, efeitos (`Scripts/Effects`, `EffectsDirector`, `SfxSynth`) em `docs/EFEITOS.md`, e mecânicas abertas

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Ecos.Effects
 {
     /// <summary>
-    /// Onde estão as poças (planos "Poça" do gerador, sem collider). Pés, cápsulas e balas
+    /// Onde estão as poças (malhas "Poça" do gerador, sem collider). Pés, cápsulas e balas
     /// perguntam aqui se caíram na água. Recolhe sozinho na primeira consulta de cada cena.
     /// </summary>
     public static class PuddleRegistry

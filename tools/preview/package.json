@@ -1,0 +1,7 @@
+{
+  "name": "ecos-preview",
+  "private": true,
+  "type": "module",
+  "description": "Prévia das plantas de nível no navegador, sem abrir a Unity",
+  "dependencies": { "three": "0.180.0" }
+}
