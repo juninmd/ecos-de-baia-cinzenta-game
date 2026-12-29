@@ -1,3 +1,4 @@
+using Ecos.Chapter;
 using Ecos.Items;
 using UnityEditor;
 using UnityEngine;
@@ -128,6 +129,21 @@ namespace Ecos.Editor
             PointLight("Brilho da munição", pos + Vector3.up * 0.4f, new Color(0.95f, 0.72f, 0.3f), 0.55f, 1.8f)
                 .transform.SetParent(go.transform, true);
             return go;
+        }
+
+        /// <summary>Porta de enrolar do Galpão 7: tampa o vão da fachada até o roteiro abrir.</summary>
+        private static ChapterGate BuildWarehouseGate()
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Portão do galpão (metal)";
+            go.transform.position = new Vector3(0f, 1.7f, 28f);
+            go.transform.localScale = new Vector3(6.8f, 3.4f, 0.14f);
+            go.GetComponent<Renderer>().sharedMaterial =
+                TiledMat("CorrugatedSteel005", new Vector2(2f, 1f), new Color(0.25f, 0.27f, 0.3f));
+            go.AddComponent<Rigidbody>().isKinematic = true;
+            var gate = go.AddComponent<ChapterGate>();
+            gate.Configure(3.3f); // some dentro da viga da porta
+            return gate;
         }
 
         /// <summary>Bloqueios de concreto e fita da polícia fechando o beco até a cena ser investigada.</summary>

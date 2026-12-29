@@ -33,6 +33,30 @@ namespace Ecos.Save
 
         private void Start()
         {
+            FindPlayer();
+            if (_last != null) return; // o roteiro já continuou um save
+            _last = loadOnStart ? SaveSystem.Read() : null;
+            if (_last != null) Apply(_last, restoreHealth: true);
+            else Record("inicio", save: false);
+        }
+
+        /// <summary>
+        /// Continua o save em disco se <paramref name="accepts"/> reconhecer o checkpoint. O Gabo volta com a
+        /// vida cheia: um checkpoint com 5 de vida prenderia o jogador.
+        /// </summary>
+        public bool TryContinue(System.Func<string, bool> accepts)
+        {
+            var data = SaveSystem.Read();
+            if (data == null || !accepts(data.checkpointId)) return false;
+            FindPlayer();
+            _last = data;
+            Apply(data, restoreHealth: false);
+            return true;
+        }
+
+        private void FindPlayer()
+        {
+            if (_player != null) return;
             var go = GameObject.FindWithTag("Player");
             if (go != null)
             {
@@ -40,10 +64,6 @@ namespace Ecos.Save
                 _playerHealth = go.GetComponentInParent<Health>();
                 if (_playerHealth != null) _playerHealth.Died += OnPlayerDied;
             }
-
-            _last = loadOnStart ? SaveSystem.Read() : null;
-            if (_last != null) Apply(_last, restoreHealth: true);
-            else Record("inicio", save: false);
         }
 
         private void Update()
@@ -55,7 +75,8 @@ namespace Ecos.Save
             if (gm.State == GameState.Dead && GameInput.RetryPressed()) Respawn();
         }
 
-        public void Record(string checkpointId, bool save = true)
+        /// <param name="announce">Falso grava em silêncio (sem aviso no HUD nem contar como trecho vencido).</param>
+        public void Record(string checkpointId, bool save = true, bool announce = true)
         {
             if (_player == null) return;
             _last = new SaveData
@@ -74,7 +95,7 @@ namespace Ecos.Save
                 Debug.LogWarning($"[Save] Não foi possível salvar: {e.Message}");
                 return;
             }
-            Recorded?.Invoke(checkpointId);
+            if (announce) Recorded?.Invoke(checkpointId);
         }
 
         private void OnPlayerDied()

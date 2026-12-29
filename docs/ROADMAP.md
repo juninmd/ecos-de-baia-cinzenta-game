@@ -17,6 +17,7 @@ Guia de preparação (pesquisa, referências, licenças): ver o documento "Antes
 - [x] Conversa com o Silva e exame das pistas em caixa de diálogo (falas adaptadas do livro)
 - [x] HUD que orienta: marcador do objetivo, lista de pistas da cena, aviso de contra-ataque / esquiva, progresso salvo
 - [x] Base de ambiente noir: plantas de nível, clima por zona, trilha por tensão e quarteirão modelo (`docs/AMBIENTE.md`)
+- [x] História linear: checkpoint por etapa, continuar ao reabrir o jogo e portão do galpão
 - [x] Verificador de compilação sem Unity (`tools/typecheck/check.sh`)
 - [ ] Segredos da licença Unity no GitHub (Antonio) → primeira release
 - [x] Modelos e animações CC0 (Quaternius) nos prefabs `Gabo_Visual` (aparência canônica fiel ao livro) / `Capanga_Visual`

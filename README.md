@@ -78,6 +78,9 @@ costas) e o estilo *livre* (vira para onde anda), além de sensibilidade, invers
 
 > A cena `Cap01_AChuva.unity` é gerada pelo código. Ao abrir o projeto, se ela estiver desatualizada, o editor gera de novo sozinho; o menu **Ecos ▸ Criar cena protótipo** faz o mesmo na mão.
 
+**Checkpoints:** a história é linear e salva no começo de cada etapa (investigação, beco, galpão, Vigia, cabine). Fechou
+o jogo? Ele reabre na última etapa, com a vida cheia. Para voltar à chegada, use **Esc ▸ Recomeçar o capítulo**.
+
 ### Ambiente noir e níveis novos
 
 ![Prévia do cenário: rua, beco e galpão do Capítulo 1 e o quarteirão modelo](docs/prints/previa_cenario.jpg)

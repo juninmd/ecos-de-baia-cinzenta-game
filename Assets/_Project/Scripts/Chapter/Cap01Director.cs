@@ -14,6 +14,7 @@ namespace Ecos.Chapter
     /// Roteiro do Capítulo 1 · Olhos de Vidro (POC):
     /// cutscene de chegada → investigar a cena (3 pistas) → emboscada (cutscene) → luta com capangas
     /// → seguir o sinal até o galpão → cutscene do chefe → luta → pendrive na cabine → cutscene final.
+    /// Caminho único: cada etapa grava um checkpoint (<see cref="ChapterFlow"/>) e reabrir o jogo volta a ele.
     /// </summary>
     public class Cap01Director : MonoBehaviour
     {
@@ -39,6 +40,8 @@ namespace Ecos.Chapter
         [SerializeField] private GameObject boss;
         [SerializeField] private GameObject barrier;
         [SerializeField] private TriggerZone arenaTrigger;
+        [Tooltip("Portão do galpão: abre quando o beco cai e fecha atrás do Gabo.")]
+        [SerializeField] private ChapterGate gate;
 
         private readonly Dictionary<string, ClueObject> _clueObjects = new();
         private Health _bossHealth;
@@ -48,11 +51,12 @@ namespace Ecos.Chapter
 
         public void Configure(Cutscene introCut, Cutscene ambushCut, Cutscene bossCut, Cutscene endingCut,
             GameObject finalClueObject, GameObject[] gangMembers, GameObject bossObject, GameObject barrierObject,
-            TriggerZone arena, GameObject[] warehouseMembers = null)
+            TriggerZone arena, GameObject[] warehouseMembers = null, ChapterGate warehouseGate = null)
         {
             intro = introCut; ambush = ambushCut; bossIntro = bossCut; ending = endingCut;
             finalClue = finalClueObject; gang = gangMembers; boss = bossObject; barrier = barrierObject;
             arenaTrigger = arena;
+            gate = warehouseGate;
             if (warehouseMembers != null) warehouseGang = warehouseMembers;
         }
 
@@ -79,7 +83,44 @@ namespace Ecos.Chapter
             if (arenaTrigger != null) arenaTrigger.Entered += OnArenaEntered;
             foreach (var c in FindObjectsByType<ClueObject>(FindObjectsInactive.Include))
                 if (c.Clue != null && !string.IsNullOrEmpty(c.Clue.id)) _clueObjects[c.Clue.id] = c;
-            Play(intro, () => Current = Stage.Investigate);
+            if (!ResumeFromSave()) Play(intro, BeginInvestigation);
+        }
+
+        private void BeginInvestigation()
+        {
+            Current = Stage.Investigate;
+            Save(StoryPoint.Investigation, announce: false);
+        }
+
+        private static void Save(StoryPoint point, bool announce = true) =>
+            Ecos.Save.CheckpointManager.Instance?.Record(ChapterFlow.Id(point), announce: announce);
+
+        /// <summary>Volta ao começo da etapa gravada. Falso = não há save deste capítulo, começa pela chegada.</summary>
+        private bool ResumeFromSave()
+        {
+            if (Ecos.Tools.ScreenshotTour.Requested || Ecos.Save.CheckpointManager.Instance == null) return false;
+            var point = StoryPoint.Investigation;
+            if (!Ecos.Save.CheckpointManager.Instance.TryContinue(id => ChapterFlow.TryParse(id, out point))) return false;
+
+            if (CaseFile.Instance != null)
+                foreach (var c in _clueObjects.Values)
+                    if (CaseFile.Instance.HasId(c.Clue.id)) CaseFile.Instance.Restore(c.Clue);
+            if (barrier != null && ChapterFlow.BarrierDown(point)) barrier.SetActive(false);
+
+            switch (point)
+            {
+                case StoryPoint.Investigation: Current = Stage.Investigate; break;
+                case StoryPoint.Alley: SetActive(gang); Current = Stage.Fight; break;
+                case StoryPoint.Warehouse: SetActive(warehouseGang); Current = Stage.WarehouseFight; break;
+                case StoryPoint.Boss: BeginBoss(); break;
+                case StoryPoint.Booth: Current = Stage.FinalClue; if (finalClue != null) finalClue.SetActive(true); break;
+            }
+            return true;
+        }
+
+        private static void SetActive(GameObject[] people)
+        {
+            foreach (var p in people) if (p != null) p.SetActive(true);
         }
 
         /// <summary>Pistas essenciais da cena, na ordem do roteiro, e se já estão no dossiê.</summary>
@@ -160,7 +201,11 @@ namespace Ecos.Chapter
             // Morto, a onda não avança de trecho: a cutscene do chefe começava por cima da tela
             // de morte e o R ficava bloqueado (CheckpointManager só aceita R em Dead).
             bool canAdvance = GameManager.Instance == null || GameManager.Instance.State == GameState.Exploring;
-            if (canAdvance && Current == Stage.Fight && GangAlive == 0) Current = Stage.ToArena;
+            if (canAdvance && Current == Stage.Fight && GangAlive == 0)
+            {
+                Current = Stage.ToArena;
+                if (gate != null) gate.SetOpen(true);
+            }
             if (canAdvance && Current == Stage.WarehouseFight && WarehouseAlive == 0) BeginBoss();
 
             var gm = GameManager.Instance;
@@ -176,19 +221,22 @@ namespace Ecos.Chapter
             if (Current == Stage.Investigate && CluesFound >= requiredClueIds.Length)
             {
                 Current = Stage.Ambush;
-                foreach (var g in gang) if (g != null) g.SetActive(true);
+                SetActive(gang);
                 StartCoroutine(AfterDelay(1.2f, () => Play(ambush, () =>
                 {
                     if (barrier != null) barrier.SetActive(false);
                     Current = Stage.Fight;
+                    Save(StoryPoint.Alley);
                 })));
             }
+            else if (Current == Stage.Investigate) Save(StoryPoint.Investigation, announce: false); // pista achada não se perde
             else if (Current == Stage.FinalClue && clue != null && clue.id == finalClueId)
             {
                 Current = Stage.Ending;
                 StartCoroutine(AfterDelay(0.8f, () => Play(ending, () =>
                 {
                     Current = Stage.Done;
+                    Ecos.Save.SaveSystem.Delete(); // capítulo fechado: a próxima vez começa do início
                     GameManager.Instance?.SetState(GameState.ChapterEnd);
                     CutscenePlayer.Instance?.ClearFade(); // a tela final do HUD já é preta
                 })));
@@ -199,13 +247,16 @@ namespace Ecos.Chapter
         {
             if (Current != Stage.ToArena && Current != Stage.Fight) return;
             Current = Stage.WarehouseFight;
-            foreach (var g in warehouseGang) if (g != null) g.SetActive(true);
+            if (gate != null) gate.SetOpen(false); // não há volta: a história anda para a frente
+            SetActive(warehouseGang);
+            Save(StoryPoint.Warehouse);
         }
 
         /// <summary>O galpão caiu: aí sim o Vigia entra.</summary>
         private void BeginBoss()
         {
             Current = Stage.Boss;
+            Save(StoryPoint.Boss);
             if (boss != null)
             {
                 boss.SetActive(true);
@@ -222,7 +273,11 @@ namespace Ecos.Chapter
         private void OnBossDied()
         {
             Current = Stage.FinalClue;
-            StartCoroutine(AfterDelay(1.5f, () => { if (finalClue != null) finalClue.SetActive(true); }));
+            StartCoroutine(AfterDelay(1.5f, () =>
+            {
+                if (finalClue != null) finalClue.SetActive(true);
+                Save(StoryPoint.Booth);
+            }));
         }
 
         private void Play(Cutscene c, System.Action done)

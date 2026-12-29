@@ -58,6 +58,9 @@ namespace Ecos.Tools
             StartCoroutine(Failsafe());
         }
 
+        /// <summary>O jogo abriu para o tour: ele sempre começa do início, nunca de um save.</summary>
+        public static bool Requested => Array.IndexOf(Environment.GetCommandLineArgs(), "-ecosTour") >= 0;
+
         private IEnumerator VideoLoop()
         {
             string dir = Path.Combine(_dir, "video");

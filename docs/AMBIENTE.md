@@ -33,6 +33,11 @@ a Vila da Ferrugem, assets CC0 e trilha composta em código. Nada foi copiado do
 `Level/ModelCatalog.cs` guarda o tamanho real de cada modelo. Ao baixar um novo, rode
 `python3 tools/preview/check_catalog.py`: ele diz a linha que falta.
 
+## Caminho único
+
+O jogo é linear. A planta é um corredor com cara de cidade: o que se vê além do caminho é fachada. Atalho e canto
+opcional podem existir dentro de uma etapa, mas a etapa seguinte só abre quando o roteiro manda.
+
 ## Regras de luz
 
 - Cada luz tem dono visível: poste, neon, arandela, viatura, luminária.
